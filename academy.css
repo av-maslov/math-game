@@ -200,3 +200,4 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .mission-mode .task:has(.guide){background:#191433;border:1px solid var(--line);border-radius:12px}
 .mission-mode .missionFeedback{border-radius:8px}
 .mission-mode .actions{min-height:48px}
+#buildInfo{text-align:center;color:#b1a9c9;font:13px/1.5 N,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:max(8px,env(safe-area-inset-bottom))}

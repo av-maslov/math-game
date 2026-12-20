@@ -1,5 +1,5 @@
-import {tripProblem} from './exercises.js?v=23'
-import {stats,save,today} from './storage.js?v=23'
+import {tripProblem} from './exercises.js?v=24'
+import {stats,save,today} from './storage.js?v=24'
 
 function begin(mode,table=0,replay=null){
  const old=mode===0&&replay===null?stats.campaign:mode===4&&stats.daily?.date===today()?stats.daily:null

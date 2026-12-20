@@ -12,7 +12,7 @@ Read this document when resuming work. Update it after changes, verification, re
 
 ## Current release
 
-Version 2.7.1, Android version code 8, web cache orbit-v23. Removed manual stepping, retired assets and legacy interface code. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
+Version 2.7.2, Android version code 9, web cache orbit-v24. The footer displays the running JavaScript version and fixed UTC build time in both modes. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
 
 - Modes include Campaign, Survival, Time Attack, Training and Daily Mission. Modes → Flight log provides replay, equipment and short flights. Parent dashboard shows local results.
 - Eight formats cover basic operations, remainders, missing numbers, comparison and correcting an error. Two misses reveal an animated grouping diagram. Review intervals are three minutes, one day and four days. Mastery tracks separate operations and individual facts.
@@ -30,7 +30,7 @@ Version 2.7.1, Android version code 8, web cache orbit-v23. Removed manual stepp
 ## Build and verification
 
 1. Run npm ci and npm test with Node 22 or later.
-2. Run python3 build_offline.py and commit the regenerated orbit.html. Never hand-edit it.
+2. For each new release bump package and Android versions and cache keys, then run python3 build_offline.py --stamp once to update app.js. For repeat builds run python3 build_offline.py and commit the regenerated orbit.html. Never hand-edit it.
 3. Install Python Playwright and its Chromium browser, then run python3 tests/browser.py from the repository root. Set CHROMIUM to a system Chromium path if needed. Set GAME_URL to the deployed URL with trailing slash for live checks.
 4. For Android run npm run build:android followed by ./gradlew assembleDebug inside android with JDK 21 and Android SDK 35. Verify with apksigner and compare assets/public/index.html in the APK with orbit.html. Debug builds may use different keys across machines.
 5. For authorized releases push main and main:gh-pages together. Check Pages, Game tests and Android APK workflows. Verify the deployed version before reporting success.

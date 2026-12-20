@@ -1,11 +1,25 @@
 """Run after editing the game to refresh the single-file download."""
 from base64 import b64encode
 from pathlib import Path
-import re
+import re, json, sys
+from datetime import datetime, timezone
 
 base = Path(__file__).parent
 def read(name):
     return (base / name).read_text(encoding="utf-8")
+
+# Stamp once per release so offline and Android rebuilds retain the web build time.
+version = json.loads(read("package.json"))["version"]
+if "--stamp" in sys.argv:
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    app, count = re.subn(r'^\$\("buildInfo"\)\.textContent=.*$',
+                         f'$("buildInfo").textContent="v{version} · {stamp}"',
+                         read("app.js"), flags=re.M)
+    if count != 1:
+        raise SystemExit("Expected one build label in app.js")
+    (base / "app.js").write_text(app, encoding="utf-8")
+if f'$("buildInfo").textContent="v{version} · ' not in read("app.js"):
+    raise SystemExit("Run python3 build_offline.py --stamp for the new version")
 
 def inline_module(name):
     source = read(name + ".js")

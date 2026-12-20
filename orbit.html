@@ -343,11 +343,12 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .mission-mode .task:has(.guide){background:#191433;border:1px solid var(--line);border-radius:12px}
 .mission-mode .missionFeedback{border-radius:8px}
 .mission-mode .actions{min-height:48px}
+#buildInfo{text-align:center;color:#b1a9c9;font:13px/1.5 N,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
 <main><dialog id="menu"></dialog><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1></div><div id="tabs" class="tabs"></div></div>
 <article><div class="scene"><div class="spaceLayers" aria-hidden="true"><div class="starfield"></div><div class="starfield distant"></div><div id="flightBackdrop"></div></div><div id="tripMap" hidden aria-label="Trip progress"></div><div id="arena" hidden></div><div class="question" id="question" aria-live="polite"></div><div class="pile" id="pile"></div><div class="people" id="people"></div></div>
-<div class="row footer"><div class="formula" id="formula"></div><div class="actions" id="actions"></div></div></article></main>
+<div class="row footer"><div class="formula" id="formula"></div><div class="actions" id="actions"></div></div></article><footer id="buildInfo"></footer></main>
 <script>(()=>{
 // Game time stops in the menu and while the page is hidden.
 const jobs=new Map()
@@ -1354,6 +1355,7 @@ for(const key of ['scan','auto','rejoin','choose','clue']){
 score()
 drawSound()
 start(0,0)
+$("buildInfo").textContent="v2.7.2 · 2026-12-20 17:56 UTC"
 
 
 })()</script></html>

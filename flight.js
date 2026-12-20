@@ -1,5 +1,5 @@
-import {later,cancelJob} from './clock.js?v=23'
-import {$,reducedMotion} from './ui.js?v=23'
+import {later,cancelJob} from './clock.js?v=24'
+import {$,reducedMotion} from './ui.js?v=24'
 
 const worlds=[
  ['Solara',36],['Ember',14],['Glacia',188],['Zephyr',275],['Terra Nova',148],

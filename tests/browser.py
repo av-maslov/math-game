@@ -1,4 +1,5 @@
 """Run from the project root using Playwright."""
+import json, re
 from pathlib import Path
 from urllib.parse import urlparse
 import os
@@ -20,6 +21,9 @@ with sync_playwright() as pw:
         p.route('https://orbit.test/**',assets)
         p.goto(os.getenv('GAME_URL','https://orbit.test/')+path)
         assert not errors,errors
+        version=json.loads(Path('package.json').read_text())['version']
+        label=p.inner_text('#buildInfo')
+        assert label.startswith('v'+version+' · ') and re.search(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$',label)
         assert p.locator('#actions button').count()==2
         assert p.inner_text('#actions').strip()=='Divide'
         p.evaluate('auto();auto()')
@@ -65,6 +69,7 @@ with sync_playwright() as pw:
         assert p.inner_text('#formula')!=before
         p.evaluate('switchLanguage();selectMode(3,12)')
         assert p.inner_text('.task').startswith('12 ×')
+        assert p.inner_text('#buildInfo')==label
         assert not errors,errors
         print('Passed',path or 'web',flush=True)
         p.close()

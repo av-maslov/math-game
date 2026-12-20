@@ -1,5 +1,5 @@
-import {later,cancelJob} from './clock.js?v=23'
-import {$,icon,cargo,button,animate} from './ui.js?v=23'
+import {later,cancelJob} from './clock.js?v=24'
+import {$,icon,cargo,button,animate} from './ui.js?v=24'
 function drone(i,fleet){
  const color=['#42e4ff','#ffad38','#bb8cff'][i%3]
  const hull=['M38 52L68 29H132L162 52L149 92L123 105H77L51 92Z','M51 88V49Q56 19 100 19T149 49V88L130 102H70Z','M47 40L68 27H132L153 40V78L122 105H78L47 78Z'][i%3]
