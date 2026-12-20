@@ -201,7 +201,7 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .scene .question.equation,.task,.rock strong{font-family:R,monospace;text-shadow:3px 3px #4e275e}
 .scene .question.equation,.task{font-size:clamp(34px,6vw,57px)}
 .scene .question.equation{height:65px}
-.mission>:not(#arena):not(.spaceLayers):not(#tripMap){display:none}
+.mission>:not(#arena):not(.spaceLayers):not(#tripMap):not(#missionCanopy){display:none}
 .scene>.spaceLayers{display:block;position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .starfield{position:absolute;inset:0 -180px 0 0;background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTMwIiB2aWV3Qm94PSIwIDAgMTgwIDEzMCIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj4KPHBhdGggZmlsbD0iI2FhYTBlYSIgZD0iTTUgOGgydjJINXpNMTUwIDE0aDJ2MmgtMnpNNDYgNTFoMnYyaC0yek05OSAyM2gydjJoLTJ6TTEyMCAxMDVoMnYyaC0yek03MSAxMjFoMnYyaC0yek0xNjkgMTEyaDJ2MmgtMnpNMTggMTA1aDJ2MmgtMnpNODggODFoMnYyaC0yeiIvPgo8cGF0aCBmaWxsPSIjODBkZmY5IiBkPSJNMjUgMjloM3YzaC0zek0xMjkgNTNoM3YzaC0zek0xNTcgNzloM3YzaC0zek02MCA5MWgzdjNoLTN6Ii8+CjxwYXRoIGZpbGw9IiNmZmQ4OGIiIGQ9Ik02MSAxNGgydjJoLTJ6TTEwMSA2MWgydjJoLTJ6TTMyIDc5aDJ2MmgtMnpNMTQyIDEyM2gydjJoLTJ6Ii8+Cjwvc3ZnPgo=");background-size:180px 130px;animation:starTravel 9s linear infinite}
 .starfield.distant{opacity:.42;animation-duration:19s;background-position:47px 59px}
@@ -239,13 +239,7 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 
 /* Only the view outside the cockpit moves. Use the existing background stars. */
 .scene.in-transit{background:black}
-.in-transit .starfield{filter:grayscale(1)}
-.in-transit #flightBackdrop,.in-transit #arena::before,.in-transit #arena::after{visibility:hidden}
-.in-transit #tripMap:not([hidden]){background:black;border-color:white;color:yellow}
-.in-transit #tripMap polyline,.in-transit #tripMap circle{stroke:white}
-.in-transit #tripMap circle{fill:black}
-.in-transit #tripMap .visited{fill:lime}
-.in-transit #tripMap .here,.in-transit #tripMap b{color:yellow;fill:yellow}
+.in-transit #flightBackdrop{visibility:hidden}
 .cockpit-flight{position:absolute;inset:0;overflow:hidden;text-align:center;color:white;pointer-events:none}
 .cockpit-frame,.flight-stream{position:absolute;inset:0;width:100%;height:100%}
 .flight-stream{opacity:0;animation:thrust-envelope 7.2s both}
@@ -274,6 +268,65 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  .flight-route{inset-inline:6% 30%;text-align:left}
  .transit-planet.destination,.orbit-brackets{right:16%;width:24%}
  .transit-planet.departure{left:13%;width:24%}
+}
+
+/* The same five-color cockpit surrounds puzzles, targeting and travel. */
+#missionCanopy{display:none;position:absolute;inset:0;pointer-events:none}
+.mission #missionCanopy{display:block}
+.mission-mode{
+ --line:white;
+ --cyan:lime;
+ --gold:yellow;
+ background:black;
+ color:white;
+}
+.mission-mode :is(header,article,.scene,nav,.tools button,.score,#download,#console,#console input,.task,.lock,.actions button.secondary,#tripMap){
+ background:black;
+ border-color:white;
+ color:white;
+ box-shadow:none;
+}
+.mission-mode .brand,.mission-mode :is(.task,.rock strong){text-shadow:none}
+.mission-mode #language,.mission-mode nav button{color:white}
+.mission-mode :is(nav .on,#console input,.phase,.lock.unlocked){color:lime;border-color:lime}
+.mission-mode button.primary{background:yellow;border-color:yellow;color:black;box-shadow:none}
+.mission-mode :is(button,input,a):focus-visible{outline:2px solid yellow;outline-offset:2px}
+.mission-mode .starfield{filter:grayscale(1)}
+.mission-mode #arena::before,.mission-mode #arena::after{display:none}
+.mission-mode #console label,.mission-mode .rock strong{color:white}
+.mission-mode .rock strong{background:black;padding:.07em .12em}
+.mission-mode .missionFeedback{
+ position:absolute;
+ inset:auto 24% 4%;
+ max-width:none;
+ min-height:0;
+ background:black;
+ color:yellow;
+ margin:0;
+ padding:1px 5px;
+}
+.mission-mode .missionFeedback:empty{display:none}
+.mission-mode .missionFeedback[data-result="error"]{color:red}
+.mission-mode .missionFeedback[data-result="success"]{color:lime}
+.mission-mode #tripMap polyline,.mission-mode #tripMap circle{stroke:white}
+.mission-mode #tripMap circle{fill:black}
+.mission-mode #tripMap .visited{fill:lime}
+.mission-mode #tripMap .here{fill:yellow}
+.mission-mode #tripMap b{color:yellow}
+.mission-mode #score svg path{fill:yellow;stroke:yellow}
+.mission-mode .shock{box-shadow:0 0 16px lime,inset 0 0 25px yellow}
+@media(min-width:701px) and (max-height:680px){
+ .mission-mode #console{padding:10px 16px}
+}
+@media(max-width:500px){
+ .mission-mode .missionFeedback{inset-inline:11%}
+}
+.mission-mode nav .on{background:black;box-shadow:none}
+.mission-mode .missionFeedback{pointer-events:none}
+.mission-mode #arena:not([hidden]){padding-bottom:48px}
+@media(min-width:701px) and (max-height:680px){
+ .mission-mode #arena:not([hidden]){padding-top:10px;gap:8px}
+ .mission-mode .rock{max-width:106px}
 }
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
@@ -371,11 +424,19 @@ function world(index){
 
 function flightName(index){return worlds[index][0]}
 
-function updateFlight(index){
+function updateFlight(index,mission=false){
  const backdrop=$('flightBackdrop')
- if(backdrop.dataset.planet!==String(index)){
-  backdrop.innerHTML=world(index)
+ const appearance=mission?'mission':'lesson'
+ if(backdrop.dataset.planet!==String(index)||backdrop.dataset.appearance!==appearance){
+  backdrop.innerHTML=mission?transitPlanet(index,'world'):world(index)
   backdrop.dataset.planet=index
+  backdrop.dataset.appearance=appearance
+ }
+ if(mission&&!$('missionCanopy')){
+  const canopy=document.createElement('div')
+  canopy.id='missionCanopy'
+  canopy.innerHTML=cockpitFrame
+  $('arena').before(canopy)
  }
 }
 
@@ -436,7 +497,6 @@ function flyToPlanet(arena,from,to,refresh){
    <ellipse cx="60" cy="61" rx="57" ry="17" transform="rotate(-22 60 61)" fill="none" stroke="lime" stroke-dasharray="3 5"/>
    <circle cx="106" cy="38" r="3" fill="yellow"/>
   </svg>
-  ${cockpitFrame}
   <div class="flight-route"><span>${flightName(from)}</span> <span aria-hidden="true">→</span> <b>${flightName(to)}</b></div>
   <div class="flight-readout" role="status">${still?'Orbit locked':'In flight'}</div>
   <div class="flight-throttle" aria-hidden="true"><i></i></div>
@@ -502,7 +562,7 @@ function laserBurst(arena,target,color){
  for(let i=0;i<10;i++){
   const spark=part('spark')
   const direction='rotate('+i*36+'deg)'
-  spark.style.color=['#ffe98f','#fff','#65faff'][i%3]
+  spark.style.color=['yellow','white','lime'][i%3]
   animate(spark,[{transform:direction,opacity:1},{transform:direction+' translateX('+(55+Math.random()*90)+'px) scaleX(.2)',opacity:0}],{delay:245,duration:350+Math.random()*300,easing:'ease-out'})
  }
  if(target.classList.contains('rock')){
@@ -706,16 +766,16 @@ function rejoin(){
 
 
 const weapons=[
- ['Pulse laser','#76faff'],['Ion blaster','#fa85f9'],['Plasma cannon','#ffce68'],
- ['Photon beam','#83f4a1'],['Nova laser','#ff807d'],['Starlight beam','#9dafff'],
- ['Comet blaster','#ffac64'],['Quasar cannon','#fd94c6'],['Aurora ray','#a1ffc2'],['Solar lance','#fff0ad']
+ ['Pulse laser','lime'],['Ion blaster','red'],['Plasma cannon','yellow'],
+ ['Photon beam','lime'],['Nova laser','red'],['Starlight beam','yellow'],
+ ['Comet blaster','yellow'],['Quasar cannon','red'],['Aurora ray','lime'],['Solar lance','yellow']
 ]
 
 function mission(journey,feedback,refresh){
  const arena=$('arena')
  const {planet,armed,problem}=journey
  let timer,stopFlight,finished=false
- updateFlight(planet)
+ updateFlight(planet,true)
  tripMap(planet)
  if(planet===10){
   arena.innerHTML='<div class="task">Earth reached!</div>'
@@ -725,7 +785,7 @@ function mission(journey,feedback,refresh){
 
  const [weapon,color]=weapons[planet]
  const {prompt,answer}=problem
- const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="#35285a" stroke="#987dca" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="#70558e" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
+ const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="black" stroke="white" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="white" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
  const options=armed?choices(answer).map(n=>button(asteroid+'<strong>'+n+'</strong>',`fire(this,${n})`,'rock')).join(''):''
  arena.innerHTML=`
   <div class="phase">${armed?weapon:'Unlock the weapon'}</div>
@@ -744,6 +804,7 @@ function mission(journey,feedback,refresh){
   if(!armed){
    feedback('unlock')
    arena.querySelector('.lock').classList.add('unlocked')
+   note.dataset.result='success'
    note.textContent='Weapon unlocked'
    journey.armed=true
    journey.problem=tripProblem(planet,true)
@@ -751,6 +812,7 @@ function mission(journey,feedback,refresh){
   }else{
    feedback('hit')
    laserBurst(arena,target,color)
+   note.dataset.result='success'
    note.textContent='Course cleared'
    journey.planet++
    journey.armed=false
@@ -766,6 +828,7 @@ function mission(journey,feedback,refresh){
   if(Number($('answer').value)===answer)correct()
   else{
    feedback('miss')
+   note.dataset.result='error'
    note.textContent='Try again'
    $('answer').select()
   }
@@ -778,10 +841,12 @@ function mission(journey,feedback,refresh){
    else{
     target.disabled=true
     feedback('miss')
-    note.textContent='Try again'
+    note.dataset.result='error'
+   note.textContent='Try again'
    }
   },
   clue(){
+   delete note.dataset.result
    note.textContent=problem.hint
   },
   stop(){clearTimeout(timer);stopFlight?.();arena.replaceChildren()}
@@ -923,6 +988,7 @@ function start(game,mode,round=0,replay=false){
  active?.stop()
  $('tripMap').hidden=!game
  $('arena').hidden=!game
+ document.body.classList.toggle('mission-mode',!!game)
  document.querySelector('.scene').classList.toggle('mission',!!game)
  $('formula').replaceChildren()
  $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')

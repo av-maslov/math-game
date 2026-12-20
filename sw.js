@@ -1,7 +1,7 @@
-const CACHE='orbit-v17'
-const FILES=['./','./app.js?v=17','./space.css?v=17','./ui.js','./exercises.js?v=17',
- './lessons.js?v=17','./missions.js?v=17','./effects.js?v=17','./language.js?v=17',
- './bold.woff2','./heavy.woff2','./russo.woff2','./retro.css?v=17','./stars.svg','./audio.js?v=17','./flight.js?v=17']
+const CACHE='orbit-v18'
+const FILES=['./','./app.js?v=18','./space.css?v=18','./ui.js','./exercises.js?v=18',
+ './lessons.js?v=18','./missions.js?v=18','./effects.js?v=18','./language.js?v=18',
+ './bold.woff2','./heavy.woff2','./russo.woff2','./retro.css?v=18','./stars.svg','./audio.js?v=18','./flight.js?v=18']
 
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()))

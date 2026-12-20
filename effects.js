@@ -38,7 +38,7 @@ export function laserBurst(arena,target,color){
  for(let i=0;i<10;i++){
   const spark=part('spark')
   const direction='rotate('+i*36+'deg)'
-  spark.style.color=['#ffe98f','#fff','#65faff'][i%3]
+  spark.style.color=['yellow','white','lime'][i%3]
   animate(spark,[{transform:direction,opacity:1},{transform:direction+' translateX('+(55+Math.random()*90)+'px) scaleX(.2)',opacity:0}],{delay:245,duration:350+Math.random()*300,easing:'ease-out'})
  }
  if(target.classList.contains('rock')){

@@ -1,10 +1,10 @@
-import {lessonProblem,tripProblem} from './exercises.js?v=17'
+import {lessonProblem,tripProblem} from './exercises.js?v=18'
 import {$,button,icon} from './ui.js'
-import {lesson,lessons} from './lessons.js?v=17'
-import {mission} from './missions.js?v=17'
-import {setupLanguage} from './language.js?v=17'
-import {playSound,isSoundOn,toggleAudio} from './audio.js?v=17'
-import {flightName,updateFlight} from './flight.js?v=17'
+import {lesson,lessons} from './lessons.js?v=18'
+import {mission} from './missions.js?v=18'
+import {setupLanguage} from './language.js?v=18'
+import {playSound,isSoundOn,toggleAudio} from './audio.js?v=18'
+import {flightName,updateFlight} from './flight.js?v=18'
 
 let active,currentLesson,stars=0
 let journey={planet:0,armed:false,problem:tripProblem(0,false)}
@@ -37,6 +37,7 @@ function start(game,mode,round=0,replay=false){
  active?.stop()
  $('tripMap').hidden=!game
  $('arena').hidden=!game
+ document.body.classList.toggle('mission-mode',!!game)
  document.querySelector('.scene').classList.toggle('mission',!!game)
  $('formula').replaceChildren()
  $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')

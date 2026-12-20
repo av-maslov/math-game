@@ -32,11 +32,19 @@ function world(index){
 
 function flightName(index){return worlds[index][0]}
 
-function updateFlight(index){
+function updateFlight(index,mission=false){
  const backdrop=$('flightBackdrop')
- if(backdrop.dataset.planet!==String(index)){
-  backdrop.innerHTML=world(index)
+ const appearance=mission?'mission':'lesson'
+ if(backdrop.dataset.planet!==String(index)||backdrop.dataset.appearance!==appearance){
+  backdrop.innerHTML=mission?transitPlanet(index,'world'):world(index)
   backdrop.dataset.planet=index
+  backdrop.dataset.appearance=appearance
+ }
+ if(mission&&!$('missionCanopy')){
+  const canopy=document.createElement('div')
+  canopy.id='missionCanopy'
+  canopy.innerHTML=cockpitFrame
+  $('arena').before(canopy)
  }
 }
 
@@ -97,7 +105,6 @@ export function flyToPlanet(arena,from,to,refresh){
    <ellipse cx="60" cy="61" rx="57" ry="17" transform="rotate(-22 60 61)" fill="none" stroke="lime" stroke-dasharray="3 5"/>
    <circle cx="106" cy="38" r="3" fill="yellow"/>
   </svg>
-  ${cockpitFrame}
   <div class="flight-route"><span>${flightName(from)}</span> <span aria-hidden="true">→</span> <b>${flightName(to)}</b></div>
   <div class="flight-readout" role="status">${still?'Orbit locked':'In flight'}</div>
   <div class="flight-throttle" aria-hidden="true"><i></i></div>

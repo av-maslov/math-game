@@ -1,19 +1,19 @@
 import {$,button,field,reducedMotion} from './ui.js'
-import {tripProblem,choices} from './exercises.js?v=17'
-import {laserBurst} from './effects.js?v=17'
-import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=17'
+import {tripProblem,choices} from './exercises.js?v=18'
+import {laserBurst} from './effects.js?v=18'
+import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=18'
 
 const weapons=[
- ['Pulse laser','#76faff'],['Ion blaster','#fa85f9'],['Plasma cannon','#ffce68'],
- ['Photon beam','#83f4a1'],['Nova laser','#ff807d'],['Starlight beam','#9dafff'],
- ['Comet blaster','#ffac64'],['Quasar cannon','#fd94c6'],['Aurora ray','#a1ffc2'],['Solar lance','#fff0ad']
+ ['Pulse laser','lime'],['Ion blaster','red'],['Plasma cannon','yellow'],
+ ['Photon beam','lime'],['Nova laser','red'],['Starlight beam','yellow'],
+ ['Comet blaster','yellow'],['Quasar cannon','red'],['Aurora ray','lime'],['Solar lance','yellow']
 ]
 
 export function mission(journey,feedback,refresh){
  const arena=$('arena')
  const {planet,armed,problem}=journey
  let timer,stopFlight,finished=false
- updateFlight(planet)
+ updateFlight(planet,true)
  tripMap(planet)
  if(planet===10){
   arena.innerHTML='<div class="task">Earth reached!</div>'
@@ -23,7 +23,7 @@ export function mission(journey,feedback,refresh){
 
  const [weapon,color]=weapons[planet]
  const {prompt,answer}=problem
- const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="#35285a" stroke="#987dca" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="#70558e" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
+ const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="black" stroke="white" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="white" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
  const options=armed?choices(answer).map(n=>button(asteroid+'<strong>'+n+'</strong>',`fire(this,${n})`,'rock')).join(''):''
  arena.innerHTML=`
   <div class="phase">${armed?weapon:'Unlock the weapon'}</div>
@@ -42,6 +42,7 @@ export function mission(journey,feedback,refresh){
   if(!armed){
    feedback('unlock')
    arena.querySelector('.lock').classList.add('unlocked')
+   note.dataset.result='success'
    note.textContent='Weapon unlocked'
    journey.armed=true
    journey.problem=tripProblem(planet,true)
@@ -49,6 +50,7 @@ export function mission(journey,feedback,refresh){
   }else{
    feedback('hit')
    laserBurst(arena,target,color)
+   note.dataset.result='success'
    note.textContent='Course cleared'
    journey.planet++
    journey.armed=false
@@ -64,6 +66,7 @@ export function mission(journey,feedback,refresh){
   if(Number($('answer').value)===answer)correct()
   else{
    feedback('miss')
+   note.dataset.result='error'
    note.textContent='Try again'
    $('answer').select()
   }
@@ -76,10 +79,12 @@ export function mission(journey,feedback,refresh){
    else{
     target.disabled=true
     feedback('miss')
-    note.textContent='Try again'
+    note.dataset.result='error'
+   note.textContent='Try again'
    }
   },
   clue(){
+   delete note.dataset.result
    note.textContent=problem.hint
   },
   stop(){clearTimeout(timer);stopFlight?.();arena.replaceChildren()}
