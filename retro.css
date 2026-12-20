@@ -47,3 +47,42 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  #console{width:auto;padding:8px}
 }
 @media(prefers-reduced-motion:reduce){.starfield{animation:none}}
+
+/* Only the view outside the cockpit moves. Use the existing background stars. */
+.scene.in-transit{background:black}
+.in-transit .starfield{filter:grayscale(1)}
+.in-transit #flightBackdrop,.in-transit #arena::before,.in-transit #arena::after{visibility:hidden}
+.in-transit #tripMap:not([hidden]){background:black;border-color:white;color:yellow}
+.in-transit #tripMap polyline,.in-transit #tripMap circle{stroke:white}
+.in-transit #tripMap circle{fill:black}
+.in-transit #tripMap .visited{fill:lime}
+.in-transit #tripMap .here,.in-transit #tripMap b{color:yellow;fill:yellow}
+.cockpit-flight{position:absolute;inset:0;overflow:hidden;text-align:center;color:white;pointer-events:none}
+.cockpit-frame,.flight-stream{position:absolute;inset:0;width:100%;height:100%}
+.flight-stream{opacity:0;animation:thrust-envelope 7.2s both}
+.flight-stream path{fill:none;stroke:white;stroke-width:1.5;stroke-linecap:round;transform-origin:50% 48%;animation:flight-optic-flow 1.15s linear infinite}
+.flight-stream path:nth-child(2){stroke-width:1;animation-delay:-.4s}
+.flight-stream path:nth-child(3){stroke-width:.7;animation-delay:-.8s}
+.transit-planet,.orbit-brackets{position:absolute;height:auto;max-height:53%;width:18%}
+.transit-planet.departure{left:15%;top:30%;animation:planet-departure 7.2s both}
+.transit-planet.destination{right:17%;top:28%;animation:planet-arrival 7.2s both}
+.orbit-brackets{right:17%;top:28%;opacity:0;transform:scale(1.25);transition:opacity .22s,transform .28s}
+.orbit-locked .orbit-brackets{opacity:1;transform:scale(1)}
+.flight-route{position:absolute;inset:6% 20% auto;font:clamp(13px,3vw,25px)/1.1 R,sans-serif}
+.flight-route b{font-weight:400;color:yellow}
+.flight-readout{position:absolute;inset:auto 34% 8%;font:clamp(11px,1.8vw,16px)/1.1 R,sans-serif;color:lime}
+.flight-throttle{position:absolute;left:44%;right:44%;bottom:3.5%;height:5px;border:1px solid lime}
+.flight-throttle i{display:block;width:100%;height:100%;background:lime;transform-origin:left;animation:engine-throttle 7.2s both}
+@keyframes flight-optic-flow{0%{transform:scale(.42);opacity:0}25%,76%{opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes thrust-envelope{0%,9%{opacity:0}27%,52%{opacity:1}72%,100%{opacity:0}}
+@keyframes planet-departure{0%,12%{opacity:1}37%,100%{opacity:0}}
+@keyframes planet-arrival{0%,44%{opacity:0}71%,100%{opacity:1}}
+@keyframes engine-throttle{0%,10%,76%,100%{transform:scaleX(.18)}30%,54%{transform:scaleX(1)}}
+.cockpit-flight.still *{animation:none;transition:none}
+.cockpit-flight.still .departure,.cockpit-flight.still .flight-stream{display:none}
+.cockpit-flight.still .flight-throttle i{transform:scaleX(.18)}
+@media(max-width:500px){
+ .flight-route{inset-inline:6% 30%;text-align:left}
+ .transit-planet.destination,.orbit-brackets{right:16%;width:24%}
+ .transit-planet.departure{left:13%;width:24%}
+}

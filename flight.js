@@ -1,4 +1,4 @@
-import {$} from './ui.js'
+import {$,reducedMotion} from './ui.js'
 
 const worlds=[
  ['Solara',36],['Ember',14],['Glacia',188],['Zephyr',275],['Terra Nova',148],
@@ -48,3 +48,77 @@ function tripMap(index){
 }
 
 export {flightName,updateFlight,tripMap}
+
+const FLIGHT_DURATION=7200
+const ORBIT_LOCK_AT=5800
+const starTrails=Array.from({length:3},(_,layer)=>
+ Array.from({length:27},(_,i)=>{
+  const angle=i*2.399963+layer*.87
+  const radius=25+(i*53+layer*23)%425
+  const x=Math.cos(angle),y=Math.sin(angle)
+  const length=2+radius*.09
+  return `M${(360+x*radius).toFixed(1)} ${(144+y*radius).toFixed(1)}l${(x*length).toFixed(1)} ${(y*length).toFixed(1)}`
+ }).join('')
+).map(d=>`<path d="${d}"/>`).join('')
+
+function transitPlanet(index,role){
+ const color=index===10?'green':index%2?'red':'yellow'
+ const pattern=index===10
+  ? '<path fill="black" d="M25 25l23-9 10 21-14 8 8 18-25 12-10-12 9-14-13-7zm45 11 19 7-6 28-23 13-7-13 12-10-4-10z"/>'
+  : index%2
+   ? '<g fill="black"><circle cx="32" cy="48" r="13"/><circle cx="69" cy="29" r="8"/><circle cx="58" cy="69" r="7"/></g>'
+   : '<path stroke="black" stroke-width="3" d="M14 26l72-10M9 43l82-12M10 62l80-13M19 79l64-10"/>'
+ return `<svg class="transit-planet ${role}" viewBox="0 0 100 100" aria-hidden="true">
+  <clipPath id="transit-disc-${index}"><circle cx="50" cy="50" r="42"/></clipPath>
+  <circle cx="50" cy="50" r="42" fill="${color}" stroke="${color}"/>
+  <g clip-path="url(#transit-disc-${index})">${pattern}</g>
+ </svg>`
+}
+
+const cockpitFrame=`<svg class="cockpit-frame" viewBox="0 0 720 300" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M1 0H120L52 216L238 282H482L668 216L600 0H719V300H1Z" fill="black" stroke="white" stroke-width="2"/>
+ <path d="M139 0L64 219M581 0L656 219M12 248H91L150 269H30ZM708 248H629L570 269H690Z" fill="none" stroke="lime" stroke-width="2"/>
+ <path d="M330 109H313V126M390 109H407V126M313 161V178H330M407 161V178H390" stroke="lime" fill="none"/>
+ <path d="M222 300L255 251H465L498 300Z" fill="black" stroke="white" stroke-width="2"/>
+ <path d="M12 15H84M636 15H708" stroke="yellow" stroke-width="3"/>
+</svg>`
+
+export function flyToPlanet(arena,from,to,refresh){
+ const scene=arena.closest('.scene')
+ const still=reducedMotion.matches
+ scene.classList.add('in-transit')
+ arena.innerHTML=`
+ <div class="cockpit-flight${still?' still':''}">
+  <svg class="flight-stream" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${starTrails}</svg>
+  ${transitPlanet(from,'departure')}
+  ${transitPlanet(to,'destination')}
+  <svg class="orbit-brackets" viewBox="0 0 120 120" aria-hidden="true">
+   <path d="M25 13H13v12m82-12h12v12m0 70v12H95m-70 0H13V95" fill="none" stroke="lime" stroke-width="2.5"/>
+   <ellipse cx="60" cy="61" rx="57" ry="17" transform="rotate(-22 60 61)" fill="none" stroke="lime" stroke-dasharray="3 5"/>
+   <circle cx="106" cy="38" r="3" fill="yellow"/>
+  </svg>
+  ${cockpitFrame}
+  <div class="flight-route"><span>${flightName(from)}</span> <span aria-hidden="true">→</span> <b>${flightName(to)}</b></div>
+  <div class="flight-readout" role="status">${still?'Orbit locked':'In flight'}</div>
+  <div class="flight-throttle" aria-hidden="true"><i></i></div>
+ </div>`
+
+ const readout=arena.querySelector('.flight-readout')
+ function lockOrbit(){
+  arena.classList.add('orbit-locked')
+  readout.textContent='Orbit locked'
+  $('title').textContent=flightName(to)
+  tripMap(to)
+ }
+ if(still)lockOrbit()
+ const braking=still?null:setTimeout(()=>{readout.textContent='Braking'},4550)
+ const arrival=still?null:setTimeout(lockOrbit,ORBIT_LOCK_AT)
+ const end=setTimeout(refresh,still?650:FLIGHT_DURATION)
+ return ()=>{
+  clearTimeout(braking)
+  clearTimeout(arrival)
+  clearTimeout(end)
+  scene.classList.remove('in-transit')
+  arena.classList.remove('orbit-locked')
+ }
+}

@@ -1,7 +1,7 @@
-import {$,button,field} from './ui.js'
-import {tripProblem,choices} from './exercises.js?v=16'
-import {laserBurst} from './effects.js?v=16'
-import {updateFlight,tripMap} from './flight.js?v=16'
+import {$,button,field,reducedMotion} from './ui.js'
+import {tripProblem,choices} from './exercises.js?v=17'
+import {laserBurst} from './effects.js?v=17'
+import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=17'
 
 const weapons=[
  ['Pulse laser','#76faff'],['Ion blaster','#fa85f9'],['Plasma cannon','#ffce68'],
@@ -12,7 +12,7 @@ const weapons=[
 export function mission(journey,feedback,refresh){
  const arena=$('arena')
  const {planet,armed,problem}=journey
- let timer,finished=false
+ let timer,stopFlight,finished=false
  updateFlight(planet)
  tripMap(planet)
  if(planet===10){
@@ -44,16 +44,19 @@ export function mission(journey,feedback,refresh){
    arena.querySelector('.lock').classList.add('unlocked')
    note.textContent='Weapon unlocked'
    journey.armed=true
+   journey.problem=tripProblem(planet,true)
+   timer=setTimeout(refresh,650)
   }else{
    feedback('hit')
    laserBurst(arena,target,color)
    note.textContent='Course cleared'
    journey.planet++
    journey.armed=false
-   tripMap(journey.planet)
+   journey.problem=journey.planet<10?tripProblem(journey.planet,false):null
+   timer=setTimeout(()=>{
+    stopFlight=flyToPlanet(arena,planet,journey.planet,refresh)
+   },reducedMotion.matches?180:925)
   }
-  journey.problem=journey.planet<10?tripProblem(journey.planet,journey.armed):null
-  timer=setTimeout(refresh,armed?1000:650)
  }
 
  if(!armed)$('console').onsubmit=event=>{
@@ -79,6 +82,6 @@ export function mission(journey,feedback,refresh){
   clue(){
    note.textContent=problem.hint
   },
-  stop(){clearTimeout(timer);arena.replaceChildren()}
+  stop(){clearTimeout(timer);stopFlight?.();arena.replaceChildren()}
  }
 }

@@ -1,10 +1,10 @@
-import {lessonProblem,tripProblem} from './exercises.js?v=16'
+import {lessonProblem,tripProblem} from './exercises.js?v=17'
 import {$,button,icon} from './ui.js'
-import {lesson,lessons} from './lessons.js?v=16'
-import {mission} from './missions.js?v=16'
-import {setupLanguage} from './language.js?v=16'
-import {playSound,isSoundOn,toggleAudio} from './audio.js?v=16'
-import {flightName,updateFlight} from './flight.js?v=16'
+import {lesson,lessons} from './lessons.js?v=17'
+import {mission} from './missions.js?v=17'
+import {setupLanguage} from './language.js?v=17'
+import {playSound,isSoundOn,toggleAudio} from './audio.js?v=17'
+import {flightName,updateFlight} from './flight.js?v=17'
 
 let active,currentLesson,stars=0
 let journey={planet:0,armed:false,problem:tripProblem(0,false)}

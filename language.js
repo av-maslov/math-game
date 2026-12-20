@@ -1,6 +1,7 @@
 import {$} from './ui.js'
 export function setupLanguage(isSoundOn){
 const words={
+ 'In flight':'В полёте','Braking':'Торможение','Orbit locked':'На орбите',
  'Space mission':'Космическая миссия','Unlock the weapon':'Открой оружие','Weapon unlocked':'Оружие открыто',
  'Course cleared':'Путь свободен','Earth reached!':'Земля достигнута!','Try again':'Попробуй ещё',
  'Pulse laser':'Импульсный лазер','Ion blaster':'Ионный бластер','Plasma cannon':'Плазменная пушка',
