@@ -32,7 +32,6 @@ export function lesson(mode,beep,{total,count}){
  // Assign final columns before launch. The bay grid never depends on occupancy.
  const slots=Math.floor((packs+total%10)/count)
  $('people').style.setProperty('--slots',slots)
-
  for(const item of [...$('pile').children]){
   const berth=document.createElement('span')
   berth.className=item.classList.contains('pack')?'berth ten':'berth'
@@ -98,54 +97,42 @@ async function tick(){
  busy=false
  $('num'+i).textContent=Number($('num'+i).textContent)+unit
  if(moved===total-total%count)return finish()
- $('status').innerHTML=`<span>${total} − ${moved} = ${total-moved}</span>`
  beep(i%3*4)
  if(playing)timer=setTimeout(tick,115)
  else controls()
 }
 function finish(){
  playing=false;done=true;controls();beep(12)
- $('status').textContent=''
  $('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
-
-
  if(r){
   for(const berth of [...$('pile').querySelectorAll('.berth:empty')].slice(r-count)){
    const hole=document.createElement('span')
    hole.className='slot';hole.textContent='?'
    berth.append(hole)
   }
-  $('status').innerHTML=`<span>${r===1?'One crystal remains':r+' crystals remain'}. We need ${count} to give each drone one more.</span>`
  }
 }
 function rejoin(){
-
-
  $('actions').style.visibility='hidden'
  for(const el of $('actions').children)el.disabled=true
  const q=Math.floor(total/count),r=total%count
+ $('question').textContent=`${count} × ${q}${r?' + '+r:''} = ?`
  let index=0
- $('status').textContent=''
  async function collect(){
   if(!index)document.querySelectorAll('.slot').forEach(n=>n.remove())
   const nodes=[...$('g'+index).children]
-
   await transfer(nodes)
   if(stopped)return
   $('num'+index).textContent=0
   beep(8-index*3);index++
-  $('status').innerHTML='<span>'+[...(r?[r]:[]),...Array(index).fill(q)].join(' + ')+' = '+(r+index*q)+'</span>'
   if(index===count){
-
-
-   $('status').innerHTML=`<span>${count} × ${q}${r?' + '+r:''} = ${total}</span>`
    $('actions').style.visibility=''
    controls()
+   $('question').textContent=`${count} × ${q}${r?' + '+r:''} = ${total}`
   }else timer=setTimeout(collect,90)
  }
  collect()
 }
-
 }
 export {lessons}

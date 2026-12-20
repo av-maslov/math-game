@@ -1,9 +1,9 @@
-import {lessonProblem} from './exercises.js?v=14'
+import {lessonProblem} from './exercises.js?v=15'
 let currentLesson
 import {$,button,icon,cargo} from './ui.js'
-import {lesson,lessons} from './lessons.js?v=14'
-import {mission} from './missions.js?v=14'
-import {setupLanguage} from './language.js?v=14'
+import {lesson,lessons} from './lessons.js?v=15'
+import {mission} from './missions.js?v=15'
+import {setupLanguage} from './language.js?v=15'
 
 let active,stars=0,sound=true,audio
 try{stars=Number(localStorage.stars)||0}catch{}
@@ -39,7 +39,6 @@ function start(game,mode,round=0,replay=false){
  $('arena').hidden=!game
  document.querySelector('.scene').classList.toggle('mission',!!game)
  $('sector').textContent=game?'MISSION 0'+(mode+1)+'   /   STAGE '+(round+1)+' OF 5':'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
- $('status').innerHTML=''
  $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
  $('title').textContent=game?['Asteroid patrol','Crack the vault','Reactor control'][mode]:lessons[mode]
  $('subtitle').hidden=!game

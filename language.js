@@ -29,8 +29,6 @@ const words={
  'Play again':'Ещё раз','Next stage…':'Следующий этап…'
 }
 const phrases=[
- [/(One crystal remains|\d+ crystals remain)\. We need (\d+) to give each drone one more\./,
-  (_,left,count)=>`Осталось ${left.startsWith('One')?'1 кристалл':parseInt(left)+(parseInt(left)<5?' кристалла':' кристаллов')}. Чтобы дать каждому ещё по одному, нужно ${count}.`],
  [/Remainder of /,'Остаток от '],[/(\d+) units • (\d+) reactors/,'Энергия: $1 • Реакторов: $2'],
  [/That needs (\d+) units. Reduce the share./,'Нужно $1 ед. энергии. Уменьши долю.'],
  [/(\d+) units still available. Give each reactor more./,'Осталось $1 ед. энергии. Дай каждому реактору больше.'],

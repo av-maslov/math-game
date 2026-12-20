@@ -31,13 +31,10 @@ article{background:#0b1528;border:1px solid #37557b;border-radius:18px;box-shado
 .hint{padding:0 10px 15px}
 .hint:empty{display:none}
 .footer{padding:17px 24px}
-#status{position:relative;text-align:center;color:#fff4ab;font:17px N;text-shadow:0 1px 5px #000}
-#status span{display:inline-block;background:#061024c9;padding:2px 10px;border-radius:5px}
 .playable:hover,.playable:focus-visible{filter:drop-shadow(0 0 9px currentColor)}
 @media(max-width:950px){.intro{flex-direction:column;text-align:center;gap:10px}.brand{font-size:19px}.footer{padding:13px 10px}.friend{width:23%}}
 @media(min-width:651px) and (max-height:850px){
 .intro{margin:10px 0;flex-direction:row;text-align:left}#sector{font-size:11px;margin:0}h1{font-size:28px}p{font-size:16px;margin:2px 0}.scene{height:clamp(302px,49vh,408px)}.friend{width:min(21%,22vh)}.question{padding-top:8px;font-size:20px}.pile,.pile:empty{margin:6px auto;min-height:48px;padding:3px 12px}.item{width:40px}.footer{padding:12px 14px}.hint{font-size:16px;padding-bottom:8px}.tabs button{padding:8px}.people{bottom:5px}}
-@media(max-width:650px){.brand{font-size:17px}.brand svg{width:32px}.intro{margin:12px 0}#sector{font-size:11px}.tabs button{padding:5px 3px}.people{gap:1%}.friend{width:32%}.item{width:6vw}.pile,.pile:empty{padding:4px;gap:3px;min-height:36px}.label{font-size:12px;letter-spacing:0}.scene{height:calc(177px + 33vw)}#status{font-size:14px}.footer{gap:9px}.group svg{width:20%}.tools{gap:5px}.score{padding:8px}.brand{gap:2px}}
 @media(prefers-reduced-motion:reduce){.float{animation:none}}
 .slot{width:min(5vw,51px);aspect-ratio:1;border:2px dashed #ffce58;border-radius:50%;display:grid;place-items:center;color:#ffce58;font-weight:900}
 @media(min-width:651px) and (max-height:850px){.slot{width:40px}}
@@ -97,7 +94,7 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
 @media(min-width:651px) and (max-height:850px){.scene .pile{height:56px}}
 @media(max-width:650px){.scene .pile{height:46px}}
 @media(prefers-reduced-motion:no-preference){
- #status span,.slot{animation:appear .32s ease-out}
+ .slot{animation:appear .32s ease-out}
  @keyframes appear{from{opacity:0}to{opacity:1}}
 }
 
@@ -168,5 +165,4 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
  .track{gap:2px;left:36%;width:28%}
  .stop:nth-child(5n):not(:last-child){margin-right:2px}
  .footer:has(#trip:not([hidden])){flex-flow:row wrap}
- #status{font-size:14px}
 }
