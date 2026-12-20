@@ -166,6 +166,9 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
 .people .group .pack{width:100%;font-size:clamp(11px,1.5vw,19px);aspect-ratio:1.15;box-shadow:none;border-width:1px}
 .people.fleet .group .pack{font-size:clamp(9px,1.2vw,14px)}
 @media(max-width:650px){.people.fleet .group .pack{font-size:9px;min-width:16px}}
+.scene:not(.mission) .question.explanation{font:18px/1.1 N;text-wrap:balance;padding-inline:12px}
+@media(max-width:850px){.scene:not(.mission) .question.explanation{font-size:16px}}
+@media(max-width:500px){.scene:not(.mission) .question.explanation{font-size:14px}}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
 <main><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1><p id="subtitle" aria-live="polite"></p></div><div id="tabs" class="tabs"></div></div>
@@ -398,12 +401,12 @@ function lesson(mode,beep,{total,count}){
   item.style.setProperty('--column',1+Math.floor(berths.size/count))
   berths.set(item,berth)
  }
- $('question').textContent=mode===1?'How many crystals will be left over?':'How many crystals will each drone get?'
+ $('question').textContent=mode===1?`${total} ÷ ${count} = ?`:'How many crystals will each drone get?'
  controls()
- return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
+ return {step,auto,rejoin,stop(){stopped=true;$('question').classList.remove('explanation');$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
- $('formula').innerHTML=`${total} ÷ ${count} = <b>${done?q:'?'}</b>`+(done&&rest?' R '+rest:'')
+ $('formula').innerHTML=mode===1&&!done?'':`${total} ÷ ${count} = <b>${done?q:'?'}</b>`+(done&&rest?' R '+rest:'')
  let html=button(icon('reset'),'start(0,'+mode+',0,true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
@@ -448,7 +451,7 @@ async function tick(){
  const node=$('pile').querySelector('.berth > *')
  const unit=node.classList.contains('pack')?10:1
  const i=(unit===10?moved/10:moved-packs*10)%count
- if(!moved||moved===packs*10){
+ if(mode!==1&&(!moved||moved===packs*10)){
   $('question').textContent=unit===10?'Give each drone a pack of 10.':packs?'Now share the loose crystals.':'Give each drone one crystal per round.'
  }
  await transfer([node],$('g'+i))
@@ -473,12 +476,14 @@ function finish(){
    hole.className='slot';hole.textContent='?'
    berth.append(hole)
   }
-  $('question').textContent=`Only ${r} left. Another round needs ${count}.`
+  $('question').classList.add('explanation')
+  $('question').textContent=`Each drone gets ${q} crystals. ${r===1?'One crystal remains':r+' crystals remain'}, but we need ${count} to give each drone one more.`
  }else{
   $('question').textContent=packs?`10 + ${q-10} = ${q}`:'Every drone has an equal share.'
  }
 }
 function rejoin(){
+ $('question').classList.remove('explanation')
 
  $('actions').style.visibility='hidden'
  for(const el of $('actions').children)el.disabled=true
@@ -598,7 +603,7 @@ const words={
  "Home base reached!":"База достигнута!","Asteroid belt":"Пояс астероидов","Vault station":"Станция хранения","Reactor belt":"Зона реакторов","Route progress":"Пройдено этапов",
  'Share in tens':'Делим десятками',
  'Tens and ones':'Десятки и единицы','The final challenge':'Последняя задача',
- 'How many crystals will be left over?':'Сколько кристаллов останется?',
+
  'How many crystals will each drone get?':'Сколько кристаллов получит каждый дрон?',
  'Give each drone a pack of 10.':'Дай каждому дрону блок из 10 кристаллов.',
  'Now share the loose crystals.':'Теперь раздай оставшиеся кристаллы по одному.',
@@ -628,7 +633,8 @@ const words={
 const phrases=[
  [/^MISSION 0(\d+) +\/ +STAGE (\d+) OF 5/,'МИССИЯ 0$1 / ЭТАП $2 ИЗ 5'],
  [/FLIGHT ACADEMY +\/ +LESSON/,'ЛЁТНАЯ АКАДЕМИЯ / УРОК'],
- [/Only (\d+) left. Another round needs (\d+)./,'Осталось $1. Для нового круга нужно $2.'],
+ [/Each drone gets (\d+) crystals\. (One crystal remains|\d+ crystals remain), but we need (\d+) to give each drone one more\./,
+  (_,q,left,count)=>`У каждого дрона по ${q}. Осталось ${left.startsWith('One')?'1 кристалл':parseInt(left)+(parseInt(left)<5?' кристалла':' кристаллов')}. Чтобы дать каждому ещё по одному, нужно ${count}.`],
  [/Remainder of /,'Остаток от '],[/(\d+) units • (\d+) reactors/,'Энергия: $1 • Реакторов: $2'],
  [/That needs (\d+) units. Reduce the share./,'Нужно $1 ед. энергии. Уменьши долю.'],
  [/(\d+) units still available. Give each reactor more./,'Осталось $1 ед. энергии. Дай каждому реактору больше.'],

@@ -1,9 +1,9 @@
-import {lessonProblem} from './exercises.js?v=10'
+import {lessonProblem} from './exercises.js?v=11'
 let currentLesson
 import {$,button,icon,cargo} from './ui.js'
-import {lesson,lessons} from './lessons.js?v=10'
-import {mission} from './missions.js?v=10'
-import {setupLanguage} from './language.js?v=10'
+import {lesson,lessons} from './lessons.js?v=11'
+import {mission} from './missions.js?v=11'
+import {setupLanguage} from './language.js?v=11'
 
 let active,stars=0,sound=true,audio
 try{stars=Number(localStorage.stars)||0}catch{}
