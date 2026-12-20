@@ -14,27 +14,26 @@ function fruit(coin=false,small=false){
  '<circle cx="32" cy="33" r="29" fill="#e79513"/><circle cx="32" cy="30" r="27" fill="#ffdc49" stroke="#ffba19" stroke-width="3"/><circle cx="32" cy="30" r="21" stroke="#efa018" stroke-width="2" fill="none"/><text x="32" y="41" text-anchor="middle" fill="#b46b0b" font-size="31" font-weight="900">₽</text>':
  '<path d="M32 22Q34 10 26 5" stroke="#774123" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M32 15Q33 0 52 3Q48 18 32 15" fill="#52b534"/><path d="M32 19C-6 2 0 57 23 61Q32 59 41 61C64 57 70 2 32 19" fill="#db2936"/><path d="M32 19C-3 3 2 49 24 55C49 61 63 29 51 18Q44 13 32 19" fill="#ff4945"/><path d="M15 33Q15 26 22 25" stroke="#ffb6a4" stroke-width="6" fill="none" stroke-linecap="round"/>'}</svg>`
 }
-function animal(i){
- const c=['#ff913a','#fffaf2','#bb7546'][i], dark=['#cf5623','#e6cbbb','#814325'][i]
- const ears=['<path d="M31 80Q17 7 32 16L84 47" fill="#ff913a"/><path d="M37 64L34 30L61 51" fill="#903d27"/>','<ellipse cx="70" cy="40" rx="19" ry="39" fill="#fffaf2" transform="rotate(-13 70 40)"/><ellipse cx="70" cy="40" rx="10" ry="29" fill="#ffb3af" transform="rotate(-13 70 40)"/>','<circle cx="48" cy="50" r="28" fill="#bb7546"/><circle cx="48" cy="50" r="17" fill="#804123"/>'][i]
- const half=ears
- return `<div class="friend" id="f${i}"><svg viewBox="0 0 200 200">
- <ellipse cx="100" cy="186" rx="93" ry="12" fill="#6ba842" opacity=".34"/>
- ${half}<g transform="translate(200) scale(-1 1)">${half}</g>
- <rect x="28" y="37" width="144" height="103" rx="58" fill="${c}"/>
- <path d="M85 42l-6 -12q17 2 21 9l8 -11 9 14" fill="${c}"/>
- ${i===0?'<path d="M23 81Q62 75 100 101Q138 75 177 81Q168 127 100 132Q32 127 23 81" fill="#fff4dd"/>':i===2?'<ellipse cx="100" cy="99" rx="30" ry="23" fill="#ffe1b3"/>':''}
- <g fill="#382537"><ellipse cx="68" cy="78" rx="6" ry="8"/><ellipse cx="132" cy="78" rx="6" ry="8"/><path d="M91 89Q100 84 109 89Q100 104 91 89" fill="${i===1?'#e88283':'#382537'}"/></g>
- <g fill="white"><circle cx="66" cy="75" r="2"/><circle cx="130" cy="75" r="2"/></g>
- <path d="M88 99q6 8 12 -2q6 10 12 2M100 94v4" stroke="#472638" stroke-width="3" stroke-linecap="round" fill="none"/>
- <g fill="#ff917f" opacity=".8"><ellipse cx="50" cy="92" rx="10" ry="6"/><ellipse cx="150" cy="92" rx="10" ry="6"/></g>
- <path d="M11 124H189L174 178Q171 190 156 190H44Q29 190 26 178Z" fill="#bc6731"/>
- <path d="M21 139H179L176 152H24ZM27 157H173L169 170H31ZM32 175H168L163 184H37Z" fill="#eea453"/>
- <path d="M51 132L58 186M149 132L142 186M100 132V186" stroke="#ca7834" stroke-width="5"/>
- <rect x="5" y="117" width="190" height="20" rx="9" fill="#d78035"/><rect x="5" y="115" width="190" height="16" rx="8" fill="#ffbe67"/>
- <g fill="${c}" stroke="${dark}" stroke-width="2"><ellipse cx="37" cy="117" rx="14" ry="11"/><ellipse cx="163" cy="117" rx="14" ry="11"/></g>
- </svg><div class="group" id="g${i}"></div><span class="label">${['Лисёнок','Зайка','Мишка'][i]}</span></div>`
+function drone(i){
+ const color=['#42e4ff','#ffad38','#bb8cff'][i]
+ const hull=['M38 52L68 29H132L162 52L149 92L123 105H77L51 92Z','M51 88V49Q56 19 100 19T149 49V88L130 102H70Z','M47 40L68 27H132L153 40V78L122 105H78L47 78Z'][i]
+ const lens=['<path d="M56 54H144L134 75L100 82L66 75Z"/><path d="M69 62L96 67M104 67L131 62" stroke-width="6"/>','<circle cx="100" cy="61" r="30"/><circle cx="100" cy="61" r="19" stroke-width="5"/><circle cx="100" cy="61" r="10" fill="currentColor"/><circle cx="96" cy="57" r="4" fill="white"/>','<rect x="57" y="46" width="86" height="31" rx="8"/><path stroke-width="8" d="M69 60H131"/><path stroke="#fff" d="M75 60H125"/>'][i]
+ const wing=`<path d="M49 54H30L14 76L22 99L46 90L61 65" fill="url(#metal${i})"/><path d="M29 70L21 80L26 92L34 82Z" fill="currentColor"/><path d="M32 89L19 110L40 100" fill="#46617e"/>`
+ return `<div class="friend" id="f${i}" style="color:${color}"><svg viewBox="0 0 200 164">
+ <defs><linearGradient id="metal${i}" x2=".28" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#adc4d9"/><stop offset=".46" stop-color="#7693b4"/><stop offset=".8" stop-color="#465b7b"/><stop offset="1" stop-color="#15233b"/></linearGradient></defs>
+ <g class="float" style="animation-delay:-${i*.8}s" stroke="#0a1122" stroke-width="3" stroke-linejoin="round">
+ <path d="M48 58V17M144 56V31" stroke="#8fadc4"/><circle cx="48" cy="16" r="4" fill="currentColor"/>
+ ${wing}<g transform="translate(200) scale(-1 1)">${wing}</g>
+ <path d="${hull}" fill="url(#metal${i})"/>
+ <path d="M76 37L88 26H112L124 37" fill="currentColor" stroke="none"/>
+ <path d="M72 86L87 97H113L128 86" fill="#13243c"/>
+ <g stroke="currentColor" stroke-width="2" fill="#06101f" class="glow">${lens}</g>
+ <path d="M91 91h18" stroke="currentColor"/></g>
+ <path d="M9 123L23 110H177L191 123V147L179 160H21L9 147Z" fill="#060e1eee" stroke="currentColor" stroke-width="2"/>
+ <path d="M12 128V144M188 128V144" stroke="currentColor" stroke-width="5"/>
+ </svg><div class="group" id="g${i}"></div><span class="label">${['ВЕГА','МАРС','ОРИОН'][i]} <b id="num${i}">0</b></span></div>`
 }
+let guess=null, checking=false
 let game=0,mode=0,total,count,coin,moved,timer,done,round=0,stars=0,sound=true,audio
 try{stars=Number(localStorage.stars)||0}catch{}
 function beep(n=0){
@@ -52,53 +51,78 @@ function score(){$('score').innerHTML=icon('star')+stars}
 function button(label,fn,cls='',attrs=''){return `<button class="${cls}" onclick="${fn}" ${attrs}>${label}</button>`}
 const lessons=[[6,3,false],[8,2,true],[8,3,false]]
 function start(g=game,m=mode,r=0){
- clearInterval(timer);timer=null;game=g;mode=m;round=r;done=false;moved=0
+ clearInterval(timer);timer=null;game=g;mode=m;round=r;done=false;moved=0;guess=null;checking=false
  ;[total,count,coin]=game?[[6,3,false],[4,2,true],[9,3,false],[7,2,true],[8,3,false]][(round+mode*2)%5]:lessons[mode]
  if(game&&mode===1)total=[7,5,8,10,5][round]
- $('nav').innerHTML=['Уроки','Игры'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
- $('title').textContent=game?['Раздай поровну','Найди остаток'][mode]:['Делим поровну','Делим деньги','Делим с остатком'][mode]
- $('subtitle').textContent=game?'Раунд '+(round+1)+' из 5 · За каждый ответ — звёздочка!':['Разделить поровну — значит дать каждому одинаковое количество.','Каждая монета стоит один рубль. Разделим деньги поровну.','Раздаём целые яблоки. Что останется после раздачи?'][mode]
- $('tabs').innerHTML=(game?['Раздача','Остаток']:['Яблоки','Монеты','С остатком']).map((s,i)=>button((game?'':i===2?icon('rest'):fruit(i===1,true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
- $('people').innerHTML=Array.from({length:count},(_,i)=>animal(i)).join('')
+ if(game&&mode===2){
+  count=3;total=[9,11,8,12,10][round];coin=round%2===1
+ }
+ $('sector').textContent=game?'МИССИЯ 0'+(mode+1)+'  /  ЭТАП 0'+(round+1)+' ИЗ 05':'БОРТОВОЙ ТРЕНАЖЁР  /  УРОК 0'+(mode+1)
+ $('status').innerHTML=''
+ $('nav').innerHTML=['Уроки','Миссии'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
+ $('title').textContent=game?['Загрузи дроны','Вычисли остаток','Рассчитай груз'][mode]:['Делим поровну','Делим деньги','Делим с остатком'][mode]
+ $('subtitle').textContent=game?['Распредели припасы между дронами.','Сколько предметов останется на станции?','Найди частное и остаток за два хода.'][mode]:['Разделить поровну — значит дать каждому одинаковое количество.','Каждая монета стоит один рубль. Разделим деньги поровну.','Раздаём целые яблоки. Что останется после раздачи?'][mode]
+ $('tabs').innerHTML=(game?['Груз','Остаток','Эксперт']:['Яблоки','Монеты','С остатком']).map((s,i)=>button((game?'':i===2?icon('rest'):fruit(i===1,true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
+ $('people').innerHTML=Array.from({length:count},(_,i)=>drone(i)).join('')
  $('pile').innerHTML=fruit(coin).repeat(total)
- $('question').textContent=`${total} ${coin?(total<5?'монеты':'монет'):(total<5?'яблока':'яблок')} на ${count===3?'троих':'двоих'}. ${game&&mode?'Сколько останется?':'Сколько получит каждый?'}`
- $('hint').textContent=''
+ $('question').textContent=`${total} ${coin?(total<5?'монеты':'монет'):(total<5?'яблока':'яблок')} на ${count===3?'троих':'двоих'}. ${game&&mode===1?'Сколько останется?':'Сколько получит каждый?'}`
+ $('hint').textContent='Каждый круг — по одному предмету каждому дрону. Посчитай, сколько кругов получится.'
  if(game){
  if(!mode)for(let i=0;i<count;i++){
  const f=$('f'+i);f.classList.add('playable');f.tabIndex=0;f.role='button';f.onclick=()=>give(i);f.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();give(i)}}
  }
- $('hint').textContent=mode?'Выбери число предметов, которые останутся после раздачи.':'Нажимай на зверят по очереди. Дай каждому по одному, затем начни новый круг.'
+ $('hint').textContent=mode===2?'Сначала выбери, сколько получит каждый дрон.':mode?'Выбери число предметов, которые останутся после раздачи.':'Нажимай на дронов по очереди. Дай каждому по одному, затем начни новый круг.'
  }
  controls()
 }
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
- $('formula').innerHTML=`${total} : ${count} = <b>${done?q:'?'}</b>`+(done&&rest?' ост. '+rest:'')
+ $('formula').innerHTML=`${total} : ${count} = <b>${done?q:guess??'?'}</b>`+(done&&rest?' ост. '+rest:'')
  let html=button(icon('reset'),'start(game,mode,round)','', 'aria-label="Начать заново"')
- if(done)html+=button(game?(round===4?'Сыграть ещё':'Дальше')+' →':mode===2?'Перейти к играм →':'Следующий урок →',game?'start(game,mode,(round+1)%5)':mode===2?'start(1,0)':'start(0,mode+1)','primary')
+ if(done)html+=button(game?(round===4?'Сыграть ещё':'Дальше')+' →':mode===2?'К миссиям →':'Следующий урок →',game?'start(game,mode,(round+1)%5)':mode===2?'start(1,0)':'start(0,mode+1)','primary')
  else if(!game)html+=button(icon('step')+'По шагам','step()','secondary')+button(timer?icon('pause')+'Пауза':icon('play')+(moved?'Продолжить':'Разделить'),'auto()','primary')
+ else if(mode===2&&guess===null)html+='<div class="answers">'+[1,2,3,4,5].map(i=>button(i,'answer('+i+')','secondary')).join('')+'</div>'
  else if(mode)html+='<div class="answers">'+Array.from({length:count+1},(_,i)=>button(i,'answer('+i+')','secondary')).join('')+'</div>'
  else html+=button('Готово','answer(total-moved)','primary')
  $('actions').innerHTML=html
 }
+function fly(node,from){
+ const to=node.getBoundingClientRect()
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(1.2)`},{transform:'none'}],{duration:420,easing:'ease-in-out'})
+}
 function move(i){
  const node=$('pile').firstElementChild,from=node.getBoundingClientRect()
  $('g'+i).append(node);moved++
- const to=node.getBoundingClientRect()
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)node.animate([{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(1.3)`},{transform:'none'}],{duration:420,easing:'ease-in-out'})
+ fly(node,from)
+ $('num'+i).textContent=$('g'+i).childElementCount
+ if(moved%count===0){
+  const remaining=total-moved
+  $('status').innerHTML=`<span>Круг ${moved/count} · ${remaining+count} − ${count} = ${remaining}</span>`
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('status').animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{duration:350})
+ }
  beep(i*4)
 }
 function give(i){
- if(done)return
+ if(done||checking)return
  if(moved>=total-total%count){$('hint').textContent='На новый круг не хватит. Нажми «Готово».';return}
- if($('g'+i).childElementCount>Math.floor(moved/count)){$('hint').textContent='Этот друг уже получил свою долю в этом круге. Выбери другого.';return}
+ if($('g'+i).childElementCount>Math.floor(moved/count)){$('hint').textContent='Этот дрон уже получил свою долю в этом круге. Выбери другой.';return}
  move(i);$('hint').textContent=moved===total-total%count?'Проверь, у всех ли поровну, и нажми «Готово».':'Продолжай раздавать поровну!'
 }
 function answer(n){
- if(done)return
+ if(done||checking)return
+ if(mode===2&&guess===null){
+  if(n!==Math.floor(total/count)){
+   $('hint').textContent=n*count>total?`Нужно ${n} × ${count} = ${n*count}. Столько нет. Попробуй меньше.`:'Хватит ещё на один круг. Попробуй больше.'
+   return
+  }
+  guess=n;controls();beep(5)
+  $('question').textContent=`Сколько останется из ${total}, если каждый получит по ${n}?`
+  $('hint').textContent=`Дроны заберут ${count} × ${n}. Выбери остаток.`
+  return
+ }
  if(n!==total%count){$('hint').textContent=!mode?'Можно раздать ещё. Заверши круг и проверь снова.':n>=count?'Из этого остатка получится ещё целый круг!':`Подсказка: ${count} × ${Math.floor(total/count)} = ${total-total%count}. Сколько осталось от ${total}?`;return}
  stars++;try{localStorage.stars=stars}catch{}score()
- if(mode){$('actions').innerHTML='';$('hint').textContent='Верно! Проверим раздачей.';timer=setInterval(tick,480);tick()}else finish()
+ if(mode){checking=true;$('actions').innerHTML='';$('hint').textContent='Верно! Проверим раздачей.';timer=setInterval(tick,480);tick()}else finish()
 }
 function step(){clearInterval(timer);timer=null;tick()}
 function auto(){if(timer){clearInterval(timer);timer=null}else{timer=setInterval(tick,850);tick()}controls()}
@@ -110,8 +134,43 @@ function tick(){
  else if(!game)controls()
 }
 function finish(){
- clearInterval(timer);timer=null;done=true;controls();beep(12)
+ clearInterval(timer);timer=null;done=true;checking=false;controls();beep(12)
+ $('status').innerHTML='<span>Полных кругов: '+Math.floor(total/count)+' · Остаток: '+total%count+'</span>'
+ if(!game)$('actions').insertAdjacentHTML('afterbegin',button('Проверить','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
+ if(r){
+  for(let i=r;i<count;i++){
+   const hole=document.createElement('span')
+   hole.className='slot';hole.textContent='?'
+   $('pile').append(hole)
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hole.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)'}],{duration:500})
+  }
+  $('question').textContent='Для нового круга нужно '+count+'. Не хватает: '+(count-r)+'.'
+ }
  $('hint').textContent=(game?(round===4?'Победа! Все 5 раундов пройдены! ':'Верно! +1 ★ '):'')+`У каждого по ${q}. `+(r?`Остаток — ${r}. Это меньше, чем ${count}, поэтому на новый круг не хватит. `:'Раздали всё! ')+`${count} × ${q}${r?' + '+r:''} = ${total}.`
+}
+function rejoin(){
+ document.querySelectorAll('.slot').forEach(n=>n.remove())
+ $('actions').innerHTML=''
+ const q=Math.floor(total/count),r=total%count
+ let index=0
+ $('question').textContent='Соберём груз обратно. Получится исходное число?'
+ $('hint').textContent='Возвращаем груз по одному дрону. Прибавим к остатку все равные части.'
+ function collect(){
+  const nodes=[...$('g'+index).children]
+  const positions=nodes.map(n=>n.getBoundingClientRect())
+  $('pile').append(...nodes)
+  nodes.forEach((n,j)=>fly(n,positions[j]))
+  $('num'+index).textContent=0
+  beep(8-index*3);index++
+  $('status').innerHTML='<span>'+[...(r?[r]:[]),...Array(index).fill(q)].join(' + ')+' = '+(r+index*q)+'</span>'
+  if(index===count){
+   clearInterval(timer);timer=null
+   $('question').textContent='Весь груз на месте!'
+   $('hint').textContent=`${count} группы по ${q}${r?' и остаток '+r:''}. Всего: ${count} × ${q}${r?' + '+r:''} = ${total}. Умножение помогает проверить деление.`
+   controls()
+  }
+ }
+ timer=setInterval(collect,1100);collect()
 }
 score();drawSound();start(0,0)

@@ -1,0 +1,50 @@
+@font-face{font-family:R;src:url(russo.ttf)}
+:root{--cyan:#62edff;--gold:#ffda4a;--line:#294464}
+body{background:radial-gradient(ellipse at 50% 20%,#112445,transparent 70%),#050a16;color:#f5f9ff;min-height:100vh}
+header{background:#070e1eee;border-bottom:1px solid var(--line)}
+.brand,h1,.formula,.label,.primary{font-family:R,sans-serif;font-weight:400}
+.brand{font-size:24px;letter-spacing:1px;color:var(--gold);font-style:italic;gap:8px}
+.brand svg{width:46px}
+nav,.tabs button,.tools button,.secondary,.actions button:not(.primary),.score{background:#0d192e;border:1px solid var(--line);box-shadow:none;border-radius:9px}
+nav button,button{border-radius:7px;color:#c4d6ef}
+nav .on,.tabs .on,.secondary,.actions button.secondary{background:#103854;color:var(--cyan);border-color:#46cde5;box-shadow:inset 0 0 15px #00d9ff17}
+nav .on{box-shadow:inset 0 0 0 1px #46cde5}
+.score{color:var(--gold);background:#251f15;border-color:#554429}
+p,.hint{color:#bbcee9}
+h1{letter-spacing:.3px;font-size:clamp(26px,3vw,40px)}
+.intro{margin:24px 0 18px}
+#sector{font: bold 13px monospace;color:var(--cyan);letter-spacing:2px;margin-bottom:6px}
+article{background:#0b1528;border:1px solid #37557b;border-radius:18px;box-shadow:0 12px 50px #01061388}
+.scene{background:#030919 url(orbit.webp) center/100% 100%;border-radius:0;border-bottom:1px solid var(--line);height:clamp(385px,50vh,460px)}
+.question{text-shadow:0 2px 6px black}
+.pile{background:#0c1a32bb;border:1px solid #486186;border-radius:12px;gap:6px;margin:12px auto 6px;padding:6px 15px;min-height:66px}
+.pile:empty{min-height:66px}
+.item{width:min(5vw,51px)}
+.people{bottom:10px;gap:9%}
+.friend{width:min(22%,190px)}
+.group{top:0;height:100%;align-items:flex-start;padding-top:57%;pointer-events:none}
+.group svg{width:21%;filter:drop-shadow(0 0 4px #ffae6440)}
+.label{background:none;box-shadow:none;font-size:16px;letter-spacing:2px;padding:3px}
+.label b{color:white;margin-left:5px}
+.float{animation:hovercraft 3s ease-in-out infinite}
+@keyframes hovercraft{50%{transform:translateY(-7px)}}
+.glow{filter:drop-shadow(0 0 4px currentColor)}
+.primary{color:#161306;background:var(--gold);box-shadow:0 3px #be871e,0 0 22px #ffc60020}
+.formula b{background:#103149;color:var(--cyan);font-weight:400;border-radius:6px}
+.hint{padding:0 10px 15px}
+.hint:empty{display:none}
+.footer{padding:17px 24px}
+#status{position:relative;text-align:center;color:#fff4ab;font:17px N;text-shadow:0 1px 5px #000}
+#status span{display:inline-block;background:#061024c9;padding:2px 10px;border-radius:5px}
+.playable:hover,.playable:focus-visible{filter:drop-shadow(0 0 9px currentColor)}
+@media(max-width:950px){.intro{flex-direction:column;text-align:center;gap:10px}.brand{font-size:19px}.footer{padding:13px 10px}.friend{width:23%}}
+@media(min-width:651px) and (max-height:850px){
+.intro{margin:10px 0;flex-direction:row;text-align:left}#sector{font-size:11px;margin:0}h1{font-size:28px}p{font-size:16px;margin:2px 0}.scene{height:clamp(302px,49vh,408px)}.friend{width:min(21%,22vh)}.question{padding-top:8px;font-size:20px}.pile,.pile:empty{margin:6px auto;min-height:48px;padding:3px 12px}.item{width:40px}.footer{padding:12px 14px}.hint{font-size:16px;padding-bottom:8px}.tabs button{padding:8px}.people{bottom:5px}}
+@media(max-width:650px){.brand{font-size:17px}.brand svg{width:32px}.intro{margin:12px 0}#sector{font-size:11px}.tabs button{padding:5px 3px}.people{gap:1%}.friend{width:32%}.item{width:6vw}.pile,.pile:empty{padding:4px;gap:3px;min-height:36px}.label{font-size:12px;letter-spacing:0}.scene{height:calc(177px + 33vw)}#status{font-size:14px}.footer{gap:9px}.group svg{width:20%}.tools{gap:5px}.score{padding:8px}.brand{gap:2px}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
+.slot{width:min(5vw,51px);aspect-ratio:1;border:2px dashed #ffce58;border-radius:50%;display:grid;place-items:center;color:#ffce58;font-weight:900}
+@media(min-width:651px) and (max-height:850px){.slot{width:40px}}
+@media(max-width:650px){.slot{width:6vw}.answers{gap:4px}.answers button{min-width:42px}.actions{max-width:100%}}
+@media(min-width:651px) and (max-width:900px){.answers button{min-width:43px}.actions{gap:5px}.actions button{padding:10px 8px}.formula{font-size:24px;word-spacing:0}}
+@media(min-width:651px) and (max-height:680px){.intro{margin:5px 0}.scene{height:288px}.footer{padding:8px}.hint{font-size:14px}.question{font-size:18px}}
+.item{position:relative;z-index:2}
