@@ -11,7 +11,7 @@ const icons={
 function icon(k){return `<svg width="24" height="24" viewBox="0 0 24 24"><path d="${icons[k]}" fill="${k==='star'?'#ffcd32':k==='play'?'currentColor':'none'}" stroke="${k==='star'?'#efa312':'currentColor'}" stroke-width="${k==='rest'?4:2.2}" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 function cargo(coin=false,small=false){
  return `<svg width="${small?28:64}" class="${small?'':'item'}" viewBox="0 0 64 64">${coin?
- '<circle cx="32" cy="33" r="29" fill="#e79513"/><circle cx="32" cy="30" r="27" fill="#ffdc49" stroke="#ffba19" stroke-width="3"/><circle cx="32" cy="30" r="21" stroke="#efa018" stroke-width="2" fill="none"/><text x="32" y="41" text-anchor="middle" fill="#b46b0b" font-size="31" font-weight="900">₽</text>':
+ '<circle cx="32" cy="33" r="29" fill="#e79513"/><circle cx="32" cy="30" r="27" fill="#ffdc49" stroke="#ffba19" stroke-width="3"/><circle cx="32" cy="30" r="21" stroke="#efa018" stroke-width="2" fill="none"/><text x="32" y="41" text-anchor="middle" fill="#b46b0b" font-size="31" font-weight="900">¢</text>':
  '<g class="crystal"><path d="M32 2L55 19 50 45 32 62 14 45 9 19Z" fill="#087dcc" stroke="#90fffb" stroke-width="2"/><path d="M9 19L32 2 23 22 14 45Z" fill="#61faff"/><path d="M32 2L55 19 41 22Z" fill="#afffff"/><path d="M23 22L32 2 41 22 37 44 32 62 24 44Z" fill="#00e8d5"/><path d="M55 19L50 45 37 44Z" fill="#008caa"/><path d="M14 45L24 44 32 62Z" fill="#1ccada"/><path d="M50 45L37 44 32 62Z" fill="#5050ff"/><path d="M36 13L20 35H31L27 50 45 27H34Z" fill="white" stroke="#0986af" stroke-width="1.5"/></g>'}</svg>`
 }
 function drone(i){
@@ -31,9 +31,8 @@ function drone(i){
  <path d="M91 91h18" stroke="currentColor"/></g>
  <path d="M9 123L23 110H177L191 123V147L179 160H21L9 147Z" fill="#060e1eee" stroke="currentColor" stroke-width="2"/>
  <path d="M12 128V144M188 128V144" stroke="currentColor" stroke-width="5"/>
- </svg><div class="group" id="g${i}"></div><span class="label">${['ВЕГА','МАРС','ОРИОН'][i]} <b id="num${i}">0</b></span></div>`
+ </svg><div class="group" id="g${i}"></div><span class="label">${['VEGA','MARS','ORION'][i]} <b id="num${i}">0</b></span></div>`
 }
-let guess=null, checking=false
 let game=0,mode=0,total,count,coin,moved,timer,done,round=0,stars=0,sound=true,audio
 try{stars=Number(localStorage.stars)||0}catch{}
 function beep(n=0){
@@ -46,44 +45,34 @@ function beep(n=0){
  a.connect(v).connect(audio.destination);a.start();a.stop(audio.currentTime+.28)
 }
 function toggleSound(){sound=!sound;drawSound();beep()}
-function drawSound(){$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').ariaLabel=sound?'Выключить звук':'Включить звук'}
+function drawSound(){$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').ariaLabel=sound?'Mute':'Unmute'}
 function score(){$('score').innerHTML=icon('star')+stars}
 function button(label,fn,cls='',attrs=''){return `<button class="${cls}" onclick="${fn}" ${attrs}>${label}</button>`}
 const lessons=[[6,3,false],[8,2,true],[8,3,false]]
 function start(g=game,m=mode,r=0){
- clearInterval(timer);timer=null;game=g;mode=m;round=r;done=false;moved=0;guess=null;checking=false
- ;[total,count,coin]=game?[[6,3,false],[4,2,true],[9,3,false],[7,2,true],[8,3,false]][(round+mode*2)%5]:lessons[mode]
- if(game&&mode===1)total=[7,5,8,10,5][round]
- if(game&&mode===2){
-  count=3;total=[9,11,8,12,10][round];coin=round%2===1
- }
- $('sector').textContent=game?'МИССИЯ 0'+(mode+1)+'  /  ЭТАП 0'+(round+1)+' ИЗ 05':'БОРТОВОЙ ТРЕНАЖЁР  /  УРОК 0'+(mode+1)
+ clearInterval(timer);timer=null;game=g;mode=m;round=r;done=false;moved=0
+ $('arena').hidden=!game
+ document.querySelector('.scene').classList.toggle('mission',!!game)
+ $('sector').textContent=game?'MISSION 0'+(mode+1)+'   /   STAGE '+(round+1)+' OF 5':'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
  $('status').innerHTML=''
- $('nav').innerHTML=['Уроки','Миссии'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
- $('title').textContent=game?['Загрузи дроны','Вычисли остаток','Рассчитай груз'][mode]:['Делим поровну','Делим деньги','Делим с остатком'][mode]
- $('subtitle').textContent=game?['Распредели груз между дронами поровну.','Сколько предметов останется на станции?','Найди частное и остаток за два хода.'][mode]:['Для старта каждому дрону нужно поровну кристаллов энергии.','Каждая монета стоит один рубль. Разделим деньги поровну.','Кристаллы нельзя дробить. Сколько останется на станции?'][mode]
- $('tabs').innerHTML=(game?['Груз','Остаток','Эксперт']:['Энергия','Монеты','С остатком']).map((s,i)=>button((game?'':i===2?icon('rest'):cargo(i===1,true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
+ $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
+ $('title').textContent=(game?['Asteroid patrol','Crack the vault','Reactor control']:['Share equally','Split the credits','Find the remainder'])[mode]
+ $('subtitle').textContent=(game?['Blast the asteroid marked with the correct answer.','Use the remainders to unlock all five bolts.','Balance the reactor by entering both power settings.']:['Each drone needs the same number of energy crystals.','Each coin is worth one credit. Share them equally.','Crystals cannot be split. What stays on the station?'])[mode]
+ $('tabs').innerHTML=(game?['Patrol','Vault','Reactor']:['Energy','Coins','Remainder']).map((s,i)=>button((game?'':i===2?icon('rest'):cargo(i===1,true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
+ if(game)return mission()
+ ;[total,count,coin]=lessons[mode]
  $('people').innerHTML=Array.from({length:count},(_,i)=>drone(i)).join('')
  $('pile').innerHTML=cargo(coin).repeat(total)
- $('question').textContent=`${total} ${coin?(total<5?'монеты':'монет'):(total<5?'кристалла':'кристаллов')} на ${count===3?'троих':'двоих'}. ${game&&mode===1?'Сколько останется?':'Сколько получит каждый?'}`
- $('hint').textContent='Каждый круг — по одному предмету каждому дрону. Посчитай, сколько кругов получится.'
- if(game){
- if(!mode)for(let i=0;i<count;i++){
- const f=$('f'+i);f.classList.add('playable');f.tabIndex=0;f.role='button';f.onclick=()=>give(i);f.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();give(i)}}
- }
- $('hint').textContent=mode===2?'Сначала выбери, сколько получит каждый дрон.':mode?'Выбери число предметов, которые останутся после раздачи.':'Нажимай на дронов по очереди. Дай каждому по одному, затем начни новый круг.'
- }
+ $('question').textContent=`${total} ${coin?'coins':'crystals'} for ${count} drones. How many per drone?`
+ $('hint').textContent='Each round gives one item to every drone. How many full rounds can you make?'
  controls()
 }
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
- $('formula').innerHTML=`${total} : ${count} = <b>${done?q:guess??'?'}</b>`+(done&&rest?' ост. '+rest:'')
- let html=button(icon('reset'),'start(game,mode,round)','', 'aria-label="Начать заново"')
- if(done)html+=button(game?(round===4?'Сыграть ещё':'Дальше')+' →':mode===2?'К миссиям →':'Следующий урок →',game?'start(game,mode,(round+1)%5)':mode===2?'start(1,0)':'start(0,mode+1)','primary')
- else if(!game)html+=button(icon('step')+'По шагам','step()','secondary')+button(timer?icon('pause')+'Пауза':icon('play')+(moved?'Продолжить':'Разделить'),'auto()','primary')
- else if(mode===2&&guess===null)html+='<div class="answers">'+[1,2,3,4,5].map(i=>button(i,'answer('+i+')','secondary')).join('')+'</div>'
- else if(mode)html+='<div class="answers">'+Array.from({length:count+1},(_,i)=>button(i,'answer('+i+')','secondary')).join('')+'</div>'
- else html+=button('Готово','answer(total-moved)','primary')
+ $('formula').innerHTML=`${total} ÷ ${count} = <b>${done?q:'?'}</b>`+(done&&rest?' R '+rest:'')
+ let html=button(icon('reset'),'start(game,mode,round)','', 'aria-label="Restart"')
+ if(done)html+=button(mode===2?'Missions →':'Next lesson →',mode===2?'start(1,0)':'start(0,mode+1)','primary')
+ else if(!game)html+=button(icon('step')+'Step','step()','secondary')+button(timer?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
  $('actions').innerHTML=html
 }
 function fly(node,from){
@@ -97,46 +86,24 @@ function move(i){
  $('num'+i).textContent=$('g'+i).childElementCount
  if(moved%count===0){
   const remaining=total-moved
-  $('status').innerHTML=`<span>Круг ${moved/count} · ${remaining+count} − ${count} = ${remaining}</span>`
+  $('status').innerHTML=`<span>Round ${moved/count} · ${remaining+count} − ${count} = ${remaining}</span>`
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('status').animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{duration:350})
  }
  beep(i*4)
-}
-function give(i){
- if(done||checking)return
- if(moved>=total-total%count){$('hint').textContent='На новый круг не хватит. Нажми «Готово».';return}
- if($('g'+i).childElementCount>Math.floor(moved/count)){$('hint').textContent='Этот дрон уже получил свою долю в этом круге. Выбери другой.';return}
- move(i);$('hint').textContent=moved===total-total%count?'Проверь, у всех ли поровну, и нажми «Готово».':'Продолжай раздавать поровну!'
-}
-function answer(n){
- if(done||checking)return
- if(mode===2&&guess===null){
-  if(n!==Math.floor(total/count)){
-   $('hint').textContent=n*count>total?`Нужно ${n} × ${count} = ${n*count}. Столько нет. Попробуй меньше.`:'Хватит ещё на один круг. Попробуй больше.'
-   return
-  }
-  guess=n;controls();beep(5)
-  $('question').textContent=`Сколько останется из ${total}, если каждый получит по ${n}?`
-  $('hint').textContent=`Дроны заберут ${count} × ${n}. Выбери остаток.`
-  return
- }
- if(n!==total%count){$('hint').textContent=!mode?'Можно раздать ещё. Заверши круг и проверь снова.':n>=count?'Из этого остатка получится ещё целый круг!':`Подсказка: ${count} × ${Math.floor(total/count)} = ${total-total%count}. Сколько осталось от ${total}?`;return}
- stars++;try{localStorage.stars=stars}catch{}score()
- if(mode){checking=true;$('actions').innerHTML='';$('hint').textContent='Верно! Проверим раздачей.';timer=setInterval(tick,480);tick()}else finish()
 }
 function step(){clearInterval(timer);timer=null;tick()}
 function auto(){if(timer){clearInterval(timer);timer=null}else{timer=setInterval(tick,850);tick()}controls()}
 function tick(){
  if(moved===total-total%count){finish();return}
  move(moved%count)
- $('hint').textContent=moved%count?`Раздаём по одному. В этом круге осталось раздать ещё ${count-moved%count}.`:`Круг завершён! У каждого по ${moved/count}. `+(total-moved>=count?'Хватит ещё на один круг.':'')
+ $('hint').textContent=moved%count?`One per drone. Give out ${count-moved%count} more to finish this round.`:`Round complete! Each drone has ${moved/count}. Enough for another round!`
  if(moved===total-total%count)finish()
  else if(!game)controls()
 }
 function finish(){
- clearInterval(timer);timer=null;done=true;checking=false;controls();beep(12)
- $('status').innerHTML='<span>Полных кругов: '+Math.floor(total/count)+' · Остаток: '+total%count+'</span>'
- if(!game)$('actions').insertAdjacentHTML('afterbegin',button('Проверить','rejoin()','secondary'))
+ clearInterval(timer);timer=null;done=true;controls();beep(12)
+ $('status').innerHTML='<span>Full rounds: '+Math.floor(total/count)+' · Remainder: '+total%count+'</span>'
+ if(!game)$('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
  if(r){
   for(let i=r;i<count;i++){
@@ -145,17 +112,17 @@ function finish(){
    $('pile').append(hole)
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)hole.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)'}],{duration:500})
   }
-  $('question').textContent='Для нового круга нужно '+count+'. Не хватает: '+(count-r)+'.'
+  $('question').textContent=`A full round needs ${count}. We are ${count-r} short.`
  }
- $('hint').textContent=(game?(round===4?'Победа! Все 5 раундов пройдены! ':'Верно! +1 ★ '):'')+`У каждого по ${q}. `+(r?`Остаток — ${r}. Это меньше, чем ${count}, поэтому на новый круг не хватит. `:'Раздали всё! ')+`${count} × ${q}${r?' + '+r:''} = ${total}.`
+ $('hint').textContent=`Each drone gets ${q}. `+(r?`The remainder is ${r}. That’s less than ${count}, so we stop. `:'Nothing left! ')+`${count} × ${q}${r?' + '+r:''} = ${total}.`
 }
 function rejoin(){
  document.querySelectorAll('.slot').forEach(n=>n.remove())
  $('actions').innerHTML=''
  const q=Math.floor(total/count),r=total%count
  let index=0
- $('question').textContent='Соберём груз обратно. Получится исходное число?'
- $('hint').textContent='Возвращаем груз по одному дрону. Прибавим к остатку все равные части.'
+ $('question').textContent='Bring the cargo back. Will we get the starting number?'
+ $('hint').textContent='Add each equal group back to the leftovers, one drone at a time.'
  function collect(){
   const nodes=[...$('g'+index).children]
   const positions=nodes.map(n=>n.getBoundingClientRect())
@@ -166,11 +133,166 @@ function rejoin(){
   $('status').innerHTML='<span>'+[...(r?[r]:[]),...Array(index).fill(q)].join(' + ')+' = '+(r+index*q)+'</span>'
   if(index===count){
    clearInterval(timer);timer=null
-   $('question').textContent='Весь груз на месте!'
-   $('hint').textContent=`${count} группы по ${q}${r?' и остаток '+r:''}. Всего: ${count} × ${q}${r?' + '+r:''} = ${total}. Умножение помогает проверить деление.`
+   $('question').textContent='All cargo recovered!'
+   $('hint').textContent=`Check with multiplication. ${count} groups of ${q}${r?' plus '+r+' left over':''} gives ${count} × ${q}${r?' + '+r:''} = ${total}.`
    controls()
   }
  }
  timer=setInterval(collect,1100);collect()
 }
+
+const randomInt=n=>Math.floor(Math.random()*n)
+function mission(){
+ const arena=$('arena')
+ arena.classList.remove('success')
+ count=round+2
+ const q=2+round+randomInt(4)
+ const r=mode===0?0:mode===1?randomInt(count):1+randomInt(count-1)
+ total=q*count+r
+ const prompt=[`${total} ÷ ${count} = ?`,`Remainder of ${total} ÷ ${count}`,`${total} units • ${count} reactors`][mode]
+ const meter=Array.from({length:5},(_,i)=>`<i class="${i<round?'lit':''}"></i>`).join('')
+ const field=(id,label)=>`<label>${label}<input type="text" inputmode="numeric" autocomplete="off" maxlength="2" id="${id}" pattern="[0-9]+" required placeholder="?" enterkeyhint="${id==='quotient'?'next':'go'}"></label>`
+ let board
+ if(mode===0){
+  const targets=[q-1,q,q+1,q+2]
+  for(let i=3;i>0;i--){
+   const j=randomInt(i+1)
+   ;[targets[i],targets[j]]=[targets[j],targets[i]]
+  }
+  board='<div class="rocks">'+targets.map((n,i)=>button(`<svg viewBox="0 0 120 120"><path fill="#465674" stroke="#90b5d5" stroke-width="3" d="M7 43L27 12 68 4 99 23 115 64 92 105 53 114 16 91Z"/><path fill="#8297b2" d="M7 43L27 12 68 4 49 24 31 30 18 61Z"/><path fill="#25344e" d="M16 91L66 91 97 64 99 23 115 64 92 105 53 114Z"/><g fill="#17283c"><circle cx="36" cy="27" r="8"/><circle cx="84" cy="86" r="10"/><circle cx="25" cy="77" r="5"/></g></svg><strong>${n}</strong>`,`fire(this,${n})`,'rock',`style="--delay:-${i*.83}s"`)).join('')+'</div>'
+ }else{
+  const face=mode===1?'<div class="lock"><span>◆</span></div>':'<div class="core">ϟ</div>'
+  board=`<form id="console">${face}${mode===2?field('quotient','Units each'):''}${field('remainder',mode===1?'Access code':'Left over')}${button(mode===1?'Unlock':'Power up','','primary','type="submit"')}</form>`
+ }
+ arena.innerHTML=`<div class="meter">${meter}</div><div class="task">${prompt}</div>${board}`
+ $('formula').textContent=['Clear the route','Security vault','Power grid'][mode]
+ $('actions').innerHTML=button('Hint','clue()','secondary')
+ $('hint').textContent=['Tap the answer to fire.','Type the leftover amount. Enter 0 if nothing remains.','Type the equal share and the remainder. Use as much energy as possible.'][mode]
+ if(mode){
+  $('console').onsubmit=e=>{
+   e.preventDefault()
+   if(done)return
+   if(mode===2&&Number($('quotient').value)!==q){
+    const used=Number($('quotient').value)*count
+    retry(used>total?`That needs ${used} units. Reduce the share.`:`${total-used} units still available. Give each reactor more.`,'quotient')
+   }else if(Number($('remainder').value)!==r){
+    retry(Number($('remainder').value)>=count?`The remainder must be smaller than ${count}.`:`${count} × ${q} = ${count*q}. Subtract that from ${total}.`,'remainder')
+   }else win()
+  }
+  if(mode===2)$('quotient').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('remainder').focus()}}
+ }
+}
+function retry(message,id){
+ beep(-9);$('hint').textContent=message
+ if(id){$(id).focus();$(id).select()}
+}
+function clue(){
+ const q=Math.floor(total/count)
+ $('hint').textContent=mode===0?`Which number times ${count} makes ${total}?`:`The largest multiple of ${count} that fits is ${count*q}. What is left from ${total}?`
+}
+function fire(rock,n){
+ if(done)return
+ if(n*count!==total){
+  rock.disabled=true
+  retry(`${n} × ${count} = ${n*count}. Aim for a ${n*count>total?'smaller':'larger'} number.`)
+ }else{rock.classList.add('hit');win()}
+}
+function win(){
+ done=true;stars++;score();beep(12)
+ try{localStorage.stars=stars}catch{}
+ $('arena').classList.add('success')
+ $('arena').querySelectorAll('input,button').forEach(el=>el.disabled=true)
+ $('arena').querySelectorAll('i')[round].classList.add('lit')
+ $('arena').querySelector('.task').textContent=round===4?'Mission complete!': ['Direct hit!','Bolt released!','Reactor online!'][mode]
+ const r=total%count,q=Math.floor(total/count)
+ $('formula').textContent=`${total} ÷ ${count} = ${q}${r?' R '+r:''}`
+ $('hint').textContent=`+1 ★    Check: ${count} × ${q}${r?' + '+r:''} = ${total}`
+ $('actions').innerHTML=button(round===4?'Play again':'Next stage →','start(1,mode,(round+1)%5)','primary')
+}
 score();drawSound();start(0,0)
+
+const words={
+ ORBIT:'ОРБИТА',Lessons:'Уроки',Missions:'Миссии',VEGA:'ВЕГА',MARS:'МАРС',ORION:'ОРИОН',
+ 'Asteroid patrol':'Патруль астероидов','Crack the vault':'Открой сейф','Reactor control':'Запуск реакторов',
+ 'Share equally':'Делим поровну','Split the credits':'Делим кредиты','Find the remainder':'Делим с остатком',
+ 'Blast the asteroid marked with the correct answer.':'Сбей астероид с правильным ответом.',
+ 'Use the remainders to unlock all five bolts.':'Введи остатки, чтобы открыть пять замков.',
+ 'Balance the reactor by entering both power settings.':'Введи два числа, чтобы запустить реакторы.',
+ 'Each drone needs the same number of energy crystals.':'Каждому дрону нужно поровну кристаллов энергии.',
+ 'Each coin is worth one credit. Share them equally.':'Одна монета стоит один кредит. Раздели монеты поровну.',
+ 'Crystals cannot be split. What stays on the station?':'Кристаллы нельзя дробить. Что останется на станции?',
+ Patrol:'Патруль',Vault:'Сейф',Reactor:'Реактор',Energy:'Энергия',Coins:'Монеты',Remainder:'Остаток',
+ 'Each round gives one item to every drone. How many full rounds can you make?':'Каждый круг даём по одному предмету каждому дрону. Сколько полных кругов получится?',
+ 'Missions →':'К миссиям →','Next lesson →':'Дальше →',Step:'По шагам',Pause:'Пауза',Resume:'Продолжить',Divide:'Разделить',Check:'Проверить',
+ 'Bring the cargo back. Will we get the starting number?':'Вернём груз. Получится исходное число?',
+ 'Add each equal group back to the leftovers, one drone at a time.':'Добавляем к остатку груз каждого дрона по очереди.',
+ 'All cargo recovered!':'Весь груз на месте!',
+ 'Units each':'На каждый','Access code':'Код доступа','Left over':'Остаток',Unlock:'Открыть','Power up':'Запуск',
+ 'Clear the route':'Очисти путь','Security vault':'Сейф','Power grid':'Энергосеть',Hint:'Подсказка',
+ 'Tap the answer to fire.':'Нажми на ответ, чтобы выстрелить.',
+ 'Type the leftover amount. Enter 0 if nothing remains.':'Введи остаток. Если ничего не осталось, введи 0.',
+ 'Type the equal share and the remainder. Use as much energy as possible.':'Введи долю каждого реактора и остаток. Используй максимум энергии.',
+ 'Mission complete!':'Миссия выполнена!','Direct hit!':'Точно в цель!','Bolt released!':'Замок открыт!','Reactor online!':'Реактор включён!',
+ 'Play again':'Ещё раз','Next stage →':'Дальше →'
+}
+const phrases=[
+ [/^MISSION 0(\d+) +\/ +STAGE (\d+) OF 5/,'МИССИЯ 0$1 / ЭТАП $2 ИЗ 5'],
+ [/FLIGHT ACADEMY +\/ +LESSON/,'ЛЁТНАЯ АКАДЕМИЯ / УРОК'],
+ [/(\d+) coins for (\d+) drones. How many per drone\?/,'$1 монет на $2 дрона. Сколько получит каждый?'],
+ [/(\d+) crystals for (\d+) drones. How many per drone\?/,'$1 кристаллов на $2 дрона. Сколько получит каждый?'],
+ [/^Round (\d+)/,'Круг $1'],[/Full rounds:/,'Полных кругов:'],[/Remainder:/,'Остаток:'],
+ [/One per drone. Give out (\d+) more to finish this round./,'Даём по одному. До конца круга осталось раздать ещё $1.'],
+ [/Round complete! Each drone has (\d+). Enough for another round!/,'Круг завершён! У каждого по $1. Хватит ещё на круг!'],
+ [/A full round needs (\d+). We are (\d+) short./,'Для круга нужно $1. Не хватает: $2.'],
+ [/Each drone gets (\d+). /,'У каждого по $1. '],[/Nothing left!/,'Раздали всё!'],
+ [/The remainder is (\d+). That’s less than (\d+), so we stop./,'Остаток — $1. Это меньше, чем $2, поэтому останавливаемся.'],
+ [/Check with multiplication. (\d+) groups of (\d+)(?: plus (\d+) left over)? gives /,(_,a,b,c)=>`Проверим умножением. ${a} группы по ${b}${c?' и остаток '+c:''}. Всего: `],
+ [/Remainder of /,'Остаток от '],[/(\d+) units • (\d+) reactors/,'Энергия: $1 • Реакторов: $2'],
+ [/That needs (\d+) units. Reduce the share./,'Нужно $1 ед. энергии. Уменьши долю.'],
+ [/(\d+) units still available. Give each reactor more./,'Осталось $1 ед. энергии. Дай каждому реактору больше.'],
+ [/The remainder must be smaller than (\d+)./,'Остаток должен быть меньше $1.'],
+ [/Subtract that from (\d+)./,'Вычти это число из $1.'],
+ [/Which number times (\d+) makes (\d+)\?/,'Какое число при умножении на $1 даёт $2?'],
+ [/The largest multiple of (\d+) that fits is (\d+). What is left from (\d+)\?/,'Ближайшее кратное $1 снизу — $2. Сколько останется от $3?'],
+ [/Aim for a smaller number./,'Выбери число поменьше.'],[/Aim for a larger number./,'Выбери число побольше.'],
+ [/Check:/,'Проверка:'],[/ R /,' ост. ']
+]
+// Keep original text nodes so toggling never restarts a round or replaces an input.
+let russian=false
+try{russian=localStorage.orbitLanguage==='ru'}catch{}
+const originals=new WeakMap()
+function translateNode(node){
+ if(node.nodeType!==3){
+  node.childNodes.forEach(translateNode)
+  return
+ }
+ if(!originals.has(node))originals.set(node,node.data)
+ const en=originals.get(node)
+ const value=russian?(words[en]??phrases.reduce((v,[pattern,replacement])=>v.replace(pattern,replacement),en)):en
+ if(node.data!==value)node.data=value
+}
+function accessibility(){
+ $('sound').ariaLabel=russian?(sound?'Выключить звук':'Включить звук'):(sound?'Mute':'Unmute')
+ const reset=$('actions').querySelector('[aria-label]')
+ if(reset)reset.ariaLabel=russian?'Начать заново':'Restart'
+}
+function renderLanguage(){
+ document.documentElement.lang=russian?'ru':'en'
+ document.title=russian?'Орбита · Деление':'Orbit · Division Academy'
+ $('language').innerHTML=russian?'EN / <b>RU</b>':'<b>EN</b> / RU'
+ $('language').ariaLabel=russian?'Switch to English':'Переключить на русский'
+ document.querySelectorAll('header,main').forEach(translateNode)
+ accessibility()
+}
+function switchLanguage(){
+ russian=!russian
+ try{localStorage.orbitLanguage=russian?'ru':'en'}catch{}
+ renderLanguage()
+}
+const observer=new MutationObserver(records=>{
+ if(!russian)return
+ for(const record of records)record.addedNodes.forEach(translateNode)
+ accessibility()
+})
+observer.observe(document.body,{subtree:true,childList:true})
+renderLanguage()

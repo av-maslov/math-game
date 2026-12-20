@@ -54,3 +54,29 @@ article{background:#0b1528;border:1px solid #37557b;border-radius:18px;box-shado
  .friend:has(.crystal) .glow{animation:charge 1.8s ease-in-out infinite alternate}
  @keyframes charge{to{filter:drop-shadow(0 0 9px currentColor) brightness(1.2)}}
 }
+.mission>:not(#arena){display:none}
+#arena:not([hidden]),.meter,.rocks,#console,.rock,.lock,.core{display:flex;align-items:center;justify-content:center;gap:20px}
+#arena:not([hidden]){flex-direction:column;height:100%;gap:clamp(16px,4vh,46px)}
+.task{font:clamp(23px,3vw,40px) R;text-shadow:0 2px 6px black;text-align:center}
+.meter{gap:7px}.meter i{width:42px;height:9px;transform:skew(-20deg);background:#25344e;border:1px solid #6192ba}
+.meter .lit{background:var(--cyan);box-shadow:0 0 13px #18cfff}
+.rocks{gap:4vw}.rock{width:clamp(65px,12vw,145px);padding:0;background:none;position:relative;animation:drift 4s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.rock svg{width:100%}.rock strong{position:absolute;font:clamp(26px,4vw,48px) R;text-shadow:0 3px 6px #000}
+@keyframes drift{from{transform:translateY(-15px) rotate(-5deg)}to{transform:translateY(15px) rotate(5deg)}}
+.rock:disabled{opacity:.33}.rock.hit{animation:blast .6s forwards;opacity:1}
+@keyframes blast{50%{transform:scale(1.25);filter:brightness(4)}to{opacity:0;transform:scale(.3)}}
+#console{background:#071226ed;border:1px solid #42648b;border-radius:18px;padding:20px}
+#console label{display:grid;gap:6px;color:#b9daf5;text-align:center}
+#console input{font:32px R;text-align:center;width:115px;height:60px;color:var(--cyan);background:#020a17;border:2px solid #4076a0;border-radius:8px}
+#console input:focus{outline:2px solid var(--gold)}
+.lock,.core{width:100px;height:100px;border-radius:50%;border:10px double #7092b3;font:45px R;color:var(--gold);background:repeating-conic-gradient(#304d68 0 4deg,#0d1930 4deg 30deg)}
+.core{background:radial-gradient(#004867,#001129);color:var(--cyan);font-size:65px}
+.success .lock,.success .core{box-shadow:0 0 25px #23ffce;color:#47ffd4;transform:rotate(90deg);transition:.6s}
+.success .task{color:#61ffda}
+body:has(.mission) .formula{font-size:clamp(19px,2.4vw,30px)}
+@media(max-width:700px){#console{flex-wrap:wrap;gap:9px;padding:9px;width:95%}.core,.lock{display:none}#console input{width:95px}.rocks{gap:1vw}.rock{width:20vw}#arena:not([hidden]){gap:13px}.mission{height:320px}}
+@media(prefers-reduced-motion:reduce){.rock,.rock.hit{animation:none}.rock.hit{opacity:1;color:var(--cyan)}}
+#language{font-size:15px;gap:4px;color:#a6bad3;white-space:nowrap}#language b{color:var(--cyan)}
+@media(max-width:950px){.tools{gap:5px}nav button{padding:10px}.brand{font-size:16px}.brand svg{width:30px}.score{padding:8px}#language{padding:6px}}
+@media(min-width:651px) and (max-width:760px){nav button{padding:8px;font-size:15px}header>div{gap:3px}.tools button{padding:6px}}
+@media(max-width:390px){.brand{font-size:14px}.brand svg{width:23px}.score{padding:4px}.tools button{padding:7px}#language{font-size:13px}}
