@@ -1,4 +1,4 @@
-import {animate,reducedMotion} from './ui.js?v=22'
+import {animate,reducedMotion} from './ui.js?v=23'
 
 export function laserBurst(arena,target,color){
  if(reducedMotion.matches){
@@ -6,7 +6,7 @@ export function laserBurst(arena,target,color){
   return
  }
  const scene=arena.getBoundingClientRect()
- const rect=(target.offsetWidth?target:arena.querySelector('form')).getBoundingClientRect()
+ const rect=target.getBoundingClientRect()
  const x=rect.left+rect.width/2-scene.left
  const y=rect.top+rect.height/2-scene.top
  const layer=document.createElement('div')

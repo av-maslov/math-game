@@ -1,15 +1,15 @@
-import {lessonProblem} from './exercises.js?v=22'
-import {$,button,icon} from './ui.js?v=22'
-import {lesson,lessons} from './lessons.js?v=22'
-import {weapons,mission} from './missions.js?v=22'
-import {setupLanguage} from './language.js?v=22'
-import {playSound,isSoundOn,toggleAudio} from './audio.js?v=22'
-import {flightName,updateFlight} from './flight.js?v=22'
+import {lessonProblem} from './exercises.js?v=23'
+import {$,button,icon} from './ui.js?v=23'
+import {lesson,lessons} from './lessons.js?v=23'
+import {weapons,mission} from './missions.js?v=23'
+import {setupLanguage} from './language.js?v=23'
+import {playSound,isSoundOn,toggleAudio} from './audio.js?v=23'
+import {flightName,updateFlight} from './flight.js?v=23'
 
-import {stats,begin} from './progress.js?v=22'
+import {stats,begin} from './progress.js?v=23'
 
-import {save} from './storage.js?v=22'
-import {pauseGame} from './clock.js?v=22'
+import {save} from './storage.js?v=23'
+import {pauseGame} from './clock.js?v=23'
 
 function hangar(){
  const perks=['+1 ★ on a streak of 3','+1 ★ on boss hits','+1 ★ for remainders or missing factors']
@@ -95,7 +95,7 @@ function newTrip(){
  if(journey.mode===0)delete stats.campaign
  selectMode(journey.mode,journey.table)
 }
-function start(game,mode,round=0,replay=false){
+function start(game,mode,replay=false){
  active?.stop()
  if(game&&!journey)journey=begin(0)
  if(game&&journey.mode===4)journey=begin(4)
@@ -108,7 +108,6 @@ function start(game,mode,round=0,replay=false){
  if(!$('nav').children.length||$('nav').children[game]?.className!=='on')$('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
  $('sector').textContent=game?(journey.mode?'Space mission':'Campaign'):'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
  $('title').textContent=game?(journey.mode?modes[journey.mode]:flightName(journey.planet)):lessons[mode]
- $('subtitle').hidden=true
  $('tabs').classList.toggle('numbers',!game)
  $('tabs').innerHTML=game?button('Modes','menu()','modeBtn')+(document.fullscreenEnabled?button('⛶','fullscreen()','modeBtn','title="Fullscreen"'):''):lessons.map((_,i)=>button(i+1,`start(0,${i})`,i===mode?'on':'',`aria-pressed="${i===mode}"`)).join('')
  if(!game){
@@ -119,7 +118,7 @@ function start(game,mode,round=0,replay=false){
  active=game?mission(journey,feedback,()=>start(1,0)):lesson(mode,playSound,currentLesson)
 }
 Object.assign(window,{hangar,equip,replayPlanet,quickFlight,menu,selectMode,tables,dashboard,fullscreen,start,newTrip,toggleSound,switchLanguage:setupLanguage(isSoundOn)})
-for(const key of ['scan','step','auto','rejoin','choose','clue']){
+for(const key of ['scan','auto','rejoin','choose','clue']){
  window[key]=(...args)=>active[key]?.(...args)
 }
 score()

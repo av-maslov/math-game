@@ -5,14 +5,14 @@ Read this document when resuming work. Update it after changes, verification, re
 ## Product decisions
 
 - Browser game for a ten-year-old, optimized for touch on a Lenovo tablet. English by default, Russian toggle. Preserve language switching during exercises.
-- Five division lessons use energy crystals and drones. Show one large equation above the action. Keep the source tray fixed during movement and place crystals directly into stable positions.
+- Five division lessons use energy crystals and drones. Use Divide, Pause and Resume for playback. Show one large equation above the action. Keep the source tray fixed during movement and place crystals directly into stable positions.
 - Missions use exactly three on-screen choices. Never require typed answers. Use the Lessons visual style everywhere, including flights and dialogs. Share the deep violet background, turquoise highlights, gold accents and shaded planet artwork. The earlier five-color retro direction has been retired. Keep stars moving across tasks in both modes and respect reduced motion.
 - Solve an unlock puzzle and clear the obstacle at the same stop. Fly automatically only after clearing the obstacle. Stops 3, 6 and 9 require three hits. Ten flights lead to Earth.
 - Keep web and Android gameplay identical, offline-capable and lightweight. Prefer modular JavaScript without a framework.
 
 ## Current release
 
-Version 2.7.0, Android version code 7, web cache orbit-v22. Visual refresh only, preserving 2.6 gameplay and saves. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
+Version 2.7.1, Android version code 8, web cache orbit-v23. Removed manual stepping, retired assets and legacy interface code. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
 
 - Modes include Campaign, Survival, Time Attack, Training and Daily Mission. Modes → Flight log provides replay, equipment and short flights. Parent dashboard shows local results.
 - Eight formats cover basic operations, remainders, missing numbers, comparison and correcting an error. Two misses reveal an animated grouping diagram. Review intervals are three minutes, one day and four days. Mastery tracks separate operations and individual facts.
@@ -37,7 +37,7 @@ Version 2.7.0, Android version code 7, web cache orbit-v22. Visual refresh only,
 
 ## Validation and open work
 
-- Local tests passed for math generation, balanced ranks, review persistence, campaign progression, replay and repetition. Chromium completed both the modular web and bundled offline campaigns, including reload, timer pause and Russian training.
+- Local tests passed for math generation, balanced ranks, review persistence, campaign progression, replay and repetition. Chromium completed both the modular web and bundled offline campaigns, including lesson pause, resume, check and restart, campaign reload, timer pause and Russian training.
 - Local debug APK signature verified. The embedded HTML matched orbit.html byte for byte.
 - Russian layouts inspected at 1024 × 600 and 320 × 700. A short cloud Chromium sample at 1280 × 800 averaged about 60 fps. Physical Lenovo device performance and Android installation remain unverified.
 - Compared Lessons, answer targets, travel and mode selection in Chromium at 1024 × 600 for the shared Academy theme.

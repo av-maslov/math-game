@@ -1,5 +1,5 @@
-import {later,cancelJob,gameTime} from './clock.js?v=22'
-import {$,icon,cargo,button,animate} from './ui.js?v=22'
+import {later,cancelJob} from './clock.js?v=23'
+import {$,icon,cargo,button,animate} from './ui.js?v=23'
 function drone(i,fleet){
  const color=['#42e4ff','#ffad38','#bb8cff'][i%3]
  const hull=['M38 52L68 29H132L162 52L149 92L123 105H77L51 92Z','M51 88V49Q56 19 100 19T149 49V88L130 102H70Z','M47 40L68 27H132L153 40V78L122 105H78L47 78Z'][i%3]
@@ -44,16 +44,16 @@ export function lesson(mode,beep,{total,count}){
  $('question').classList.add('equation')
  $('formula').textContent=''
  controls()
- return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();cancelJob(timer);$('actions').style.visibility=''}}
+ return {auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();cancelJob(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
  $('question').textContent=`${total} ÷ ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
- let html=button(icon('reset'),'start(0,'+mode+',0,true)','', 'aria-label="Restart"')
+ let html=button(icon('reset'),'start(0,'+mode+',true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
- else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
- const focusStep=document.activeElement?.getAttribute("onclick")==="step()"
+ else html+=button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
+ const focusAuto=document.activeElement?.getAttribute("onclick")==="auto()"
  $('actions').innerHTML=html
- if(focusStep)$("actions").children[1]?.focus({preventScroll:true})
+ if(focusAuto)$("actions").children[1]?.focus({preventScroll:true})
 }
 // Measure only the items in flight.
 async function transfer(items,destination){
@@ -75,12 +75,6 @@ async function transfer(items,destination){
   if(motion)flights.push(motion.finished)
  })
  await Promise.allSettled(flights)
-}
-function step(){
- playing=false
- cancelJob(timer)
- controls()
- tick()
 }
 function auto(){
  playing=!playing
@@ -107,7 +101,7 @@ async function tick(){
 function finish(){
  playing=false;done=true;controls();beep(12)
  $('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
- const r=total%count,q=Math.floor(total/count)
+ const r=total%count
  if(r){
   for(const berth of [...$('pile').querySelectorAll('.berth:empty')].slice(r-count)){
    const hole=document.createElement('span')

@@ -1,7 +1,7 @@
-const CACHE='orbit-v22'
-const FILES=['./guide.js?v=22','./clock.js?v=22','./storage.js?v=22','./progress.js?v=22','./orbit.html','./','./app.js?v=22','./space.css?v=22','./ui.js?v=22','./exercises.js?v=22',
- './lessons.js?v=22','./missions.js?v=22','./effects.js?v=22','./language.js?v=22',
- './bold.woff2','./heavy.woff2','./russo.woff2','./academy.css?v=22','./stars.svg','./audio.js?v=22','./flight.js?v=22']
+const CACHE='orbit-v23'
+const FILES=['./guide.js?v=23','./clock.js?v=23','./storage.js?v=23','./progress.js?v=23','./orbit.html','./','./app.js?v=23','./space.css?v=23','./ui.js?v=23','./exercises.js?v=23',
+ './lessons.js?v=23','./missions.js?v=23','./effects.js?v=23','./language.js?v=23',
+ './bold.woff2','./heavy.woff2','./russo.woff2','./academy.css?v=23','./stars.svg','./audio.js?v=23','./flight.js?v=23']
 
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()))

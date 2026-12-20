@@ -20,6 +20,15 @@ with sync_playwright() as pw:
         p.route('https://orbit.test/**',assets)
         p.goto(os.getenv('GAME_URL','https://orbit.test/')+path)
         assert not errors,errors
+        assert p.locator('#actions button').count()==2
+        assert p.inner_text('#actions').strip()=='Divide'
+        p.evaluate('auto();auto()')
+        p.get_by_text('Resume',exact=True).tap()
+        p.get_by_text('Check',exact=True).tap()
+        p.get_by_text('Next lesson →',exact=True).wait_for()
+        assert '×' in p.inner_text('#question')
+        p.get_by_label('Restart').tap()
+        assert '?' in p.inner_text('#question')
         p.locator('nav button').last.tap()
         p.set_default_timeout(5000)
         p.evaluate("""async ()=>{
