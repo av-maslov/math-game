@@ -54,7 +54,7 @@ const lessons=[[6,3,false],[8,2,true],[8,3,false]]
 function start(g=game,m=mode,r=0){
  clearInterval(timer);timer=null;game=g;mode=m;round=r;done=false;moved=0
  ;[total,count,coin]=game?[[6,3,false],[4,2,true],[9,3,false],[7,2,true],[8,3,false]][(round+mode*2)%5]:lessons[mode]
- if(game&&mode===1)total=count*(1+round%3)+1+round%(count-1)
+ if(game&&mode===1)total=[7,5,8,10,5][round]
  $('nav').innerHTML=['Уроки','Игры'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
  $('title').textContent=game?['Раздай поровну','Найди остаток'][mode]:['Делим поровну','Делим деньги','Делим с остатком'][mode]
  $('subtitle').textContent=game?'Раунд '+(round+1)+' из 5 · За каждый ответ — звёздочка!':['Разделить поровну — значит дать каждому одинаковое количество.','Каждая монета стоит один рубль. Разделим деньги поровну.','Раздаём целые яблоки. Что останется после раздачи?'][mode]
