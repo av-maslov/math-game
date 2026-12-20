@@ -1,15 +1,15 @@
-import {lessonProblem} from './exercises.js?v=24'
-import {$,button,icon} from './ui.js?v=24'
-import {lesson,lessons} from './lessons.js?v=24'
-import {weapons,mission} from './missions.js?v=24'
-import {setupLanguage} from './language.js?v=24'
-import {playSound,isSoundOn,toggleAudio} from './audio.js?v=24'
-import {flightName,updateFlight} from './flight.js?v=24'
+import {lessonProblem} from './exercises.js?v=25'
+import {$,button,icon} from './ui.js?v=25'
+import {lesson,lessons} from './lessons.js?v=25'
+import {weapons,mission} from './missions.js?v=25'
+import {setupLanguage} from './language.js?v=25'
+import {playSound,isSoundOn,toggleAudio} from './audio.js?v=25'
+import {flightName,updateFlight} from './flight.js?v=25'
 
-import {stats,begin} from './progress.js?v=24'
+import {stats,begin} from './progress.js?v=25'
 
-import {save} from './storage.js?v=24'
-import {pauseGame} from './clock.js?v=24'
+import {save} from './storage.js?v=25'
+import {pauseGame} from './clock.js?v=25'
 
 function hangar(){
  const perks=['+1 ★ on a streak of 3','+1 ★ on boss hits','+1 ★ for remainders or missing factors']
@@ -124,7 +124,7 @@ for(const key of ['scan','auto','rejoin','choose','clue']){
 score()
 drawSound()
 start(0,0)
-$("buildInfo").textContent="v2.7.2 · 2026-12-20 17:56 UTC"
+$("buildInfo").textContent="v2.7.3 · 2026-12-20 18:11 UTC"
 
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !window.Capacitor?.isNativePlatform()){
  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)

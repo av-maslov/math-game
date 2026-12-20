@@ -54,14 +54,14 @@ function makeTask(kind,d,q,rank){
  const b=2+randomInt(5)
  const wrong=q+(randomInt(2)?1:-1)
  const [prompt,answer]={
-  divide:[`${total} ÷ ${d} = ?`,q],
+  divide:[`${total} / ${d} = ?`,q],
   multiply:[`${d} × ${q} = ?`,product],
-  rest:[`${total} ÷ ${d} = ${q} R ?`,r],
-  divisor:[`${total} ÷ ? = ${q}`,d],
-  dividend:[`? ÷ ${d} = ${q}`,product],
+  rest:[`${total} / ${d} = ${q} R ?`,r],
+  divisor:[`${total} / ? = ${q}`,d],
+  dividend:[`? / ${d} = ${q}`,product],
   factor:[`${d} × ? = ${product}`,q],
-  compare:[`${total} ÷ ${d} ? ${other*b} ÷ ${b}`,rank],
-  repair:[`${total} ÷ ${d} = ${wrong} ✗ → ?`,q]
+  compare:[`${total} / ${d} ? ${other*b} / ${b}`,rank],
+  repair:[`${total} / ${d} = ${wrong} ✗ → ?`,q]
  }[kind]
  if(kind==='compare'&&d===b&&q===other)return
  const options=kind==='compare'?[0,1,2]:distract(answer,answer===product?d:1,remainder?d:Infinity,rank,[q,d,d+q,wrong])

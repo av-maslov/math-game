@@ -1,4 +1,4 @@
-import {$} from './ui.js?v=24'
+import {$} from './ui.js?v=25'
 export function setupLanguage(isSoundOn){
 const words={
  '+1 ★ on a streak of 3':'+1 ★ за серию от 3','+1 ★ on boss hits':'+1 ★ за удар по боссу','+1 ★ for remainders or missing factors':'+1 ★ за остатки или поиск множителя',

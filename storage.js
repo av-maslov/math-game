@@ -5,7 +5,7 @@ function today(){
 const stats={recent:[],skills:{},facts:{},ratings:{},weapons:[],review:[],tables:{},days:{},stars:0,solved:0,clean:0}
 try{
  stats.stars=Number(localStorage.stars)||0
- Object.assign(stats,JSON.parse(localStorage.orbitProgress))
+ Object.assign(stats,JSON.parse(localStorage.orbitProgress?.replaceAll('÷','/')))
 }catch{}
 // Preserve access to cleared sectors after a 2.2 upgrade.
 if(stats.campaign&&!stats.version){

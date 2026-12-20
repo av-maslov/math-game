@@ -26,6 +26,9 @@ with sync_playwright() as pw:
         assert label.startswith('v'+version+' · ') and re.search(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$',label)
         assert p.locator('#actions button').count()==2
         assert p.inner_text('#actions').strip()=='Divide'
+        for _ in range(2):
+            assert ' / ' in p.inner_text('#question')
+            p.evaluate('switchLanguage()')
         p.evaluate('auto();auto()')
         p.get_by_text('Resume',exact=True).tap()
         p.get_by_text('Check',exact=True).tap()
@@ -38,11 +41,12 @@ with sync_playwright() as pw:
         p.evaluate("""async ()=>{
           for(let i=0;i<26;i++){
             const data=JSON.parse(localStorage.orbitProgress).campaign.problem
+            if(!i && !document.querySelector('.task').textContent.includes(' / '))throw Error('Missing slash')
             const options=[...document.querySelectorAll('#arena button')]
             if(options.length!==3)throw Error('Missing options')
             if(!i){
               options.filter((_,k)=>data.options[k]!==data.answer).forEach(b=>b.click())
-              if(!document.querySelector('.guide'))throw Error('Missing guide')
+              if(!document.querySelector('.guide')?.textContent.includes(' / '))throw Error('Missing guide')
             }
             const target=options[data.options.indexOf(data.answer)]
             target.click()

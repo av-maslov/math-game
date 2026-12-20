@@ -5,14 +5,14 @@ Read this document when resuming work. Update it after changes, verification, re
 ## Product decisions
 
 - Browser game for a ten-year-old, optimized for touch on a Lenovo tablet. English by default, Russian toggle. Preserve language switching during exercises.
-- Five division lessons use energy crystals and drones. Use Divide, Pause and Resume for playback. Show one large equation above the action. Keep the source tray fixed during movement and place crystals directly into stable positions.
+- Five division lessons use energy crystals and drones. Use Divide, Pause and Resume for playback. Use `/` for division in both languages, including saved problems and worked examples. Show one large equation above the action. Keep the source tray fixed during movement and place crystals directly into stable positions.
 - Missions use exactly three on-screen choices. Never require typed answers. Use the Lessons visual style everywhere, including flights and dialogs. Share the deep violet background, turquoise highlights, gold accents and shaded planet artwork. The earlier five-color retro direction has been retired. Keep stars moving across tasks in both modes and respect reduced motion.
 - Solve an unlock puzzle and clear the obstacle at the same stop. Fly automatically only after clearing the obstacle. Stops 3, 6 and 9 require three hits. Ten flights lead to Earth.
 - Keep web and Android gameplay identical, offline-capable and lightweight. Prefer modular JavaScript without a framework.
 
 ## Current release
 
-Version 2.7.2, Android version code 9, web cache orbit-v24. The footer displays the running JavaScript version and fixed UTC build time in both modes. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
+Version 2.7.3, Android version code 10, web cache orbit-v25. The footer displays the running JavaScript version and fixed UTC build time in both modes. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
 
 - Modes include Campaign, Survival, Time Attack, Training and Daily Mission. Modes → Flight log provides replay, equipment and short flights. Parent dashboard shows local results.
 - Eight formats cover basic operations, remainders, missing numbers, comparison and correcting an error. Two misses reveal an animated grouping diagram. Review intervals are three minutes, one day and four days. Mastery tracks separate operations and individual facts.

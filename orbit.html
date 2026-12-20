@@ -399,7 +399,7 @@ function today(){
 const stats={recent:[],skills:{},facts:{},ratings:{},weapons:[],review:[],tables:{},days:{},stars:0,solved:0,clean:0}
 try{
  stats.stars=Number(localStorage.stars)||0
- Object.assign(stats,JSON.parse(localStorage.orbitProgress))
+ Object.assign(stats,JSON.parse(localStorage.orbitProgress?.replaceAll('÷','/')))
 }catch{}
 // Preserve access to cleared sectors after a 2.2 upgrade.
 if(stats.campaign&&!stats.version){
@@ -714,14 +714,14 @@ function makeTask(kind,d,q,rank){
  const b=2+randomInt(5)
  const wrong=q+(randomInt(2)?1:-1)
  const [prompt,answer]={
-  divide:[`${total} ÷ ${d} = ?`,q],
+  divide:[`${total} / ${d} = ?`,q],
   multiply:[`${d} × ${q} = ?`,product],
-  rest:[`${total} ÷ ${d} = ${q} R ?`,r],
-  divisor:[`${total} ÷ ? = ${q}`,d],
-  dividend:[`? ÷ ${d} = ${q}`,product],
+  rest:[`${total} / ${d} = ${q} R ?`,r],
+  divisor:[`${total} / ? = ${q}`,d],
+  dividend:[`? / ${d} = ${q}`,product],
   factor:[`${d} × ? = ${product}`,q],
-  compare:[`${total} ÷ ${d} ? ${other*b} ÷ ${b}`,rank],
-  repair:[`${total} ÷ ${d} = ${wrong} ✗ → ?`,q]
+  compare:[`${total} / ${d} ? ${other*b} / ${b}`,rank],
+  repair:[`${total} / ${d} = ${wrong} ✗ → ?`,q]
  }[kind]
  if(kind==='compare'&&d===b&&q===other)return
  const options=kind==='compare'?[0,1,2]:distract(answer,answer===product?d:1,remainder?d:Infinity,rank,[q,d,d+q,wrong])
@@ -804,7 +804,7 @@ function lesson(mode,beep,{total,count}){
  return {auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();cancelJob(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
- $('question').textContent=`${total} ÷ ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
+ $('question').textContent=`${total} / ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
  let html=button(icon('reset'),'start(0,'+mode+',true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
@@ -1001,8 +1001,8 @@ function guide(p){
    '<div style="--row:'+i+'"><i>▣</i><b></b></div>').join('')+'</div>'
  }
  const compare=kind==='compare'
- const math=compare?`${total} ÷ ${d} = ${q}　 ${p.other*p.b} ÷ ${p.b} = ${p.other}`:`${d} × ${q} = ${product}`
- const result=compare?p.explanation:r?`${total} − ${product} = ${r}`:`${total} ÷ ${d} = ${q}`
+ const math=compare?`${total} / ${d} = ${q}　 ${p.other*p.b} / ${p.b} = ${p.other}`:`${d} × ${q} = ${product}`
+ const result=compare?p.explanation:r?`${total} − ${product} = ${r}`:`${total} / ${d} = ${q}`
  return '<div class="guide"><div>'+rows(d,q)+(compare?rows(p.b,p.other):r?'<span class="spare">'+'◆'.repeat(r)+'</span>':'')+'</div><span>'+math+'</span><strong> → '+result+'</strong></div>'
 }
 
@@ -1355,7 +1355,7 @@ for(const key of ['scan','auto','rejoin','choose','clue']){
 score()
 drawSound()
 start(0,0)
-$("buildInfo").textContent="v2.7.2 · 2026-12-20 17:56 UTC"
+$("buildInfo").textContent="v2.7.3 · 2026-12-20 18:11 UTC"
 
 
 })()</script></html>

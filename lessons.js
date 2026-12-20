@@ -1,5 +1,5 @@
-import {later,cancelJob} from './clock.js?v=24'
-import {$,icon,cargo,button,animate} from './ui.js?v=24'
+import {later,cancelJob} from './clock.js?v=25'
+import {$,icon,cargo,button,animate} from './ui.js?v=25'
 function drone(i,fleet){
  const color=['#42e4ff','#ffad38','#bb8cff'][i%3]
  const hull=['M38 52L68 29H132L162 52L149 92L123 105H77L51 92Z','M51 88V49Q56 19 100 19T149 49V88L130 102H70Z','M47 40L68 27H132L153 40V78L122 105H78L47 78Z'][i%3]
@@ -47,7 +47,7 @@ export function lesson(mode,beep,{total,count}){
  return {auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();cancelJob(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
- $('question').textContent=`${total} ÷ ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
+ $('question').textContent=`${total} / ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
  let html=button(icon('reset'),'start(0,'+mode+',true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
