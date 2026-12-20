@@ -1,15 +1,15 @@
-import {lessonProblem} from './exercises.js?v=21'
-import {$,button,icon} from './ui.js?v=21'
-import {lesson,lessons} from './lessons.js?v=21'
-import {weapons,mission} from './missions.js?v=21'
-import {setupLanguage} from './language.js?v=21'
-import {playSound,isSoundOn,toggleAudio} from './audio.js?v=21'
-import {flightName,updateFlight} from './flight.js?v=21'
+import {lessonProblem} from './exercises.js?v=22'
+import {$,button,icon} from './ui.js?v=22'
+import {lesson,lessons} from './lessons.js?v=22'
+import {weapons,mission} from './missions.js?v=22'
+import {setupLanguage} from './language.js?v=22'
+import {playSound,isSoundOn,toggleAudio} from './audio.js?v=22'
+import {flightName,updateFlight} from './flight.js?v=22'
 
-import {stats,begin} from './progress.js?v=21'
+import {stats,begin} from './progress.js?v=22'
 
-import {save} from './storage.js?v=21'
-import {pauseGame} from './clock.js?v=21'
+import {save} from './storage.js?v=22'
+import {pauseGame} from './clock.js?v=22'
 
 function hangar(){
  const perks=['+1 ★ on a streak of 3','+1 ★ on boss hits','+1 ★ for remainders or missing factors']

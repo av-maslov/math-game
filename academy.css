@@ -1,4 +1,4 @@
-/* Arcade skin and persistent background shared by the two game modes. */
+/* Academy theme and persistent background shared by the two game modes. */
 :root{--line:#57447f;--cyan:#78ffe4;--gold:#ffdf75}
 body{background:#100d25;color:#faf3ff}
 header{background:#17112c;border-bottom:3px solid #4d3b73}
@@ -17,7 +17,7 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .starfield{position:absolute;inset:0 -180px 0 0;background-image:url("stars.svg");background-size:180px 130px;animation:starTravel 9s linear infinite}
 .starfield.distant{opacity:.42;animation-duration:19s;background-position:47px 59px}
 @keyframes starTravel{to{transform:translateX(-180px)}}
-#flightBackdrop .world{position:absolute;right:5%;top:9%;width:min(31%,240px);height:auto;opacity:.63;image-rendering:pixelated}
+#flightBackdrop .world{position:absolute;right:5%;top:9%;width:min(31%,240px);height:auto;opacity:.63;image-rendering:auto}
 .scene:not(.mission) #flightBackdrop .world{right:1%;width:min(24%,180px);opacity:.43}
 #tripMap:not([hidden]){display:grid;position:absolute;top:8px;right:8px;width:clamp(83px,15%,155px);background:#15112beb;border:2px solid #78649c;padding:3px 5px;text-align:right;z-index:2;pointer-events:none}
 #tripMap svg{width:100%;display:block}
@@ -27,18 +27,12 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 #tripMap .here{fill:#ffdf75;stroke:#fff4ab;stroke-width:2}
 #tripMap b{font:13px R;color:#ffdf75}
 #arena:not([hidden]){position:relative;gap:12px;padding:24px 12px 8px;isolation:isolate}
-#arena::before,#arena::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
-#arena::before{background:#685087;clip-path:polygon(0 0,9% 0,3.8% 85%,27% 100%,0 100%,0 0,100% 0,100% 100%,73% 100%,96.2% 85%,91% 0,100% 0)}
-#arena::after{background:#211834;clip-path:polygon(0 0,7.8% 0,3% 86%,25% 100%,0 100%,0 0,100% 0,100% 100%,75% 100%,97% 86%,92.2% 0,100% 0)}
 .phase{font-family:monospace;text-transform:uppercase;letter-spacing:.08em;color:#78ffe4;font-size:clamp(13px,2vw,18px)}
 .task{background:#130d26e8;border:2px solid #9e6dcb;padding:6px 17px;color:#fff4cc}
 .missionFeedback{min-height:2em;text-align:center;color:#ffde85;font-size:clamp(13px,2vw,17px);max-width:84%}
 .rocks{gap:clamp(4px,2vw,24px)}
 .rock{width:clamp(61px,13vw,132px);animation:none}
 .rock strong{font-size:clamp(26px,4vw,47px);color:#fff4cc}
-.lock{border-radius:4px;width:62px;height:62px;border:3px solid #b58ded;background:#2c1e49;color:#e0bbff}
-.lock.unlocked{border-color:#78ffe4;color:#78ffe4}
-.friend>svg,.item{shape-rendering:crispEdges}
 @media(max-width:500px){
  .scene .question.equation{height:55px}
  #arena:not([hidden]){padding-top:46px}
@@ -47,12 +41,12 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 @media(prefers-reduced-motion:reduce){.starfield{animation:none}}
 
 /* Only the view outside the cockpit moves. Use the existing background stars. */
-.scene.in-transit{background:black}
+.scene.in-transit{background:#110d27}
 .in-transit #flightBackdrop{visibility:hidden}
 .cockpit-flight{position:absolute;inset:0;overflow:hidden;text-align:center;color:white;pointer-events:none}
 .cockpit-frame,.flight-stream{position:absolute;inset:0;width:100%;height:100%}
 .flight-stream{opacity:0;animation:thrust-envelope 7.2s both}
-.flight-stream path{fill:none;stroke:white;stroke-width:1.5;stroke-linecap:round;transform-origin:50% 48%;animation:flight-optic-flow 1.15s linear infinite}
+.flight-stream path{fill:none;stroke:#dbe5ff;stroke-width:1.5;stroke-linecap:round;transform-origin:50% 48%;animation:flight-optic-flow 1.15s linear infinite}
 .flight-stream path:nth-child(2){stroke-width:1;animation-delay:-.4s}
 .flight-stream path:nth-child(3){stroke-width:.7;animation-delay:-.8s}
 .transit-planet,.orbit-brackets{position:absolute;height:auto;max-height:53%;width:18%}
@@ -61,10 +55,10 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .orbit-brackets{right:17%;top:28%;opacity:0;transform:scale(1.25);transition:opacity .22s,transform .28s}
 .orbit-locked .orbit-brackets{opacity:1;transform:scale(1)}
 .flight-route{position:absolute;inset:6% 20% auto;font:clamp(13px,3vw,25px)/1.1 R,sans-serif}
-.flight-route b{font-weight:400;color:yellow}
-.flight-readout{position:absolute;inset:auto 34% 8%;font:clamp(11px,1.8vw,16px)/1.1 R,sans-serif;color:lime}
-.flight-throttle{position:absolute;left:44%;right:44%;bottom:3.5%;height:5px;border:1px solid lime}
-.flight-throttle i{display:block;width:100%;height:100%;background:lime;transform-origin:left;animation:engine-throttle 7.2s both}
+.flight-route b{font-weight:400;color:var(--gold)}
+.flight-readout{position:absolute;inset:auto 34% 8%;font:clamp(11px,1.8vw,16px)/1.1 R,sans-serif;color:var(--cyan)}
+.flight-throttle{position:absolute;left:44%;right:44%;bottom:3.5%;height:5px;border:1px solid var(--cyan)}
+.flight-throttle i{display:block;width:100%;height:100%;background:var(--cyan);transform-origin:left;animation:engine-throttle 7.2s both}
 @keyframes flight-optic-flow{0%{transform:scale(.42);opacity:0}25%,76%{opacity:.9}100%{transform:scale(1.7);opacity:0}}
 @keyframes thrust-envelope{0%,9%{opacity:0}27%,52%{opacity:1}72%,100%{opacity:0}}
 @keyframes planet-departure{0%,12%{opacity:1}37%,100%{opacity:0}}
@@ -79,57 +73,24 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  .transit-planet.departure{left:13%;width:24%}
 }
 
-/* The same five-color cockpit surrounds puzzles, targeting and travel. */
 #missionCanopy{display:none;position:absolute;inset:0;pointer-events:none}
 .mission #missionCanopy{display:block}
-.mission-mode{
- --line:white;
- --cyan:lime;
- --gold:yellow;
- background:black;
- color:white;
-}
-.mission-mode :is(header,article,.scene,nav,.tools button,.score,#download,.task,.actions button.secondary,#tripMap){
- background:black;
- border-color:white;
- color:white;
- box-shadow:none;
-}
-.mission-mode .brand,.mission-mode :is(.task,.rock strong){text-shadow:none}
-.mission-mode #language,.mission-mode nav button{color:white}
-.mission-mode :is(nav .on,.phase){color:lime;border-color:lime}
-.mission-mode button.primary{background:yellow;border-color:yellow;color:black;box-shadow:none}
-.mission-mode :is(button,input,a):focus-visible{outline:2px solid yellow;outline-offset:2px}
-.mission-mode .starfield{filter:grayscale(1)}
-.mission-mode #arena::before,.mission-mode #arena::after{display:none}
-
-.mission-mode .rock strong{color:white;background:black;padding:.07em .12em}
 .mission-mode .missionFeedback{
  position:absolute;
  inset:auto 24% 4%;
  max-width:none;
  min-height:0;
- background:black;
- color:yellow;
+ background:#17112c;
+ color:var(--gold);
  margin:0;
  padding:1px 5px;
 }
 .mission-mode .missionFeedback:empty{display:none}
-.mission-mode .missionFeedback[data-result="error"]{color:red}
-.mission-mode .missionFeedback[data-result="success"]{color:lime}
-.mission-mode #tripMap polyline,.mission-mode #tripMap circle{stroke:white}
-.mission-mode #tripMap circle{fill:black}
-.mission-mode #tripMap .visited{fill:lime}
-.mission-mode #tripMap .here{fill:yellow}
-.mission-mode #tripMap b{color:yellow}
-.mission-mode #score svg path{fill:yellow;stroke:yellow}
-.mission-mode .shock{box-shadow:0 0 16px lime,inset 0 0 25px yellow}
-@media(min-width:701px) and (max-height:680px){
-}
+.mission-mode .missionFeedback[data-result="error"]{color:#ff849e}
+.mission-mode .missionFeedback[data-result="success"]{color:var(--cyan)}
 @media(max-width:500px){
  .mission-mode .missionFeedback{inset-inline:11%}
 }
-.mission-mode nav .on{background:black;box-shadow:none}
 .mission-mode .missionFeedback{pointer-events:none}
 .mission-mode #arena:not([hidden]){padding-bottom:48px}
 @media(min-width:701px) and (max-height:680px){
@@ -141,35 +102,35 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  width:clamp(62px,13vw,120px);
  height:clamp(58px,10vw,94px);
  padding:0;
- background:black;
- color:yellow;
- border:2px solid yellow;
+ background:linear-gradient(#392c60,#211939);
+ color:var(--gold);
+ border:2px solid #9271c6;box-shadow:0 4px #49326a,inset 0 2px #ffffff18;border-radius:12px;
  font:clamp(28px,5vw,47px) R,sans-serif;
 }
 .accessChoice:disabled{opacity:.42}
-.accessChoice.accepted{opacity:1;color:lime;border-color:lime}
+.accessChoice.accepted{opacity:1;color:var(--cyan);border-color:var(--cyan)}
 .mission-mode .tabs .modeBtn,#menu button{
- background:black;border:2px solid lime;color:lime;box-shadow:none;padding:9px 14px;font:16px R
+ background:#252044;border:1px solid var(--line);color:#faf3ff;box-shadow:none;padding:9px 14px;font:16px R
 }
-#menu{background:black;color:white;border:2px solid white;width:min(410px,94vw);padding:16px;font:18px R}
-#menu::backdrop{background:#000c}
+#menu{background:#17112c;color:#faf3ff;border:2px solid var(--line);border-radius:16px;width:min(410px,94vw);padding:16px;font:18px R}
+#menu::backdrop{background:#0b071acc}
 #menu[open],#menu .grid{display:grid;gap:10px}
 #menu .grid{grid-template-columns:repeat(3,1fr)}
 #menu>button{justify-content:space-between}
-#menu .current,#menu button:hover,#menu button:focus-visible{color:yellow;border-color:yellow}
-#menu small,#menu b,.landing b{color:yellow}
+#menu .current,#menu button:hover,#menu button:focus-visible{color:var(--gold);border-color:var(--gold)}
+#menu small,#menu b,.landing b{color:var(--gold)}
 #menu .grid button{padding:5px;flex-wrap:wrap}
-.mission-mode #formula{font:clamp(16px,2.4vw,25px) R;color:yellow;white-space:pre}
+.mission-mode #formula{font:clamp(16px,2.4vw,25px) R;color:var(--gold);white-space:pre}
 .mission-mode .footer,.mission-mode .intro{flex-direction:row;gap:5px;text-align:left}
 .mission-mode .tabs{width:auto}
-.mission-mode .phase{background:black;text-align:center;max-width:60%;letter-spacing:0;font-weight:bold}
+.mission-mode .phase{background:transparent;text-align:center;max-width:60%;letter-spacing:0;font-weight:bold}
 .mission-mode .rock strong{position:absolute;top:56%;transform:translateY(-50%)}
 .mission-mode .rock{height:auto;aspect-ratio:1;min-width:68px}
 .mission-mode .rock:disabled:not(.confirmed){opacity:.5}
-.landing{display:grid;gap:14px;background:black;text-align:center;padding:16px;border:2px solid lime;font:clamp(16px,3vw,26px) R}
-.lander{color:white;border-bottom:4px solid lime}
-.radar{position:absolute;left:2%;top:9%;width:9%;aspect-ratio:1;border:2px solid lime;border-radius:50%;background:radial-gradient(circle at 30% 27%,red 5%,transparent 6%),radial-gradient(circle,black 43%,lime 44% 46%,black 47%)}
-.radar:after{content:'';position:absolute;left:50%;bottom:50%;height:48%;width:2px;transform-origin:bottom;background:lime}
+.landing{display:grid;gap:14px;background:#191433ed;text-align:center;padding:16px;border:2px solid var(--line);border-radius:14px;font:clamp(16px,3vw,26px) R}
+.lander{color:white;border-bottom:4px solid var(--cyan)}
+.radar{position:absolute;left:2%;top:9%;width:9%;aspect-ratio:1;border:2px solid var(--cyan);border-radius:50%;background:radial-gradient(circle at 30% 27%,#ff849e 5%,transparent 6%),radial-gradient(circle,#110d27 43%,var(--cyan) 44% 46%,#110d27 47%)}
+.radar:after{content:'';position:absolute;left:50%;bottom:50%;height:48%;width:2px;transform-origin:bottom;background:var(--cyan)}
 @media(prefers-reduced-motion:no-preference){
  .radar:after{animation:sweep 3s linear infinite}
  .lander{animation:land 1.2s ease-out}
@@ -186,10 +147,10 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 }
 .routeStop{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 #menu .routeStop button{padding:4px;flex-wrap:wrap;font-size:14px;gap:5px}
-#menu .routeStop button:disabled{opacity:.55;color:white;border-color:white}
+#menu .routeStop button:disabled{opacity:.55;color:white;border-color:var(--line)}
 .mission-mode .task.wide{font-size:clamp(18px,4.2vw,42px);padding:5px}
-.gear{position:absolute;left:1%;top:51%;width:11%;font:clamp(10px,1.3vw,15px) R;color:yellow;text-align:center;overflow-wrap:anywhere}
-.gear div{font:12px monospace;color:lime}
+.gear{position:absolute;left:1%;top:51%;width:11%;font:clamp(10px,1.3vw,15px) R;color:var(--gold);text-align:center;overflow-wrap:anywhere}
+.gear div{font:12px monospace;color:var(--cyan)}
 .mission-mode .phase{line-height:1.05}
 .mission-mode .rock strong{top:61%;font-size:clamp(23px,3.8vw,42px);line-height:1}
 .mission-mode .rock{overflow:visible}
@@ -198,12 +159,12 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .teaching .task{padding:4px;font:clamp(13px,2vw,20px) R}
 .teaching .rock,.teaching .accessChoice{width:clamp(68px,10vw,90px);height:clamp(58px,10vw,90px)}
 .guide>div{display:flex;align-items:center;justify-content:center;gap:8px}
-.guide strong{color:yellow;margin-left:10px}
+.guide strong{color:var(--gold);margin-left:10px}
 .fleetGrid{width:min(25vw,160px);display:grid;gap:1px}
 .fleetGrid div{display:flex;align-items:center;height:7px;gap:3px}
-.fleetGrid i{font:8px monospace;color:lime}
-.fleetGrid b{height:6px;flex:1;background:repeating-linear-gradient(90deg,white 0 calc(100% / var(--units) - 2px),black 0 calc(100% / var(--units)))}
-.spare{color:yellow;font-size:10px;max-width:70px;overflow-wrap:anywhere}
+.fleetGrid i{font:8px monospace;color:var(--cyan)}
+.fleetGrid b{height:6px;flex:1;background:repeating-linear-gradient(90deg,white 0 calc(100% / var(--units) - 2px),#110d27 0 calc(100% / var(--units)))}
+.spare{color:var(--gold);font-size:10px;max-width:70px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){
  .fleetGrid b{animation:deliver .5s ease-out calc(var(--row)*70ms) backwards}
  .guide strong,.spare{animation:reveal .4s 1.3s backwards}
@@ -212,7 +173,7 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 }
 @keyframes deliver{from{transform:translateY(-18px);opacity:0}}
 @keyframes reveal{from{opacity:0}}
-@keyframes beacon{to{stroke:yellow;stroke-width:5}}
+@keyframes beacon{to{stroke:var(--gold);stroke-width:5}}
 @keyframes route{to{stroke-dashoffset:-14}}
 @media(max-width:650px){
  .gear{display:none}
@@ -224,8 +185,18 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 }
 .mission-mode #arena.teaching .task{font:clamp(12px,2.2vw,22px) R}
 .gear .systems{font:20px monospace;color:white;margin-top:8px}
-.gear.powered .systems{color:lime}
+.gear.powered .systems{color:var(--cyan)}
 @media(prefers-reduced-motion:no-preference){
  .gear.powered .systems{animation:charge .6s ease-out}
 }
-@keyframes charge{50%{transform:scale(1.45);color:yellow}}
+@keyframes charge{50%{transform:scale(1.45);color:var(--gold)}}
+
+.mission-mode .task{background:none;border:0;color:#faf3ff}
+.mission-mode .rock strong{color:#fff;text-shadow:0 2px 4px #100d25}
+.mission-mode .phase{font-family:N,sans-serif;letter-spacing:.04em}
+#tripMap:not([hidden]){border-radius:10px}
+.mission-mode .accessChoice:is(:hover,:focus-visible):enabled,#menu button:is(:hover,:focus-visible),#menu .current{background:#33295a;color:var(--cyan);border-color:var(--cyan)}
+.mission-mode :is(button,a):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.mission-mode .task:has(.guide){background:#191433;border:1px solid var(--line);border-radius:12px}
+.mission-mode .missionFeedback{border-radius:8px}
+.mission-mode .actions{min-height:48px}

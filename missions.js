@@ -1,9 +1,9 @@
-import {later,cancelJob,gameTime} from './clock.js?v=21'
-import {$,button,reducedMotion} from './ui.js?v=21'
-import {guide} from './guide.js?v=21'
-import {stats,record,isBoss} from './progress.js?v=21'
-import {laserBurst} from './effects.js?v=21'
-import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=21'
+import {later,cancelJob,gameTime} from './clock.js?v=22'
+import {$,button,reducedMotion} from './ui.js?v=22'
+import {guide} from './guide.js?v=22'
+import {stats,record,isBoss} from './progress.js?v=22'
+import {laserBurst} from './effects.js?v=22'
+import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=22'
 
 const objectives=['Power the drones','Charge the laser','Break the shields','Recover energy','Repair the ship','Defend the base','Power the reactor','Clear the belt','Final battle','Return to Earth']
 const weapons=[
@@ -49,11 +49,11 @@ export function mission(journey,feedback,refresh){
  const loadout=()=>weapons[mode?journey.solved%3:stats.equipped??planet]
  const [weapon,color]=loadout()
  const {prompt}=problem
- const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="black" stroke="white" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="white" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
- const alien='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="red" d="M5 22h10V10h8v12h34V10h8v12h10v40H62v10H49V60H31v12H18V62H5Z"/><path fill="yellow" d="M16 27h15v6H16zm33 0h15v6H49z"/></svg>'
+ const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="#66568f" stroke="#ae96d7" stroke-width="2" d="M6 28Q8 16 24 11L43 5Q64 7 72 26L76 49Q70 72 42 76L19 69Q3 64 6 28Z"/><path fill="#41355e" d="M7 46Q27 77 73 43Q66 76 40 74L19 67Q8 63 7 46"/><g fill="#423460" stroke="#9582ba"><circle cx="27" cy="21" r="7"/><circle cx="55" cy="17" r="4"/><circle cx="60" cy="61" r="5"/></g></svg>'
+ const alien='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="#71376c" stroke="#ff849e" stroke-width="2" d="M4 10L22 18Q40 6 58 18L76 10L70 57Q40 92 10 57Z"/><path fill="#ffb5a4" d="M14 22L36 28Q17 36 14 22M66 22L44 28Q63 36 66 22"/></svg>'
  const symbols=['&lt;','=','&gt;']
  const emblem=['◆','ϟ','▥','◆','✚','◈','☢','✦','☠','▲'][planet]
- const module='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="black" stroke="'+color+'" stroke-width="3" d="M5 18H20V6H60V18H75V62H60V74H20V62H5Z"/><text x="40" y="26" text-anchor="middle" fill="'+color+'" font-size="21">'+emblem+'</text></svg>'
+ const module=`<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="#292143" stroke="#8d7cb9" stroke-width="2" d="M4 30Q4 18 16 18H64Q76 18 76 30V57Q76 70 63 70H17Q4 70 4 57Z"/><circle cx="40" cy="17" r="13" fill="#40305d" stroke="#9382be"/><text x="40" y="23" text-anchor="middle" fill="#78ffe4" font-size="16">${emblem}</text></svg>`
  const options=problem.options.map(n=>{
   const value=problem.kind==='compare'?symbols[n]:n
   const label=armed?(boss||secret?alien:mode||planet===7?asteroid:module)+'<strong>'+value+'</strong>':String(value)
@@ -132,7 +132,7 @@ export function mission(journey,feedback,refresh){
     feedback('miss')
     note.dataset.result='error'
     note.textContent='Try again'
-    if(!reducedMotion.matches)arena.animate([{transform:'translateX(-4px)',boxShadow:'inset 0 0 0 4px red'},{transform:'translateX(4px)'},{transform:'none',boxShadow:'inset 0 0 0 2px lime'}],320)
+    if(!reducedMotion.matches)arena.animate([{transform:'translateX(-4px)',boxShadow:'inset 0 0 0 4px #ff849e'},{transform:'translateX(4px)'},{transform:'none',boxShadow:'inset 0 0 0 2px #78ffe4'}],320)
     if(journey.misses.length===2)explain()
     $('actions').querySelector('[onclick="scan()"]')?.remove()
     if(journey.done){finished=true;timer=later(refresh,600)}

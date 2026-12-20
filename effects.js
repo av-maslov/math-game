@@ -1,4 +1,4 @@
-import {animate,reducedMotion} from './ui.js?v=21'
+import {animate,reducedMotion} from './ui.js?v=22'
 
 export function laserBurst(arena,target,color){
  if(reducedMotion.matches){
@@ -29,9 +29,9 @@ export function laserBurst(arena,target,color){
   const length=Math.min(135,distance*.55)
   const bolt=part('laser',origin,scene.height)
   bolt.style.width=length+'px'
-  bolt.style.color=color
+  bolt.style.color={lime:"#78ffe4",red:"#ff849e",yellow:"#ffdf75"}[color]
   if(color==="yellow")Object.assign(bolt.style,{height:"12px",borderRadius:"50%"})
-  if(color==="red")Object.assign(bolt.style,{width:"28px",height:"9px",boxShadow:"-20px 0 yellow,-38px 0 white"})
+  if(color==="red")Object.assign(bolt.style,{width:"28px",height:"9px",boxShadow:"-20px 0 #ffdf75,-38px 0 white"})
   const travel=d=>'rotate('+angle+'rad) translateX('+d+'px)'
   animate(bolt,[{transform:travel(-length),opacity:1},{transform:travel(distance-(color==="red"?28:length)),opacity:1}],{duration:245,delay:side*45,easing:'ease-in'})
  }
@@ -40,7 +40,7 @@ export function laserBurst(arena,target,color){
  for(let i=0;i<10;i++){
   const spark=part('spark')
   const direction='rotate('+i*36+'deg)'
-  spark.style.color=['yellow','white','lime'][i%3]
+  spark.style.color=['#ffdf75','white','#78ffe4'][i%3]
   animate(spark,[{transform:direction,opacity:1},{transform:direction+' translateX('+(55+Math.random()*90)+'px) scaleX(.2)',opacity:0}],{delay:245,duration:350+Math.random()*300,easing:'ease-out'})
  }
  if(target.classList.contains('rock')){

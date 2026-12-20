@@ -16,7 +16,7 @@ modules = ["clock", "storage", "ui", "audio", "flight", "effects", "exercises", 
 code = "\n".join(map(inline_module, modules))
 code = code.split("if('serviceWorker' in navigator")[0]
 html = re.sub(r'<a href="orbit.html".*?</a>', '', read("index.html"))
-for stylesheet in ("space.css", "retro.css"):
+for stylesheet in ("space.css", "academy.css"):
     html = re.sub(r'<link rel="stylesheet" href="' + stylesheet + r'[^"]*">',
                   lambda _: "<style>"+read(stylesheet)+"</style>", html)
 html = re.sub(r'<script type="module" src="app.js[^"]*">', lambda _: '<script>(()=>{\n'+code+'\n})()', html)
