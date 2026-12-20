@@ -1,7 +1,7 @@
 import {$,button,icon,cargo} from './ui.js'
-import {lesson} from './lessons.js'
-import {mission} from './missions.js?v=4'
-import {setupLanguage} from './language.js?v=4'
+import {lesson} from './lessons.js?v=5'
+import {mission} from './missions.js?v=5'
+import {setupLanguage} from './language.js?v=5'
 
 let active,stars=0,sound=true,audio
 try{stars=Number(localStorage.stars)||0}catch{}
@@ -31,9 +31,9 @@ function start(game,mode,round=0){
  $('sector').textContent=game?'MISSION 0'+(mode+1)+'   /   STAGE '+(round+1)+' OF 5':'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
  $('status').innerHTML=''
  $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
- $('title').textContent=(game?['Asteroid patrol','Crack the vault','Reactor control']:['Share equally','Find the remainder'])[mode]
- $('subtitle').textContent=(game?['Blast the asteroid marked with the correct answer.','Use the remainders to unlock all five bolts.','Balance the reactor by entering both power settings.']:['Each drone needs the same number of energy crystals.','Crystals cannot be split. What stays on the station?'])[mode]
- $('tabs').innerHTML=(game?['Patrol','Vault','Reactor']:['Energy','Remainder']).map((s,i)=>button((game?'':i===1?icon('rest'):cargo(true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
+ $('title').textContent=(game?['Asteroid patrol','Crack the vault','Reactor control']:['Share equally','Find the remainder','Share in tens'])[mode]
+ $('subtitle').textContent=(game?['Blast the asteroid marked with the correct answer.','Use the remainders to unlock all five bolts.','Balance the reactor by entering both power settings.']:['Each drone needs the same number of energy crystals.','Crystals cannot be split. What stays on the station?','Each pack holds 10 crystals. Give one pack to each drone.'])[mode]
+ $('tabs').innerHTML=(game?['Patrol','Vault','Reactor']:['Energy','Remainder','72 ÷ 7']).map((s,i)=>button((game||i===2?'':i===1?icon('rest'):cargo(true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
  active=game?mission(mode,round,feedback,start):lesson(mode,beep)
 }
 // Only expose the controls referenced by the HTML buttons.

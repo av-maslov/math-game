@@ -1,6 +1,11 @@
 import {$} from './ui.js'
 export function setupLanguage(isSoundOn){
 const words={
+ 'Share in tens':'Делим десятками',
+ 'Each pack holds 10 crystals. Give one pack to each drone.':'В блоке 10 кристаллов. Дай каждому дрону по блоку.',
+ 'Split 72 into 7 tens and 2 ones. Can the two loose crystals make another round?':'В числе 72 семь десятков и две единицы. Хватит ли двух кристаллов на ещё один круг?',
+ 'One pack per drone. Each pack moves 10 crystals at once.':'Каждому дрону по блоку. За один шаг передаём сразу 10 кристаллов.',
+ '72 crystals for 7 drones. How many per drone?':'72 кристалла на 7 дронов. Сколько получит каждый?',
  'Up next: Vault':'Далее: Сейф','Up next: Reactor':'Далее: Реактор',
  'Download game':'Скачать игру','Open the saved HTML file in a browser to play offline.':'Для игры без интернета открой скачанный HTML-файл в браузере.', 'Ready offline':'Можно играть без интернета','Offline edition':'Офлайн-версия',
  ORBIT:'ОРБИТА',Lessons:'Уроки',Missions:'Миссии',VEGA:'ВЕГА',MARS:'МАРС',ORION:'ОРИОН',
@@ -35,7 +40,7 @@ const phrases=[
  [/A full round needs (\d+). We are (\d+) short./,'Для круга нужно $1. Не хватает: $2.'],
  [/Each drone gets (\d+). /,'У каждого по $1. '],[/Nothing left!/,'Раздали всё!'],
  [/The remainder is (\d+). That’s less than (\d+), so we stop./,'Остаток — $1. Это меньше, чем $2, поэтому останавливаемся.'],
- [/Check with multiplication. (\d+) groups of (\d+)(?: plus (\d+) left over)? gives /,(_,a,b,c)=>`Проверим умножением. ${a} группы по ${b}${c?' и остаток '+c:''}. Всего: `],
+ [/Check with multiplication. (\d+) groups of (\d+)(?: plus (\d+) left over)? gives /,(_,a,b,c)=>`Проверим умножением. ${a} ${a==='7'?'групп':'группы'} по ${b}${c?' и остаток '+c:''}. Всего: `],
  [/Remainder of /,'Остаток от '],[/(\d+) units • (\d+) reactors/,'Энергия: $1 • Реакторов: $2'],
  [/That needs (\d+) units. Reduce the share./,'Нужно $1 ед. энергии. Уменьши долю.'],
  [/(\d+) units still available. Give each reactor more./,'Осталось $1 ед. энергии. Дай каждому реактору больше.'],

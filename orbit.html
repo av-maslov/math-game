@@ -112,6 +112,13 @@ article{margin-bottom:16px}
 footer,#download{display:flex;align-items:center;justify-content:center;gap:12px}
 footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align:center}
 #download{min-height:46px;color:var(--cyan);border:1px solid var(--line);border-radius:8px;padding:8px 14px;text-decoration:none;background:#0d192e}
+.pack{display:grid;place-items:center;background:linear-gradient(145deg,#126883,#042838);color:#abffff;border:2px solid #60f9fc;border-radius:6px;box-shadow:inset 0 -4px #23d5bf;font:clamp(12px,2vw,22px) R;width:min(6vw,49px);aspect-ratio:1;position:relative;z-index:3}
+.people.fleet{gap:1%;bottom:7%}
+.fleet .friend{width:min(13%,16vh)}
+.fleet .label{font-size:clamp(10px,1.6vw,16px);letter-spacing:0}
+.fleet .group{padding-top:56%}
+.fleet .pack{width:37%;aspect-ratio:1.55;font-size:clamp(10px,1.6vw,19px);box-shadow:none;border-width:1px}
+@media(max-width:650px){.fleet .pack{width:52%}.fleet .label b{margin:0}.tabs button:last-child{white-space:nowrap}}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
 <main><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1><p id="subtitle"></p></div><div id="tabs" class="tabs"></div></div>
@@ -210,10 +217,10 @@ function choices(q){
 }
 
 
-function drone(i){
- const color=['#42e4ff','#ffad38','#bb8cff'][i]
- const hull=['M38 52L68 29H132L162 52L149 92L123 105H77L51 92Z','M51 88V49Q56 19 100 19T149 49V88L130 102H70Z','M47 40L68 27H132L153 40V78L122 105H78L47 78Z'][i]
- const lens=['<path d="M56 54H144L134 75L100 82L66 75Z"/><path d="M69 62L96 67M104 67L131 62" stroke-width="6"/>','<circle cx="100" cy="61" r="30"/><circle cx="100" cy="61" r="19" stroke-width="5"/><circle cx="100" cy="61" r="10" fill="currentColor"/><circle cx="96" cy="57" r="4" fill="white"/>','<rect x="57" y="46" width="86" height="31" rx="8"/><path stroke-width="8" d="M69 60H131"/><path stroke="#fff" d="M75 60H125"/>'][i]
+function drone(i,fleet){
+ const color=['#42e4ff','#ffad38','#bb8cff'][i%3]
+ const hull=['M38 52L68 29H132L162 52L149 92L123 105H77L51 92Z','M51 88V49Q56 19 100 19T149 49V88L130 102H70Z','M47 40L68 27H132L153 40V78L122 105H78L47 78Z'][i%3]
+ const lens=['<path d="M56 54H144L134 75L100 82L66 75Z"/><path d="M69 62L96 67M104 67L131 62" stroke-width="6"/>','<circle cx="100" cy="61" r="30"/><circle cx="100" cy="61" r="19" stroke-width="5"/><circle cx="100" cy="61" r="10" fill="currentColor"/><circle cx="96" cy="57" r="4" fill="white"/>','<rect x="57" y="46" width="86" height="31" rx="8"/><path stroke-width="8" d="M69 60H131"/><path stroke="#fff" d="M75 60H125"/>'][i%3]
  const wing=`<path d="M49 54H30L14 76L22 99L46 90L61 65" fill="url(#metal${i})"/><path d="M29 70L21 80L26 92L34 82Z" fill="currentColor"/><path d="M32 89L19 110L40 100" fill="#46617e"/>`
  return `<div class="friend" id="f${i}" style="color:${color}"><svg viewBox="0 0 200 164">
  <defs><linearGradient id="metal${i}" x2=".28" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#adc4d9"/><stop offset=".46" stop-color="#7693b4"/><stop offset=".8" stop-color="#465b7b"/><stop offset="1" stop-color="#15233b"/></linearGradient></defs>
@@ -227,16 +234,24 @@ function drone(i){
  <path d="M91 91h18" stroke="currentColor"/></g>
  <path d="M9 123L23 110H177L191 123V147L179 160H21L9 147Z" fill="#060e1eee" stroke="currentColor" stroke-width="2"/>
  <path d="M12 128V144M188 128V144" stroke="currentColor" stroke-width="5"/>
- </svg><div class="group" id="g${i}"></div><span class="label">${['VEGA','MARS','ORION'][i]} <b id="num${i}">0</b></span></div>`
+ </svg><div class="group" id="g${i}"></div><span class="label">${fleet?'D'+(i+1):['VEGA','MARS','ORION'][i%3]} <b id="num${i}">0</b></span></div>`
 }
-const lessons=[[6,3],[8,3]]
+const lessons=[[6,3],[8,3],[72,7]]
 function lesson(mode,beep){
  let moved=0,done=false,timer=null
  const [total,count]=lessons[mode]
- $('people').innerHTML=Array.from({length:count},(_,i)=>drone(i)).join('')
- $('pile').innerHTML=cargo().repeat(total)
+ const fleet=total===72
+ const unit=fleet?10:1
+ const pack='<span class="pack">10</span>'
+ $('people').classList.toggle('fleet',fleet)
+ $('people').innerHTML=Array.from({length:count},(_,i)=>drone(i,fleet)).join('')
+ $('pile').innerHTML=fleet?pack.repeat(count)+cargo().repeat(2):cargo().repeat(total)
  $('question').textContent=`${total} crystals for ${count} drones. How many per drone?`
  $('hint').textContent='Each round gives one item to every drone. How many full rounds can you make?'
+ if(fleet){
+  $('status').innerHTML='<span>72 = 7 × 10 + 2</span>'
+  $('hint').textContent='Split 72 into 7 tens and 2 ones. Can the two loose crystals make another round?'
+ }
  controls()
  return {step,auto,rejoin,stop:()=>clearInterval(timer)}
 function controls(){
@@ -253,28 +268,31 @@ function fly(node,from){
 }
 function move(i){
  const node=$('pile').firstElementChild,from=node.getBoundingClientRect()
- $('g'+i).append(node);moved++
+ $('g'+i).append(node);moved+=unit
  fly(node,from)
- $('num'+i).textContent=$('g'+i).childElementCount
- if(moved%count===0){
+ $('num'+i).textContent=$('g'+i).childElementCount*unit
+ if(fleet){
+  $('status').innerHTML=`<span>72 − ${moved} = ${total-moved}</span>`
+ }else if(moved%count===0){
   const remaining=total-moved
   $('status').innerHTML=`<span>Round ${moved/count} · ${remaining+count} − ${count} = ${remaining}</span>`
   animate($('status'),[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{duration:350})
  }
- beep(i*4)
+ beep(i%3*4)
 }
 function step(){clearInterval(timer);timer=null;tick()}
 function auto(){if(timer){clearInterval(timer);timer=null}else{timer=setInterval(tick,850);tick()}controls()}
 function tick(){
  if(moved===total-total%count){finish();return}
- move(moved%count)
- $('hint').textContent=moved%count?`One per drone. Give out ${count-moved%count} more to finish this round.`:`Round complete! Each drone has ${moved/count}. Enough for another round!`
+ move((moved/unit)%count)
+ $('hint').textContent=fleet?'One pack per drone. Each pack moves 10 crystals at once.':moved%count?`One per drone. Give out ${count-moved%count} more to finish this round.`:`Round complete! Each drone has ${moved/count}. Enough for another round!`
  if(moved===total-total%count)finish()
  else controls()
 }
 function finish(){
  clearInterval(timer);timer=null;done=true;controls();beep(12)
  $('status').innerHTML='<span>Full rounds: '+Math.floor(total/count)+' · Remainder: '+total%count+'</span>'
+ if(fleet)$('status').innerHTML='<span>72 − 7 × 10 = 2</span>'
  $('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
  if(r){
@@ -310,7 +328,7 @@ function rejoin(){
    controls()
   }
  }
- timer=setInterval(collect,1100);collect()
+ timer=setInterval(collect,fleet?650:1100);collect()
 }
 
 }
@@ -396,6 +414,11 @@ function win(target=arena.querySelector('.lock,.core')){
 
 function setupLanguage(isSoundOn){
 const words={
+ 'Share in tens':'Делим десятками',
+ 'Each pack holds 10 crystals. Give one pack to each drone.':'В блоке 10 кристаллов. Дай каждому дрону по блоку.',
+ 'Split 72 into 7 tens and 2 ones. Can the two loose crystals make another round?':'В числе 72 семь десятков и две единицы. Хватит ли двух кристаллов на ещё один круг?',
+ 'One pack per drone. Each pack moves 10 crystals at once.':'Каждому дрону по блоку. За один шаг передаём сразу 10 кристаллов.',
+ '72 crystals for 7 drones. How many per drone?':'72 кристалла на 7 дронов. Сколько получит каждый?',
  'Up next: Vault':'Далее: Сейф','Up next: Reactor':'Далее: Реактор',
  'Download game':'Скачать игру','Open the saved HTML file in a browser to play offline.':'Для игры без интернета открой скачанный HTML-файл в браузере.', 'Ready offline':'Можно играть без интернета','Offline edition':'Офлайн-версия',
  ORBIT:'ОРБИТА',Lessons:'Уроки',Missions:'Миссии',VEGA:'ВЕГА',MARS:'МАРС',ORION:'ОРИОН',
@@ -430,7 +453,7 @@ const phrases=[
  [/A full round needs (\d+). We are (\d+) short./,'Для круга нужно $1. Не хватает: $2.'],
  [/Each drone gets (\d+). /,'У каждого по $1. '],[/Nothing left!/,'Раздали всё!'],
  [/The remainder is (\d+). That’s less than (\d+), so we stop./,'Остаток — $1. Это меньше, чем $2, поэтому останавливаемся.'],
- [/Check with multiplication. (\d+) groups of (\d+)(?: plus (\d+) left over)? gives /,(_,a,b,c)=>`Проверим умножением. ${a} группы по ${b}${c?' и остаток '+c:''}. Всего: `],
+ [/Check with multiplication. (\d+) groups of (\d+)(?: plus (\d+) left over)? gives /,(_,a,b,c)=>`Проверим умножением. ${a} ${a==='7'?'групп':'группы'} по ${b}${c?' и остаток '+c:''}. Всего: `],
  [/Remainder of /,'Остаток от '],[/(\d+) units • (\d+) reactors/,'Энергия: $1 • Реакторов: $2'],
  [/That needs (\d+) units. Reduce the share./,'Нужно $1 ед. энергии. Уменьши долю.'],
  [/(\d+) units still available. Give each reactor more./,'Осталось $1 ед. энергии. Дай каждому реактору больше.'],
@@ -516,9 +539,9 @@ function start(game,mode,round=0){
  $('sector').textContent=game?'MISSION 0'+(mode+1)+'   /   STAGE '+(round+1)+' OF 5':'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
  $('status').innerHTML=''
  $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
- $('title').textContent=(game?['Asteroid patrol','Crack the vault','Reactor control']:['Share equally','Find the remainder'])[mode]
- $('subtitle').textContent=(game?['Blast the asteroid marked with the correct answer.','Use the remainders to unlock all five bolts.','Balance the reactor by entering both power settings.']:['Each drone needs the same number of energy crystals.','Crystals cannot be split. What stays on the station?'])[mode]
- $('tabs').innerHTML=(game?['Patrol','Vault','Reactor']:['Energy','Remainder']).map((s,i)=>button((game?'':i===1?icon('rest'):cargo(true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
+ $('title').textContent=(game?['Asteroid patrol','Crack the vault','Reactor control']:['Share equally','Find the remainder','Share in tens'])[mode]
+ $('subtitle').textContent=(game?['Blast the asteroid marked with the correct answer.','Use the remainders to unlock all five bolts.','Balance the reactor by entering both power settings.']:['Each drone needs the same number of energy crystals.','Crystals cannot be split. What stays on the station?','Each pack holds 10 crystals. Give one pack to each drone.'])[mode]
+ $('tabs').innerHTML=(game?['Patrol','Vault','Reactor']:['Energy','Remainder','72 ÷ 7']).map((s,i)=>button((game||i===2?'':i===1?icon('rest'):cargo(true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
  active=game?mission(mode,round,feedback,start):lesson(mode,beep)
 }
 // Only expose the controls referenced by the HTML buttons.
