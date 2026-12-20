@@ -1,4 +1,4 @@
-import {$,reducedMotion} from './ui.js'
+import {$,reducedMotion} from './ui.js?v=19'
 
 const worlds=[
  ['Solara',36],['Ember',14],['Glacia',188],['Zephyr',275],['Terra Nova',148],

@@ -1,10 +1,10 @@
-import {lessonProblem,tripProblem} from './exercises.js?v=18'
-import {$,button,icon} from './ui.js'
-import {lesson,lessons} from './lessons.js?v=18'
-import {mission} from './missions.js?v=18'
-import {setupLanguage} from './language.js?v=18'
-import {playSound,isSoundOn,toggleAudio} from './audio.js?v=18'
-import {flightName,updateFlight} from './flight.js?v=18'
+import {lessonProblem,tripProblem} from './exercises.js?v=19'
+import {$,button,icon} from './ui.js?v=19'
+import {lesson,lessons} from './lessons.js?v=19'
+import {mission} from './missions.js?v=19'
+import {setupLanguage} from './language.js?v=19'
+import {playSound,isSoundOn,toggleAudio} from './audio.js?v=19'
+import {flightName,updateFlight} from './flight.js?v=19'
 
 let active,currentLesson,stars=0
 let journey={planet:0,armed:false,problem:tripProblem(0,false)}
@@ -54,7 +54,7 @@ function start(game,mode,round=0,replay=false){
  active=game?mission(journey,feedback,()=>start(1,0)):lesson(mode,playSound,currentLesson)
 }
 Object.assign(window,{start,newTrip,toggleSound,switchLanguage:setupLanguage(isSoundOn)})
-for(const key of ['step','auto','rejoin','fire','clue']){
+for(const key of ['step','auto','rejoin','choose','clue']){
  window[key]=(...args)=>active[key]?.(...args)
 }
 score()

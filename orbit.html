@@ -328,6 +328,18 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  .mission-mode #arena:not([hidden]){padding-top:10px;gap:8px}
  .mission-mode .rock{max-width:106px}
 }
+.accessChoices{display:flex;justify-content:center;gap:clamp(8px,2.4vw,25px)}
+.accessChoice{
+ width:clamp(62px,13vw,120px);
+ height:clamp(58px,10vw,94px);
+ padding:0;
+ background:black;
+ color:yellow;
+ border:2px solid yellow;
+ font:clamp(28px,5vw,47px) R,sans-serif;
+}
+.accessChoice:disabled{opacity:.42}
+.accessChoice.accepted{opacity:1;color:lime;border-color:lime}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
 <main><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1><p id="subtitle" aria-live="polite"></p></div><div id="tabs" class="tabs"></div></div>
@@ -350,8 +362,6 @@ function cargo(small=false){
 <g class="crystal"><path d="M32 2L55 19 50 45 32 62 14 45 9 19Z" fill="#087dcc" stroke="#90fffb" stroke-width="2"/><path d="M9 19L32 2 23 22 14 45Z" fill="#61faff"/><path d="M32 2L55 19 41 22Z" fill="#afffff"/><path d="M23 22L32 2 41 22 37 44 32 62 24 44Z" fill="#00e8d5"/><path d="M55 19L50 45 37 44Z" fill="#008caa"/><path d="M14 45L24 44 32 62Z" fill="#1ccada"/><path d="M50 45L37 44 32 62Z" fill="#5050ff"/><path d="M36 13L20 35H31L27 50 45 27H34Z" fill="white" stroke="#0986af" stroke-width="1.5"/></g></svg>`
 }
 function button(label,fn,cls='',attrs=''){return `<button class="${cls}" onclick="${fn}" ${attrs}>${label}</button>`}
-const field=(id,label)=>`<label>${label}<input type="text" inputmode="numeric" autocomplete="off" maxlength="3" id="${id}" pattern="[0-9]+" required placeholder="?" enterkeyhint="${id==='quotient'?'next':'go'}"></label>`
-
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 function animate(node,frames,options){
  if(!reducedMotion.matches)return node.animate(frames,options)
@@ -613,8 +623,8 @@ function tripProblem(planet,armed){
   hint:remainder?'Find what is left after making equal groups.':'Find the number that gives the total when multiplied by the divisor.'}
 }
 function choices(q){
-  const targets=[q-1,q,q+1,q+2]
-  for(let i=3;i>0;i--){
+  const targets=[q-1,q,q+1]
+  for(let i=targets.length-1;i>0;i--){
    const j=randomInt(i+1)
    ;[targets[i],targets[j]]=[targets[j],targets[i]]
   }
@@ -786,12 +796,14 @@ function mission(journey,feedback,refresh){
  const [weapon,color]=weapons[planet]
  const {prompt,answer}=problem
  const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="black" stroke="white" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="white" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
- const options=armed?choices(answer).map(n=>button(asteroid+'<strong>'+n+'</strong>',`fire(this,${n})`,'rock')).join(''):''
+ const options=choices(answer).map(n=>{
+  const label=armed?asteroid+'<strong>'+n+'</strong>':String(n)
+  return button(label,`choose(this,${n})`,armed?'rock':'accessChoice')
+ }).join('')
  arena.innerHTML=`
-  <div class="phase">${armed?weapon:'Unlock the weapon'}</div>
+  <div class="phase">${armed?weapon:problem.remainder?'Find the remainder':'Unlock the weapon'}</div>
   <div class="task">${prompt}</div>
-  ${armed?`<div class="rocks">${options}</div>`:
-   `<form id="console"><div class="lock" aria-hidden="true">▣</div>${field('answer',problem.remainder?'Remainder':'Access code')}<button class="primary" type="submit">Unlock</button></form>`}
+  <div class="${armed?'rocks':'accessChoices'}">${options}</div>
   <div class="missionFeedback" aria-live="polite"></div>`
  $('actions').innerHTML=button('Hint','clue()','secondary')
  const note=arena.querySelector('.missionFeedback')
@@ -799,11 +811,11 @@ function mission(journey,feedback,refresh){
  function correct(target){
   if(finished)return
   finished=true
-  arena.querySelectorAll('button,input').forEach(el=>el.disabled=true)
+  arena.querySelectorAll('button').forEach(el=>el.disabled=true)
   $('actions').replaceChildren()
   if(!armed){
    feedback('unlock')
-   arena.querySelector('.lock').classList.add('unlocked')
+   target.classList.add('accepted')
    note.dataset.result='success'
    note.textContent='Weapon unlocked'
    journey.armed=true
@@ -823,20 +835,9 @@ function mission(journey,feedback,refresh){
   }
  }
 
- if(!armed)$('console').onsubmit=event=>{
-  event.preventDefault()
-  if(Number($('answer').value)===answer)correct()
-  else{
-   feedback('miss')
-   note.dataset.result='error'
-   note.textContent='Try again'
-   $('answer').select()
-  }
- }
-
  return {
-  fire(target,number){
-   if(finished)return
+  choose(target,number){
+   if(finished||target.disabled)return
    if(number===answer)correct(target)
    else{
     target.disabled=true
@@ -1005,7 +1006,7 @@ function start(game,mode,round=0,replay=false){
  active=game?mission(journey,feedback,()=>start(1,0)):lesson(mode,playSound,currentLesson)
 }
 Object.assign(window,{start,newTrip,toggleSound,switchLanguage:setupLanguage(isSoundOn)})
-for(const key of ['step','auto','rejoin','fire','clue']){
+for(const key of ['step','auto','rejoin','choose','clue']){
  window[key]=(...args)=>active[key]?.(...args)
 }
 score()

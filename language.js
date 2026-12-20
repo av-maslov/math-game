@@ -1,4 +1,4 @@
-import {$} from './ui.js'
+import {$} from './ui.js?v=19'
 export function setupLanguage(isSoundOn){
 const words={
  'In flight':'В полёте','Braking':'Торможение','Orbit locked':'На орбите',

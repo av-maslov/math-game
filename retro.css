@@ -139,3 +139,15 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  .mission-mode #arena:not([hidden]){padding-top:10px;gap:8px}
  .mission-mode .rock{max-width:106px}
 }
+.accessChoices{display:flex;justify-content:center;gap:clamp(8px,2.4vw,25px)}
+.accessChoice{
+ width:clamp(62px,13vw,120px);
+ height:clamp(58px,10vw,94px);
+ padding:0;
+ background:black;
+ color:yellow;
+ border:2px solid yellow;
+ font:clamp(28px,5vw,47px) R,sans-serif;
+}
+.accessChoice:disabled{opacity:.42}
+.accessChoice.accepted{opacity:1;color:lime;border-color:lime}

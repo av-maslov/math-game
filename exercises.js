@@ -38,8 +38,8 @@ export function tripProblem(planet,armed){
   hint:remainder?'Find what is left after making equal groups.':'Find the number that gives the total when multiplied by the divisor.'}
 }
 export function choices(q){
-  const targets=[q-1,q,q+1,q+2]
-  for(let i=3;i>0;i--){
+  const targets=[q-1,q,q+1]
+  for(let i=targets.length-1;i>0;i--){
    const j=randomInt(i+1)
    ;[targets[i],targets[j]]=[targets[j],targets[i]]
   }

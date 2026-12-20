@@ -1,7 +1,7 @@
-import {$,button,field,reducedMotion} from './ui.js'
-import {tripProblem,choices} from './exercises.js?v=18'
-import {laserBurst} from './effects.js?v=18'
-import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=18'
+import {$,button,reducedMotion} from './ui.js?v=19'
+import {tripProblem,choices} from './exercises.js?v=19'
+import {laserBurst} from './effects.js?v=19'
+import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=19'
 
 const weapons=[
  ['Pulse laser','lime'],['Ion blaster','red'],['Plasma cannon','yellow'],
@@ -24,12 +24,14 @@ export function mission(journey,feedback,refresh){
  const [weapon,color]=weapons[planet]
  const {prompt,answer}=problem
  const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="black" stroke="white" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="white" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
- const options=armed?choices(answer).map(n=>button(asteroid+'<strong>'+n+'</strong>',`fire(this,${n})`,'rock')).join(''):''
+ const options=choices(answer).map(n=>{
+  const label=armed?asteroid+'<strong>'+n+'</strong>':String(n)
+  return button(label,`choose(this,${n})`,armed?'rock':'accessChoice')
+ }).join('')
  arena.innerHTML=`
-  <div class="phase">${armed?weapon:'Unlock the weapon'}</div>
+  <div class="phase">${armed?weapon:problem.remainder?'Find the remainder':'Unlock the weapon'}</div>
   <div class="task">${prompt}</div>
-  ${armed?`<div class="rocks">${options}</div>`:
-   `<form id="console"><div class="lock" aria-hidden="true">▣</div>${field('answer',problem.remainder?'Remainder':'Access code')}<button class="primary" type="submit">Unlock</button></form>`}
+  <div class="${armed?'rocks':'accessChoices'}">${options}</div>
   <div class="missionFeedback" aria-live="polite"></div>`
  $('actions').innerHTML=button('Hint','clue()','secondary')
  const note=arena.querySelector('.missionFeedback')
@@ -37,11 +39,11 @@ export function mission(journey,feedback,refresh){
  function correct(target){
   if(finished)return
   finished=true
-  arena.querySelectorAll('button,input').forEach(el=>el.disabled=true)
+  arena.querySelectorAll('button').forEach(el=>el.disabled=true)
   $('actions').replaceChildren()
   if(!armed){
    feedback('unlock')
-   arena.querySelector('.lock').classList.add('unlocked')
+   target.classList.add('accepted')
    note.dataset.result='success'
    note.textContent='Weapon unlocked'
    journey.armed=true
@@ -61,20 +63,9 @@ export function mission(journey,feedback,refresh){
   }
  }
 
- if(!armed)$('console').onsubmit=event=>{
-  event.preventDefault()
-  if(Number($('answer').value)===answer)correct()
-  else{
-   feedback('miss')
-   note.dataset.result='error'
-   note.textContent='Try again'
-   $('answer').select()
-  }
- }
-
  return {
-  fire(target,number){
-   if(finished)return
+  choose(target,number){
+   if(finished||target.disabled)return
    if(number===answer)correct(target)
    else{
     target.disabled=true
