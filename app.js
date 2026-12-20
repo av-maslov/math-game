@@ -9,10 +9,10 @@ const icons={
  star:'M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z',
  rest:'M4 12H20M12 5h.1M12 19h.1'}
 function icon(k){return `<svg width="24" height="24" viewBox="0 0 24 24"><path d="${icons[k]}" fill="${k==='star'?'#ffcd32':k==='play'?'currentColor':'none'}" stroke="${k==='star'?'#efa312':'currentColor'}" stroke-width="${k==='rest'?4:2.2}" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
-function fruit(coin=false,small=false){
+function cargo(coin=false,small=false){
  return `<svg width="${small?28:64}" class="${small?'':'item'}" viewBox="0 0 64 64">${coin?
  '<circle cx="32" cy="33" r="29" fill="#e79513"/><circle cx="32" cy="30" r="27" fill="#ffdc49" stroke="#ffba19" stroke-width="3"/><circle cx="32" cy="30" r="21" stroke="#efa018" stroke-width="2" fill="none"/><text x="32" y="41" text-anchor="middle" fill="#b46b0b" font-size="31" font-weight="900">₽</text>':
- '<path d="M32 22Q34 10 26 5" stroke="#774123" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M32 15Q33 0 52 3Q48 18 32 15" fill="#52b534"/><path d="M32 19C-6 2 0 57 23 61Q32 59 41 61C64 57 70 2 32 19" fill="#db2936"/><path d="M32 19C-3 3 2 49 24 55C49 61 63 29 51 18Q44 13 32 19" fill="#ff4945"/><path d="M15 33Q15 26 22 25" stroke="#ffb6a4" stroke-width="6" fill="none" stroke-linecap="round"/>'}</svg>`
+ '<g class="crystal"><path d="M32 2L55 19 50 45 32 62 14 45 9 19Z" fill="#087dcc" stroke="#90fffb" stroke-width="2"/><path d="M9 19L32 2 23 22 14 45Z" fill="#61faff"/><path d="M32 2L55 19 41 22Z" fill="#afffff"/><path d="M23 22L32 2 41 22 37 44 32 62 24 44Z" fill="#00e8d5"/><path d="M55 19L50 45 37 44Z" fill="#008caa"/><path d="M14 45L24 44 32 62Z" fill="#1ccada"/><path d="M50 45L37 44 32 62Z" fill="#5050ff"/><path d="M36 13L20 35H31L27 50 45 27H34Z" fill="white" stroke="#0986af" stroke-width="1.5"/></g>'}</svg>`
 }
 function drone(i){
  const color=['#42e4ff','#ffad38','#bb8cff'][i]
@@ -61,11 +61,11 @@ function start(g=game,m=mode,r=0){
  $('status').innerHTML=''
  $('nav').innerHTML=['Уроки','Миссии'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
  $('title').textContent=game?['Загрузи дроны','Вычисли остаток','Рассчитай груз'][mode]:['Делим поровну','Делим деньги','Делим с остатком'][mode]
- $('subtitle').textContent=game?['Распредели припасы между дронами.','Сколько предметов останется на станции?','Найди частное и остаток за два хода.'][mode]:['Разделить поровну — значит дать каждому одинаковое количество.','Каждая монета стоит один рубль. Разделим деньги поровну.','Раздаём целые яблоки. Что останется после раздачи?'][mode]
- $('tabs').innerHTML=(game?['Груз','Остаток','Эксперт']:['Яблоки','Монеты','С остатком']).map((s,i)=>button((game?'':i===2?icon('rest'):fruit(i===1,true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
+ $('subtitle').textContent=game?['Распредели груз между дронами поровну.','Сколько предметов останется на станции?','Найди частное и остаток за два хода.'][mode]:['Для старта каждому дрону нужно поровну кристаллов энергии.','Каждая монета стоит один рубль. Разделим деньги поровну.','Кристаллы нельзя дробить. Сколько останется на станции?'][mode]
+ $('tabs').innerHTML=(game?['Груз','Остаток','Эксперт']:['Энергия','Монеты','С остатком']).map((s,i)=>button((game?'':i===2?icon('rest'):cargo(i===1,true))+s,`start(${game},${i})`,i===mode?'on':'')).join('')
  $('people').innerHTML=Array.from({length:count},(_,i)=>drone(i)).join('')
- $('pile').innerHTML=fruit(coin).repeat(total)
- $('question').textContent=`${total} ${coin?(total<5?'монеты':'монет'):(total<5?'яблока':'яблок')} на ${count===3?'троих':'двоих'}. ${game&&mode===1?'Сколько останется?':'Сколько получит каждый?'}`
+ $('pile').innerHTML=cargo(coin).repeat(total)
+ $('question').textContent=`${total} ${coin?(total<5?'монеты':'монет'):(total<5?'кристалла':'кристаллов')} на ${count===3?'троих':'двоих'}. ${game&&mode===1?'Сколько останется?':'Сколько получит каждый?'}`
  $('hint').textContent='Каждый круг — по одному предмету каждому дрону. Посчитай, сколько кругов получится.'
  if(game){
  if(!mode)for(let i=0;i<count;i++){

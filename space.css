@@ -48,3 +48,9 @@ article{background:#0b1528;border:1px solid #37557b;border-radius:18px;box-shado
 @media(min-width:651px) and (max-width:900px){.answers button{min-width:43px}.actions{gap:5px}.actions button{padding:10px 8px}.formula{font-size:24px;word-spacing:0}}
 @media(min-width:651px) and (max-height:680px){.intro{margin:5px 0}.scene{height:288px}.footer{padding:8px}.hint{font-size:14px}.question{font-size:18px}}
 .item{position:relative;z-index:2}
+.crystal{filter:drop-shadow(0 0 3px #00ffee99)}
+.group svg:has(.crystal){filter:none}
+@media(prefers-reduced-motion:no-preference){
+ .friend:has(.crystal) .glow{animation:charge 1.8s ease-in-out infinite alternate}
+ @keyframes charge{to{filter:drop-shadow(0 0 9px currentColor) brightness(1.2)}}
+}
