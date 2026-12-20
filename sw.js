@@ -1,5 +1,5 @@
-const CACHE='orbit-v12'
-const FILES=['./','./app.js?v=12','./space.css?v=12','./ui.js','./exercises.js?v=12',
+const CACHE='orbit-v13'
+const FILES=['./','./app.js?v=12','./space.css?v=13','./ui.js','./exercises.js?v=12',
  './lessons.js?v=12','./missions.js?v=12','./effects.js?v=12','./language.js?v=12',
  './bold.ttf','./heavy.ttf','./russo.ttf','./orbit.webp']
 
