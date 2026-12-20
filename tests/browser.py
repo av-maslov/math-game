@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 def assets(route):
     path = Path(urlparse(route.request.url).path.lstrip('/') or 'index.html')
-    if path.is_file() and len(path.parts)==1:
+    if path.is_file() and (len(path.parts)==1 or path.parent==Path("worlds")):
         route.fulfill(path=path)
     else:
         route.abort()
@@ -21,6 +21,8 @@ with sync_playwright() as pw:
         p.route('https://orbit.test/**',assets)
         p.goto(os.getenv('GAME_URL','https://orbit.test/')+path)
         assert not errors,errors
+        p.locator('.world').evaluate('img=>img.decode()')
+        assert p.locator('.world').get_attribute('data-world')=='Pluto'
         version=json.loads(Path('package.json').read_text())['version']
         label=p.inner_text('#buildInfo')
         assert label.startswith('v'+version+' · ') and re.search(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$',label)
@@ -40,6 +42,7 @@ with sync_playwright() as pw:
         p.set_default_timeout(5000)
         p.evaluate("""async ()=>{
           for(let i=0;i<26;i++){
+            await document.querySelector('.world').decode()
             const data=JSON.parse(localStorage.orbitProgress).campaign.problem
             if(!i && !document.querySelector('.task').textContent.includes(' / '))throw Error('Missing slash')
             const options=[...document.querySelectorAll('#arena button')]
@@ -63,7 +66,7 @@ with sync_playwright() as pw:
         p.locator('.modeBtn').first.tap()
         p.get_by_text('Flight log').tap()
         p.locator('.routeStop button').first.tap()
-        assert p.inner_text('#title')=='Solara'
+        assert p.inner_text('#title')=='Pluto'
         p.evaluate('selectMode(2);menu()')
         before=p.inner_text('#formula')
         p.wait_for_timeout(1300)

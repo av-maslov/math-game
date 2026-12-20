@@ -6,13 +6,13 @@ Read this document when resuming work. Update it after changes, verification, re
 
 - Browser game for a ten-year-old, optimized for touch on a Lenovo tablet. English by default, Russian toggle. Preserve language switching during exercises.
 - Five division lessons use energy crystals and drones. Use Divide, Pause and Resume for playback. Use `/` for division in both languages, including saved problems and worked examples. Show one large equation above the action. Keep the source tray fixed during movement and place crystals directly into stable positions.
-- Missions use exactly three on-screen choices. Never require typed answers. Use the Lessons visual style everywhere, including flights and dialogs. Share the deep violet background, turquoise highlights, gold accents and shaded planet artwork. The earlier five-color retro direction has been retired. Keep stars moving across tasks in both modes and respect reduced motion.
-- Solve an unlock puzzle and clear the obstacle at the same stop. Fly automatically only after clearing the obstacle. Stops 3, 6 and 9 require three hits. Ten flights lead to Earth.
+- Missions use exactly three on-screen choices. Never require typed answers. Use the Lessons visual style everywhere, including flights and dialogs. Share the deep violet background, turquoise highlights, gold accents and spacecraft photography. The earlier five-color retro direction has been retired. Keep stars moving across tasks in both modes and respect reduced motion.
+- Solve an unlock puzzle and clear the obstacle at the same stop. Fly automatically only after clearing the obstacle. Stops 3, 6 and 9 require three hits. Ten flights lead from Pluto to Earth via Neptune, Uranus, Saturn, Jupiter, Ceres, Mars, Mercury, Venus and the Moon. Normal flights show Eros and Ida crossing the windshield. Short flights and reduced motion skip the flybys.
 - Keep web and Android gameplay identical, offline-capable and lightweight. Prefer modular JavaScript without a framework.
 
 ## Current release
 
-Version 2.7.3, Android version code 10, web cache orbit-v25. The footer displays the running JavaScript version and fixed UTC build time in both modes. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
+Version 2.8.0, Android version code 11, web cache orbit-v26. The footer displays the running JavaScript version and fixed UTC build time in both modes. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
 
 - Modes include Campaign, Survival, Time Attack, Training and Daily Mission. Modes → Flight log provides replay, equipment and short flights. Parent dashboard shows local results.
 - Eight formats cover basic operations, remainders, missing numbers, comparison and correcting an error. Two misses reveal an animated grouping diagram. Review intervals are three minutes, one day and four days. Mastery tracks separate operations and individual facts.
@@ -24,6 +24,7 @@ Version 2.7.3, Android version code 10, web cache orbit-v25. The footer displays
 - app.js handles navigation and dialogs. language.js translates text nodes. lessons.js and missions.js own their screens.
 - exercises.js generates tasks. progress.js handles scoring and progression. storage.js persists orbitProgress. guide.js renders worked examples.
 - clock.js pauses scheduled events for menus and background tabs. flight.js, effects.js and audio.js handle cockpit transitions and feedback.
+- worlds/ contains local WebP photos and source credits. Keep flight.js and sw.js aligned with filenames. The offline builder embeds these images and credits.
 - index.html loads space.css and academy.css. sw.js caches versioned assets. Keep module imports, stylesheet references and service worker versions synchronized.
 - build_offline.py inlines modules in dependency order. Register new modules there and in sw.js. Use single-line imports and supported exports. Avoid duplicate top-level names in the combined script.
 

@@ -1,4 +1,4 @@
-import {$} from './ui.js?v=25'
+import {$} from './ui.js?v=26'
 export function setupLanguage(isSoundOn){
 const words={
  '+1 ★ on a streak of 3':'+1 ★ за серию от 3','+1 ★ on boss hits':'+1 ★ за удар по боссу','+1 ★ for remainders or missing factors':'+1 ★ за остатки или поиск множителя',
@@ -15,7 +15,7 @@ const words={
  'Add the same group repeatedly.':'Сложи равные группы.',
  'Find what is left after making equal groups.':'Найди остаток после деления на равные группы.',
  New:'Ещё',
- Solara:"Солара",Ember:"Эмбер",Glacia:"Глация",Zephyr:"Зефир","Terra Nova":"Терра Нова",Aurelia:"Аврелия",Cobalt:"Кобальт",Lyra:"Лира",Viridia:"Виридия",Indigo:"Индиго",Earth:"Земля",
+ Pluto:"Плутон",Neptune:"Нептун",Uranus:"Уран",Saturn:"Сатурн",Jupiter:"Юпитер",Ceres:"Церера",Mars:"Марс",Mercury:"Меркурий",Venus:"Венера",Moon:"Луна",Earth:"Земля",
  'Share in tens':'Делим десятками',
  'Tens and ones':'Десятки и единицы','The final challenge':'Последняя задача',
 

@@ -1,38 +1,41 @@
-import {later,cancelJob} from './clock.js?v=25'
-import {$,reducedMotion} from './ui.js?v=25'
+import {later,cancelJob} from './clock.js?v=26'
+import {$,reducedMotion} from './ui.js?v=26'
 
-const worlds=[
- ['Solara',36],['Ember',14],['Glacia',188],['Zephyr',275],['Terra Nova',148],
- ['Aurelia',42],['Cobalt',222],['Lyra',324],['Viridia',90],['Indigo',248],['Earth',210]
-]
-function world(index,role='world'){
- const id=role.split(' ').pop()+index
- const [,hue]=worlds[index]
- const ringed=index%3===2&&index!==10
- const bands=Array.from({length:10},(_,i)=>{
-  const y=2+i*11
-  return `<path d="M-5 ${y}q30 ${(i+index)%7-3} 60 3t60 -1" stroke="${i%2?'#fff':'#111232'}" stroke-width="${2+(i*index)%7}" opacity=".${1+i%3}" fill="none"/>`
- }).join('')
- const craters=Array.from({length:13},(_,i)=>`<circle cx="${(index*7+31*i)%96}" cy="${(index*9+17*i)%97}" r="${2+(i*7+index)%9}" fill="#150e33" stroke="#fff" opacity=".18"/>`).join('')
- const earth='<path fill="#66c686" d="M9 10L45 4 41 18 29 24 32 35 21 41 23 54 43 61 39 71 26 86 23 66 13 54 1 43ZM56 21L72 5 103 20 85 48 72 36 57 42 74 53 60 82 48 64 43 48 55 38Z"/>'
- return `<svg class="${role}" viewBox="-25 -25 150 150" style="--hue:${hue}" aria-hidden="true">
- <defs>
- <clipPath id="disc${id}"><circle cx="50" cy="50" r="48"/></clipPath>
- <radialGradient id="shade${id}" cx="25%" cy="24%" r="80%">
- <stop stop-color="#fff" stop-opacity=".48"/><stop offset=".47" stop-color="#132359" stop-opacity=".08"/>
- <stop offset=".85" stop-color="#070b28" stop-opacity=".86"/><stop offset="1" stop-color="#020418"/>
- </radialGradient></defs>
- <g transform="rotate(${index===10?0:index*13%62-31} 50 50)">
- ${ringed?'<ellipse cx="50" cy="50" rx="70" ry="15" stroke="#bca9a2" stroke-width="6" fill="none"/>':''}
- <circle cx="50" cy="50" r="48" fill="hsl(${hue} 72% 54%)"/>
- <g clip-path="url(#disc${id})">${index===10?earth:index%3===1?craters:bands}</g>
- <circle cx="50" cy="50" r="48" fill="url(#shade${id})" stroke="hsl(${hue} 95% 78%)" stroke-width=".8"/>
- ${ringed?'<path d="M-20 50a70 15 0 0 0 140 0" fill="none" stroke="#ffdfa1" stroke-width="6"/><path d="M-23 50a73 20 0 0 0 146 0" fill="none" stroke="#fff"/>':''}
- </g></svg>`
+// The ten legs include two dwarf planets and Earth's Moon.
+const worlds=['Pluto', 'Neptune', 'Uranus', 'Saturn', 'Jupiter', 'Ceres', 'Mars', 'Mercury', 'Venus', 'Moon', 'Earth']
+const photos={
+ Pluto:'worlds/Pluto.webp',
+ Neptune:'worlds/Neptune.webp',
+ Uranus:'worlds/Uranus.webp',
+ Saturn:'worlds/Saturn.webp',
+ Jupiter:'worlds/Jupiter.webp',
+ Ceres:'worlds/Ceres.webp',
+ Mars:'worlds/Mars.webp',
+ Mercury:'worlds/Mercury.webp',
+ Venus:'worlds/Venus.webp',
+ Moon:'worlds/Moon.webp',
+ Earth:'worlds/Earth.webp',
+ Eros:'worlds/Eros.webp',
+ Ida:'worlds/Ida.webp',
+}
+function flightName(index){return worlds[index]}
+
+function transitPlanet(index,role){
+ const name=flightName(index)
+ const cls=role==='world'?role:'transit-planet '+role
+ return `<img class="${cls}" data-world="${name}" src="${photos[name]}" alt="" draggable="false">`
 }
 
-
-function flightName(index){return worlds[index][0]}
+// Each rock accelerates out from the vanishing point on its own trajectory.
+const debris=[[-6,-2,0.35,2.1],[5,1.4,.75,1.8],[-4,2,1.2,2.3],[6,-2,1.65,2.35],
+ [-6,-.6,2.2,2.15],[4,2.4,2.65,1.8],[-5,1,3.05,2.3],[6,-1.7,3.6,2.1]]
+function asteroidPass(leg){
+ return debris.map(([x,y,delay,duration],i)=>{
+  const src=photos[(i+leg)%3?'Eros':'Ida']
+  const angle=(leg*41+i*77)%360
+  return `<img class="flyby" src="${src}" alt="" style="--dx:${x*100}%;--dy:${y*100}%;--angle:${angle}deg;animation-delay:${delay}s;animation-duration:${duration}s">`
+ }).join('')
+}
 
 function updateFlight(index,mission=false){
  const backdrop=$('flightBackdrop')
@@ -73,12 +76,6 @@ const starTrails=Array.from({length:3},(_,layer)=>
  }).join('')
 ).map(d=>`<path d="${d}"/>`).join('')
 
-const planetArt=new Map()
-function transitPlanet(index,role){
- const key=index+role
- if(!planetArt.has(key))planetArt.set(key,world(index,role==='world'?role:'transit-planet '+role))
- return planetArt.get(key)
-}
 const cockpitFrame=`<svg class="cockpit-frame" viewBox="0 0 720 300" preserveAspectRatio="none" aria-hidden="true">
  <defs><linearGradient id="canopy" x2="0" y2="1"><stop stop-color="#453569"/><stop offset=".18" stop-color="#211936"/><stop offset=".85" stop-color="#17122d"/><stop offset="1" stop-color="#392953"/></linearGradient></defs>
  <path d="M0 0H98Q86 40 56 194Q50 221 76 229L220 276H500L644 229Q670 221 664 194L622 0H720V300H0Z" fill="url(#canopy)" stroke="#77679c" stroke-width="3"/>
@@ -95,6 +92,7 @@ export function flyToPlanet(arena,from,to,refresh,quick){
   <svg class="flight-stream" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${starTrails}</svg>
   ${transitPlanet(from,'departure')}
   ${transitPlanet(to,'destination')}
+  ${still?'':'<div class="windshield">'+asteroidPass(from)+'</div>'}
   <svg class="orbit-brackets" viewBox="0 0 120 120" aria-hidden="true">
    <path d="M25 13H13v12m82-12h12v12m0 70v12H95m-70 0H13V95" fill="none" stroke="#78ffe4" stroke-width="2.5"/>
    <ellipse cx="60" cy="61" rx="57" ry="17" transform="rotate(-22 60 61)" fill="none" stroke="#78ffe4" stroke-dasharray="3 5"/>

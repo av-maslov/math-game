@@ -17,8 +17,8 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .starfield{position:absolute;inset:0 -180px 0 0;background-image:url("stars.svg");background-size:180px 130px;animation:starTravel 9s linear infinite}
 .starfield.distant{opacity:.42;animation-duration:19s;background-position:47px 59px}
 @keyframes starTravel{to{transform:translateX(-180px)}}
-#flightBackdrop .world{position:absolute;right:5%;top:9%;width:min(31%,240px);height:auto;opacity:.63;image-rendering:auto}
-.scene:not(.mission) #flightBackdrop .world{right:1%;width:min(24%,180px);opacity:.43}
+#flightBackdrop .world{position:absolute;right:12%;top:31%;width:min(17%,24vh,200px);height:47%;object-fit:contain;opacity:.95}
+.scene:not(.mission) #flightBackdrop .world{right:4%;top:5%;width:min(18%,160px);opacity:.86}
 #tripMap:not([hidden]){display:grid;position:absolute;top:8px;right:8px;width:clamp(83px,15%,155px);background:#15112beb;border:2px solid #78649c;padding:3px 5px;text-align:right;z-index:2;pointer-events:none}
 #tripMap svg{width:100%;display:block}
 #tripMap polyline{fill:none;stroke:#846bad;stroke-width:2}
@@ -49,7 +49,7 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .flight-stream path{fill:none;stroke:#dbe5ff;stroke-width:1.5;stroke-linecap:round;transform-origin:50% 48%;animation:flight-optic-flow 1.15s linear infinite}
 .flight-stream path:nth-child(2){stroke-width:1;animation-delay:-.4s}
 .flight-stream path:nth-child(3){stroke-width:.7;animation-delay:-.8s}
-.transit-planet,.orbit-brackets{position:absolute;height:auto;max-height:53%;width:18%}
+.transit-planet,.orbit-brackets{position:absolute;height:47%;width:17%;object-fit:contain}
 .transit-planet.departure{left:15%;top:30%;animation:planet-departure 7.2s both}
 .transit-planet.destination{right:17%;top:28%;animation:planet-arrival 7.2s both}
 .orbit-brackets{right:17%;top:28%;opacity:0;transform:scale(1.25);transition:opacity .22s,transform .28s}
@@ -201,3 +201,20 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .mission-mode .missionFeedback{border-radius:8px}
 .mission-mode .actions{min-height:48px}
 #buildInfo{text-align:center;color:#b1a9c9;font:13px/1.5 N,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#flightBackdrop .world[data-world="Saturn"]{width:23%;right:9%}
+.transit-planet[data-world="Saturn"]{scale:1.35}
+.flyby{
+ position:absolute;left:45%;top:39%;width:10%;height:auto;aspect-ratio:1;object-fit:contain;
+ opacity:0;pointer-events:none;animation:pass-rock cubic-bezier(.58,.04,.84,.48) both;
+}
+@keyframes pass-rock{
+ 0%{opacity:0;transform:translate(0,0) scale(.035) rotate(var(--angle))}
+ 15%,85%{opacity:1}
+ 100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.6) rotate(calc(var(--angle) + 115deg))}
+}
+@media(prefers-reduced-motion:reduce){.flyby{display:none}}
+
+.windshield{
+ position:absolute;inset:0;
+ clip-path:polygon(15% 0,85% 0,92% 70%,90% 75%,67% 91%,64% 84%,36% 84%,33% 91%,10% 75%,8% 70%);
+}

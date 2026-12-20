@@ -38,5 +38,9 @@ for name, mime in (("bold.woff2", "font/woff2"), ("heavy.woff2", "font/woff2"),
                    ("russo.woff2", "font/woff2"), ("stars.svg", "image/svg+xml")):
     encoded = b64encode((base / name).read_bytes()).decode()
     html = html.replace(name, f"data:{mime};base64,{encoded}")
+for image in sorted((base / "worlds").glob("*.webp")):
+    encoded = b64encode(image.read_bytes()).decode()
+    html = html.replace("worlds/" + image.name, "data:image/webp;base64," + encoded)
+html += "<!--"+read("worlds/credits.md")+"-->"
 html += "<!--"+read("OFL.txt")+read("Russo-OFL.txt")+"-->"
 (base / "orbit.html").write_text(html, encoding="utf-8")
