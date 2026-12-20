@@ -7,12 +7,6 @@ const words={
  'Share in tens':'Делим десятками',
  'Tens and ones':'Десятки и единицы','The final challenge':'Последняя задача',
 
- 'How many crystals will each drone get?':'Сколько кристаллов получит каждый дрон?',
- 'Give each drone a pack of 10.':'Дай каждому дрону блок из 10 кристаллов.',
- 'Now share the loose crystals.':'Теперь раздай оставшиеся кристаллы по одному.',
- 'Give each drone one crystal per round.':'За круг давай каждому дрону по одному кристаллу.',
- 'Each drone has 1 ten and 2 ones.':'У каждого дрона один десяток и две единицы.',
- 'Every drone has an equal share.':'У всех дронов поровну.',
  'Add the groups back together.':'Сложи все части вместе.',
  'Check with multiplication':'Проверка умножением',
  'Up next: Vault':'Далее: Сейф','Up next: Reactor':'Далее: Реактор',
@@ -34,6 +28,7 @@ const words={
  'Play again':'Ещё раз','Next stage…':'Следующий этап…'
 }
 const phrases=[
+ [/Each drone gets (\d+(?: \+ \d+ = \d+)?) crystals\. None remain\./,'У каждого дрона по $1. Остатка нет.'],
  [/^MISSION 0(\d+) +\/ +STAGE (\d+) OF 5/,'МИССИЯ 0$1 / ЭТАП $2 ИЗ 5'],
  [/FLIGHT ACADEMY +\/ +LESSON/,'ЛЁТНАЯ АКАДЕМИЯ / УРОК'],
  [/Each drone gets (\d+) crystals\. (One crystal remains|\d+ crystals remain), but we need (\d+) to give each drone one more\./,

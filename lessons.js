@@ -41,12 +41,13 @@ export function lesson(mode,beep,{total,count}){
   item.style.setProperty('--column',1+Math.floor(berths.size/count))
   berths.set(item,berth)
  }
- $('question').textContent=mode===1?`${total} ÷ ${count} = ?`:'How many crystals will each drone get?'
+ $('question').classList.add('equation')
+ $('question').textContent=`${total} ÷ ${count} = ?`
  controls()
  return {step,auto,rejoin,stop(){stopped=true;$('question').classList.remove('explanation');$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
- $('formula').innerHTML=mode===1&&!done?'':`${total} ÷ ${count} = <b>${done?q:'?'}</b>`+(done&&rest?' R '+rest:'')
+ $('formula').innerHTML=!done?'':`${total} ÷ ${count} = <b>${q}</b>`+(rest?' R '+rest:'')
  let html=button(icon('reset'),'start(0,'+mode+',0,true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
@@ -91,9 +92,6 @@ async function tick(){
  const node=$('pile').querySelector('.berth > *')
  const unit=node.classList.contains('pack')?10:1
  const i=(unit===10?moved/10:moved-packs*10)%count
- if(mode!==1&&(!moved||moved===packs*10)){
-  $('question').textContent=unit===10?'Give each drone a pack of 10.':packs?'Now share the loose crystals.':'Give each drone one crystal per round.'
- }
  await transfer([node],$('g'+i))
  if(stopped)return
  moved+=unit
@@ -110,16 +108,17 @@ function finish(){
  $('status').textContent=''
  $('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
+ $('question').classList.remove('equation')
+ $('question').classList.add('explanation')
  if(r){
   for(const berth of [...$('pile').querySelectorAll('.berth:empty')].slice(r-count)){
    const hole=document.createElement('span')
    hole.className='slot';hole.textContent='?'
    berth.append(hole)
   }
-  $('question').classList.add('explanation')
   $('question').textContent=`Each drone gets ${q} crystals. ${r===1?'One crystal remains':r+' crystals remain'}, but we need ${count} to give each drone one more.`
  }else{
-  $('question').textContent=packs?`10 + ${q-10} = ${q}`:'Every drone has an equal share.'
+  $('question').textContent=packs?`Each drone gets 10 + ${q-10} = ${q} crystals. None remain.`:`Each drone gets ${q} crystals. None remain.`
  }
 }
 function rejoin(){

@@ -1,6 +1,6 @@
 import {$,button,field} from './ui.js'
-import {exercise,choices} from './exercises.js?v=11'
-import {laserBurst,showRoute} from './effects.js?v=11'
+import {exercise,choices} from './exercises.js?v=12'
+import {laserBurst,showRoute} from './effects.js?v=12'
 
 export function mission(mode,round,feedback,start){
  let done=false,advance,flight
