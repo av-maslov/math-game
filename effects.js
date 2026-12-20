@@ -1,4 +1,4 @@
-import {animate,reducedMotion} from './ui.js?v=20'
+import {animate,reducedMotion} from './ui.js?v=21'
 
 export function laserBurst(arena,target,color){
  if(reducedMotion.matches){

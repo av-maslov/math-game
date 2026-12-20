@@ -1,4 +1,5 @@
-import {$,reducedMotion} from './ui.js?v=20'
+import {later,cancelJob,gameTime} from './clock.js?v=21'
+import {$,reducedMotion} from './ui.js?v=21'
 
 const worlds=[
  ['Solara',36],['Ember',14],['Glacia',188],['Zephyr',275],['Terra Nova',148],
@@ -49,6 +50,8 @@ function updateFlight(index,mission=false){
 }
 
 function tripMap(index){
+ if($('tripMap').dataset.index===String(index))return
+ $('tripMap').dataset.index=index
  const points=[[11,59],[35,63],[53,44],[29,34],[51,18],[76,12],[99,20],[96,41],[116,54],[139,36],[152,13]]
  const path=points.map(point=>point.join(',')).join(' ')
  const dots=points.map(([x,y],i)=>`<circle class="${i===index?'here':i<index?'visited':''}" cx="${x}" cy="${y}" r="${i===index?5:3}"/>`).join('')
@@ -69,7 +72,13 @@ const starTrails=Array.from({length:3},(_,layer)=>
  }).join('')
 ).map(d=>`<path d="${d}"/>`).join('')
 
+const planetArt=new Map()
 function transitPlanet(index,role){
+ const key=index+role
+ if(!planetArt.has(key))planetArt.set(key,drawPlanet(index,role))
+ return planetArt.get(key)
+}
+function drawPlanet(index,role){
  const color=index===10?'green':index%2?'red':'yellow'
  const terrain=Array.from({length:14},(_,i)=>
   `<rect x="${(index*13+i*29)%80+8}" y="${(i*i*7+index*17)%80+8}" width="${4+4*(i%3)}" height="4" fill="black"/>`).join('')
@@ -93,9 +102,9 @@ const cockpitFrame=`<svg class="cockpit-frame" viewBox="0 0 720 300" preserveAsp
  <path d="M12 15H84M636 15H708" stroke="yellow" stroke-width="3"/>
 </svg>`
 
-export function flyToPlanet(arena,from,to,refresh){
+export function flyToPlanet(arena,from,to,refresh,quick){
  const scene=arena.closest('.scene')
- const still=reducedMotion.matches
+ const still=reducedMotion.matches||quick
  scene.classList.add('in-transit')
  arena.innerHTML=`
  <div class="cockpit-flight${still?' still':''}">
@@ -120,13 +129,13 @@ export function flyToPlanet(arena,from,to,refresh){
   tripMap(to)
  }
  if(still)lockOrbit()
- const braking=still?null:setTimeout(()=>{readout.textContent='Braking'},4550)
- const arrival=still?null:setTimeout(lockOrbit,ORBIT_LOCK_AT)
- const end=setTimeout(refresh,still?650:FLIGHT_DURATION)
+ const braking=still?null:later(()=>{readout.textContent='Braking'},4550)
+ const arrival=still?null:later(lockOrbit,ORBIT_LOCK_AT)
+ const end=later(refresh,still?650:FLIGHT_DURATION)
  return ()=>{
-  clearTimeout(braking)
-  clearTimeout(arrival)
-  clearTimeout(end)
+  cancelJob(braking)
+  cancelJob(arrival)
+  cancelJob(end)
   scene.classList.remove('in-transit')
   arena.classList.remove('orbit-locked')
  }

@@ -1,4 +1,5 @@
-import {$,icon,cargo,button,animate} from './ui.js?v=20'
+import {later,cancelJob,gameTime} from './clock.js?v=21'
+import {$,icon,cargo,button,animate} from './ui.js?v=21'
 function drone(i,fleet){
  const color=['#42e4ff','#ffad38','#bb8cff'][i%3]
  const hull=['M38 52L68 29H132L162 52L149 92L123 105H77L51 92Z','M51 88V49Q56 19 100 19T149 49V88L130 102H70Z','M47 40L68 27H132L153 40V78L122 105H78L47 78Z'][i%3]
@@ -43,7 +44,7 @@ export function lesson(mode,beep,{total,count}){
  $('question').classList.add('equation')
  $('formula').textContent=''
  controls()
- return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
+ return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();cancelJob(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
  $('question').textContent=`${total} ÷ ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
@@ -77,13 +78,13 @@ async function transfer(items,destination){
 }
 function step(){
  playing=false
- clearTimeout(timer)
+ cancelJob(timer)
  controls()
  tick()
 }
 function auto(){
  playing=!playing
- clearTimeout(timer)
+ cancelJob(timer)
  controls()
  if(playing)tick()
 }
@@ -100,7 +101,7 @@ async function tick(){
  $('num'+i).textContent=Number($('num'+i).textContent)+unit
  if(moved===total-total%count)return finish()
  beep(i%3*4)
- if(playing)timer=setTimeout(tick,115)
+ if(playing)timer=later(tick,115)
  else controls()
 }
 function finish(){
@@ -132,7 +133,7 @@ function rejoin(){
    $('actions').style.visibility=''
    controls()
    $('question').textContent=`${count} × ${q}${r?' + '+r:''} = ${total}`
-  }else timer=setTimeout(collect,90)
+  }else timer=later(collect,90)
  }
  collect()
 }

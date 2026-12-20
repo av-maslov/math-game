@@ -1,6 +1,9 @@
-import {$} from './ui.js?v=20'
+import {$} from './ui.js?v=21'
 export function setupLanguage(isSoundOn){
 const words={
+ '+1 ★ on a streak of 3':'+1 ★ за серию от 3','+1 ★ on boss hits':'+1 ★ за удар по боссу','+1 ★ for remainders or missing factors':'+1 ★ за остатки или поиск множителя',
+ 'Flight log':'Журнал полётов','Replay':'Повторить','Equip':'Выбрать','Short flights':'Короткие полёты','Scan':'Сканер','Compare':'Сравни','Divide both sides':'Выполни деление с обеих сторон','Correct the error':'Исправь ошибку','Secret raid':'Секретный рейд','Multiplication':'Умножение','Division':'Деление',
+ 'Power the drones':'Заряди дроны','Charge the laser':'Заряди лазер','Break the shields':'Пробей защиту','Recover energy':'Собери энергию','Repair the ship':'Почини корабль','Defend the base':'Защити базу','Power the reactor':'Запусти реактор','Clear the belt':'Очисти путь','Final battle':'Финальный бой','Return to Earth':'Курс на Землю',
  'Campaign':'Кампания','Daily mission':'Задание дня','Training':'Тренировка','Modes':'Режимы','Time attack':'На время','Survival':'Выживание','Boss':'Босс','Game over':'Игра окончена','Time up':'Время вышло','Combo +1 ★':'Серия +1 ★','Parent dashboard':'Для родителей','Solved':'Решено','First try':'Сразу верно','Last sessions':'По дням','Tables to practice':'Повторить таблицы','Rocket launcher':'Ракеты',
  'In flight':'В полёте','Braking':'Торможение','Orbit locked':'На орбите',
  'Space mission':'Космическая миссия','Unlock the weapon':'Открой оружие','Weapon unlocked':'Оружие открыто',

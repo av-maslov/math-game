@@ -4,7 +4,7 @@ body{background:#100d25;color:#faf3ff}
 header{background:#17112c;border-bottom:3px solid #4d3b73}
 .brand{font-style:normal;text-shadow:3px 3px #643477;letter-spacing:.11em}
 article{border:3px solid #685087;border-radius:4px;box-shadow:0 6px #080514;background:#17112c}
-button,.tabs button,.tools button,#download,nav,#console,#console input{border-radius:3px}
+button,.tabs button,.tools button,#download,nav{border-radius:3px}
 nav .on,.tabs .on,.secondary,.actions button.secondary{background:#252044;border-color:#78ffe4}
 button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .scene{background:#110d27;isolation:isolate;border-color:#685087}
@@ -38,13 +38,11 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .rock strong{font-size:clamp(26px,4vw,47px);color:#fff4cc}
 .lock{border-radius:4px;width:62px;height:62px;border:3px solid #b58ded;background:#2c1e49;color:#e0bbff}
 .lock.unlocked{border-color:#78ffe4;color:#78ffe4}
-#console input{font-size:34px}
 .friend>svg,.item{shape-rendering:crispEdges}
 @media(max-width:500px){
  .scene .question.equation{height:55px}
  #arena:not([hidden]){padding-top:46px}
  #tripMap:not([hidden]){width:82px}
- #console{width:auto;padding:8px}
 }
 @media(prefers-reduced-motion:reduce){.starfield{animation:none}}
 
@@ -91,7 +89,7 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  background:black;
  color:white;
 }
-.mission-mode :is(header,article,.scene,nav,.tools button,.score,#download,#console,#console input,.task,.lock,.actions button.secondary,#tripMap){
+.mission-mode :is(header,article,.scene,nav,.tools button,.score,#download,.task,.actions button.secondary,#tripMap){
  background:black;
  border-color:white;
  color:white;
@@ -99,13 +97,13 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 }
 .mission-mode .brand,.mission-mode :is(.task,.rock strong){text-shadow:none}
 .mission-mode #language,.mission-mode nav button{color:white}
-.mission-mode :is(nav .on,#console input,.phase,.lock.unlocked){color:lime;border-color:lime}
+.mission-mode :is(nav .on,.phase){color:lime;border-color:lime}
 .mission-mode button.primary{background:yellow;border-color:yellow;color:black;box-shadow:none}
 .mission-mode :is(button,input,a):focus-visible{outline:2px solid yellow;outline-offset:2px}
 .mission-mode .starfield{filter:grayscale(1)}
 .mission-mode #arena::before,.mission-mode #arena::after{display:none}
-.mission-mode #console label,.mission-mode .rock strong{color:white}
-.mission-mode .rock strong{background:black;padding:.07em .12em}
+
+.mission-mode .rock strong{color:white;background:black;padding:.07em .12em}
 .mission-mode .missionFeedback{
  position:absolute;
  inset:auto 24% 4%;
@@ -127,7 +125,6 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .mission-mode #score svg path{fill:yellow;stroke:yellow}
 .mission-mode .shock{box-shadow:0 0 16px lime,inset 0 0 25px yellow}
 @media(min-width:701px) and (max-height:680px){
- .mission-mode #console{padding:10px 16px}
 }
 @media(max-width:500px){
  .mission-mode .missionFeedback{inset-inline:11%}
@@ -187,3 +184,48 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  .mission-mode #formula{word-spacing:0;font-size:14px}
  .scene .question.equation{font-size:min(7vw,34px);white-space:nowrap;word-spacing:0}
 }
+.routeStop{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#menu .routeStop button{padding:4px;flex-wrap:wrap;font-size:14px;gap:5px}
+#menu .routeStop button:disabled{opacity:.55;color:white;border-color:white}
+.mission-mode .task.wide{font-size:clamp(18px,4.2vw,42px);padding:5px}
+.gear{position:absolute;left:1%;top:51%;width:11%;font:clamp(10px,1.3vw,15px) R;color:yellow;text-align:center;overflow-wrap:anywhere}
+.gear div{font:12px monospace;color:lime}
+.mission-mode .phase{line-height:1.05}
+.mission-mode .rock strong{top:61%;font-size:clamp(23px,3.8vw,42px);line-height:1}
+.mission-mode .rock{overflow:visible}
+.mission-mode #arena.teaching:not([hidden]){gap:4px;padding-top:5px}
+.teaching .phase{display:none}
+.teaching .task{padding:4px;font:clamp(13px,2vw,20px) R}
+.teaching .rock,.teaching .accessChoice{width:clamp(68px,10vw,90px);height:clamp(58px,10vw,90px)}
+.guide>div{display:flex;align-items:center;justify-content:center;gap:8px}
+.guide strong{color:yellow;margin-left:10px}
+.fleetGrid{width:min(25vw,160px);display:grid;gap:1px}
+.fleetGrid div{display:flex;align-items:center;height:7px;gap:3px}
+.fleetGrid i{font:8px monospace;color:lime}
+.fleetGrid b{height:6px;flex:1;background:repeating-linear-gradient(90deg,white 0 calc(100% / var(--units) - 2px),black 0 calc(100% / var(--units)))}
+.spare{color:yellow;font-size:10px;max-width:70px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ .fleetGrid b{animation:deliver .5s ease-out calc(var(--row)*70ms) backwards}
+ .guide strong,.spare{animation:reveal .4s 1.3s backwards}
+ #tripMap .here{animation:beacon 1.4s infinite alternate}
+ #tripMap polyline{stroke-dasharray:4 3;animation:route 2s linear infinite}
+}
+@keyframes deliver{from{transform:translateY(-18px);opacity:0}}
+@keyframes reveal{from{opacity:0}}
+@keyframes beacon{to{stroke:yellow;stroke-width:5}}
+@keyframes route{to{stroke-dashoffset:-14}}
+@media(max-width:650px){
+ .gear{display:none}
+ .mission-mode .actions button.secondary{padding:6px;font-size:13px}
+ .mission-mode .footer{flex-wrap:wrap}
+ .mission-mode .task.wide{font-size:5vw}
+ .mission-mode #arena.teaching .task{font-size:12px}
+ .mission-mode .phase{font-size:11px}
+}
+.mission-mode #arena.teaching .task{font:clamp(12px,2.2vw,22px) R}
+.gear .systems{font:20px monospace;color:white;margin-top:8px}
+.gear.powered .systems{color:lime}
+@media(prefers-reduced-motion:no-preference){
+ .gear.powered .systems{animation:charge .6s ease-out}
+}
+@keyframes charge{50%{transform:scale(1.45);color:yellow}}

@@ -63,26 +63,15 @@ article{background:#0b1528;border:1px solid #37557b;border-radius:18px;box-shado
 @media(min-width:651px) and (max-width:900px){.answers button{min-width:43px}.actions{gap:5px}.actions button{padding:10px 8px}.formula{font-size:24px;word-spacing:0}}
 @media(min-width:651px) and (max-height:680px){.intro{margin:5px 0}.scene{height:288px}.footer{padding:8px}.hint{font-size:14px}.question{font-size:18px}}
 .item{position:relative;z-index:2}
-#arena:not([hidden]),.meter,.rocks,#console,.rock,.lock,.core{display:flex;align-items:center;justify-content:center;gap:20px}
+#arena:not([hidden]),.rocks,.rock{display:flex;align-items:center;justify-content:center;gap:20px}
 #arena:not([hidden]){flex-direction:column;height:100%;gap:clamp(16px,4vh,46px)}
 .task{font:clamp(23px,3vw,40px) R;text-shadow:0 2px 6px black;text-align:center}
-.meter{gap:7px}.meter i{width:42px;height:9px;transform:skew(-20deg);background:#25344e;border:1px solid #6192ba}
-.meter .lit{background:var(--cyan);box-shadow:0 0 13px #18cfff}
-.rocks{gap:4vw}.rock{width:clamp(65px,12vw,145px);padding:0;background:none;position:relative;animation:drift 4s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.rocks{gap:4vw}.rock{width:clamp(65px,12vw,145px);padding:0;background:none;position:relative;}
 .rock svg{width:100%}.rock strong{position:absolute;font:clamp(26px,4vw,48px) R;text-shadow:0 3px 6px #000}
-@keyframes drift{from{transform:translateY(-15px) rotate(-5deg)}to{transform:translateY(15px) rotate(5deg)}}
 .rock:disabled{opacity:.33}.rock.hit{animation:blast .6s forwards;opacity:1}
 @keyframes blast{50%{transform:scale(1.25);filter:brightness(4)}to{opacity:0;transform:scale(.3)}}
-#console{background:#071226ed;border:1px solid #42648b;border-radius:18px;padding:20px}
-#console label{display:grid;gap:6px;color:#b9daf5;text-align:center}
-#console input{font:32px R;text-align:center;width:115px;height:60px;color:var(--cyan);background:#020a17;border:2px solid #4076a0;border-radius:8px}
-#console input:focus{outline:2px solid var(--gold)}
-.lock,.core{width:100px;height:100px;border-radius:50%;border:10px double #7092b3;font:45px R;color:var(--gold);background:repeating-conic-gradient(#304d68 0 4deg,#0d1930 4deg 30deg)}
-.core{background:radial-gradient(#004867,#001129);color:var(--cyan);font-size:65px}
-.success .lock,.success .core{box-shadow:0 0 25px #23ffce;color:#47ffd4;transform:rotate(90deg);transition:.6s}
-.success .task{color:#61ffda}
 body:has(.mission) .formula{font-size:clamp(19px,2.4vw,30px)}
-@media(max-width:700px){#console{flex-wrap:wrap;gap:9px;padding:9px;width:95%}.core,.lock{display:none}#console input{width:95px}.rocks{gap:1vw}.rock{width:20vw}#arena:not([hidden]){gap:13px}.mission{height:320px}}
+@media(max-width:700px){.rocks{gap:1vw}.rock{width:20vw}#arena:not([hidden]){gap:13px}.mission{height:320px}}
 @media(prefers-reduced-motion:reduce){.rock,.rock.hit{animation:none}.rock.hit{opacity:1;color:var(--cyan)}}
 #language{font-size:15px;gap:4px;color:#a6bad3;white-space:nowrap}#language b{color:var(--cyan)}
 @media(max-width:950px){.tools{gap:5px}nav button{padding:10px}.brand{font-size:16px}.brand svg{width:30px}.score{padding:8px}#language{padding:6px}}
@@ -193,7 +182,7 @@ body{background:#100d25;color:#faf3ff}
 header{background:#17112c;border-bottom:3px solid #4d3b73}
 .brand{font-style:normal;text-shadow:3px 3px #643477;letter-spacing:.11em}
 article{border:3px solid #685087;border-radius:4px;box-shadow:0 6px #080514;background:#17112c}
-button,.tabs button,.tools button,#download,nav,#console,#console input{border-radius:3px}
+button,.tabs button,.tools button,#download,nav{border-radius:3px}
 nav .on,.tabs .on,.secondary,.actions button.secondary{background:#252044;border-color:#78ffe4}
 button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .scene{background:#110d27;isolation:isolate;border-color:#685087}
@@ -227,13 +216,11 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .rock strong{font-size:clamp(26px,4vw,47px);color:#fff4cc}
 .lock{border-radius:4px;width:62px;height:62px;border:3px solid #b58ded;background:#2c1e49;color:#e0bbff}
 .lock.unlocked{border-color:#78ffe4;color:#78ffe4}
-#console input{font-size:34px}
 .friend>svg,.item{shape-rendering:crispEdges}
 @media(max-width:500px){
  .scene .question.equation{height:55px}
  #arena:not([hidden]){padding-top:46px}
  #tripMap:not([hidden]){width:82px}
- #console{width:auto;padding:8px}
 }
 @media(prefers-reduced-motion:reduce){.starfield{animation:none}}
 
@@ -280,7 +267,7 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  background:black;
  color:white;
 }
-.mission-mode :is(header,article,.scene,nav,.tools button,.score,#download,#console,#console input,.task,.lock,.actions button.secondary,#tripMap){
+.mission-mode :is(header,article,.scene,nav,.tools button,.score,#download,.task,.actions button.secondary,#tripMap){
  background:black;
  border-color:white;
  color:white;
@@ -288,13 +275,13 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 }
 .mission-mode .brand,.mission-mode :is(.task,.rock strong){text-shadow:none}
 .mission-mode #language,.mission-mode nav button{color:white}
-.mission-mode :is(nav .on,#console input,.phase,.lock.unlocked){color:lime;border-color:lime}
+.mission-mode :is(nav .on,.phase){color:lime;border-color:lime}
 .mission-mode button.primary{background:yellow;border-color:yellow;color:black;box-shadow:none}
 .mission-mode :is(button,input,a):focus-visible{outline:2px solid yellow;outline-offset:2px}
 .mission-mode .starfield{filter:grayscale(1)}
 .mission-mode #arena::before,.mission-mode #arena::after{display:none}
-.mission-mode #console label,.mission-mode .rock strong{color:white}
-.mission-mode .rock strong{background:black;padding:.07em .12em}
+
+.mission-mode .rock strong{color:white;background:black;padding:.07em .12em}
 .mission-mode .missionFeedback{
  position:absolute;
  inset:auto 24% 4%;
@@ -316,7 +303,6 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
 .mission-mode #score svg path{fill:yellow;stroke:yellow}
 .mission-mode .shock{box-shadow:0 0 16px lime,inset 0 0 25px yellow}
 @media(min-width:701px) and (max-height:680px){
- .mission-mode #console{padding:10px 16px}
 }
 @media(max-width:500px){
  .mission-mode .missionFeedback{inset-inline:11%}
@@ -376,12 +362,129 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  .mission-mode #formula{word-spacing:0;font-size:14px}
  .scene .question.equation{font-size:min(7vw,34px);white-space:nowrap;word-spacing:0}
 }
+.routeStop{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#menu .routeStop button{padding:4px;flex-wrap:wrap;font-size:14px;gap:5px}
+#menu .routeStop button:disabled{opacity:.55;color:white;border-color:white}
+.mission-mode .task.wide{font-size:clamp(18px,4.2vw,42px);padding:5px}
+.gear{position:absolute;left:1%;top:51%;width:11%;font:clamp(10px,1.3vw,15px) R;color:yellow;text-align:center;overflow-wrap:anywhere}
+.gear div{font:12px monospace;color:lime}
+.mission-mode .phase{line-height:1.05}
+.mission-mode .rock strong{top:61%;font-size:clamp(23px,3.8vw,42px);line-height:1}
+.mission-mode .rock{overflow:visible}
+.mission-mode #arena.teaching:not([hidden]){gap:4px;padding-top:5px}
+.teaching .phase{display:none}
+.teaching .task{padding:4px;font:clamp(13px,2vw,20px) R}
+.teaching .rock,.teaching .accessChoice{width:clamp(68px,10vw,90px);height:clamp(58px,10vw,90px)}
+.guide>div{display:flex;align-items:center;justify-content:center;gap:8px}
+.guide strong{color:yellow;margin-left:10px}
+.fleetGrid{width:min(25vw,160px);display:grid;gap:1px}
+.fleetGrid div{display:flex;align-items:center;height:7px;gap:3px}
+.fleetGrid i{font:8px monospace;color:lime}
+.fleetGrid b{height:6px;flex:1;background:repeating-linear-gradient(90deg,white 0 calc(100% / var(--units) - 2px),black 0 calc(100% / var(--units)))}
+.spare{color:yellow;font-size:10px;max-width:70px;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){
+ .fleetGrid b{animation:deliver .5s ease-out calc(var(--row)*70ms) backwards}
+ .guide strong,.spare{animation:reveal .4s 1.3s backwards}
+ #tripMap .here{animation:beacon 1.4s infinite alternate}
+ #tripMap polyline{stroke-dasharray:4 3;animation:route 2s linear infinite}
+}
+@keyframes deliver{from{transform:translateY(-18px);opacity:0}}
+@keyframes reveal{from{opacity:0}}
+@keyframes beacon{to{stroke:yellow;stroke-width:5}}
+@keyframes route{to{stroke-dashoffset:-14}}
+@media(max-width:650px){
+ .gear{display:none}
+ .mission-mode .actions button.secondary{padding:6px;font-size:13px}
+ .mission-mode .footer{flex-wrap:wrap}
+ .mission-mode .task.wide{font-size:5vw}
+ .mission-mode #arena.teaching .task{font-size:12px}
+ .mission-mode .phase{font-size:11px}
+}
+.mission-mode #arena.teaching .task{font:clamp(12px,2.2vw,22px) R}
+.gear .systems{font:20px monospace;color:white;margin-top:8px}
+.gear.powered .systems{color:lime}
+@media(prefers-reduced-motion:no-preference){
+ .gear.powered .systems{animation:charge .6s ease-out}
+}
+@keyframes charge{50%{transform:scale(1.45);color:yellow}}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
 <main><dialog id="menu"></dialog><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1><p id="subtitle" aria-live="polite"></p></div><div id="tabs" class="tabs"></div></div>
 <article><div class="scene"><div class="spaceLayers" aria-hidden="true"><div class="starfield"></div><div class="starfield distant"></div><div id="flightBackdrop"></div></div><div id="tripMap" hidden aria-label="Trip progress"></div><div id="arena" hidden></div><div class="question" id="question" aria-live="polite"></div><div class="pile" id="pile"></div><div class="people" id="people"></div></div>
 <div class="row footer"><div class="formula" id="formula"></div><div class="actions" id="actions"></div></div></article></main>
 <script>(()=>{
+// Game time stops in the menu and while the page is hidden.
+const jobs=new Map()
+let asleep=false,offset=0,frozen=0,wake
+const gameTime=()=>asleep?frozen:performance.now()-offset
+function schedule(){
+ clearTimeout(wake)
+ if(asleep||!jobs.size)return
+ const next=Math.min(...jobs.values())
+ wake=setTimeout(()=>{
+  for(const [job,at] of jobs)if(at<=gameTime()){
+   jobs.delete(job)
+   job()
+  }
+  schedule()
+ },Math.max(1,next-gameTime()))
+}
+function later(callback,delay){
+ const job=()=>callback()
+ jobs.set(job,gameTime()+delay)
+ schedule()
+ return job
+}
+function cancelJob(job){jobs.delete(job);schedule()}
+const suspended=new Set()
+function pauseGame(){
+ const stop=document.hidden||document.getElementById('menu').open
+ if(stop===asleep)return
+ if(stop){
+  frozen=gameTime()
+  for(const a of document.getAnimations())if(a.playState==='running'){a.pause();suspended.add(a)}
+ }else{
+  offset=performance.now()-frozen
+  for(const a of suspended)if(a.playState==='paused')a.play()
+  suspended.clear()
+ }
+ asleep=stop
+ schedule()
+}
+document.addEventListener('visibilitychange',pauseGame)
+document.getElementById('menu').addEventListener('close',pauseGame)
+
+
+function today(){
+ const d=new Date()
+ return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)
+}
+const stats={recent:[],skills:{},facts:{},ratings:{},weapons:[],review:[],tables:{},days:{},stars:0,solved:0,clean:0}
+try{
+ stats.stars=Number(localStorage.stars)||0
+ Object.assign(stats,JSON.parse(localStorage.orbitProgress))
+}catch{}
+// Preserve access to cleared sectors after a 2.2 upgrade.
+if(stats.campaign&&!stats.version){
+ for(let i=0;i<stats.campaign.planet;i++){
+  stats.ratings[i]=1
+  stats.weapons.push(i)
+ }
+ if(stats.campaign.armed)stats.weapons.push(stats.campaign.planet)
+}
+stats.version=26
+stats.attempts??=stats.solved
+for(const day of Object.values(stats.days))day.attempts??=day.solved
+for(const p of stats.review){
+ p.due??=0
+ p.stage??=0
+ p.key??=p.prompt
+}
+function save(){
+ try{localStorage.orbitProgress=JSON.stringify(stats)}catch{}
+}
+
+
 const $=id=>document.getElementById(id)
 const icons={
  book:'M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21',
@@ -440,6 +543,7 @@ function toggleAudio(){soundEnabled=!soundEnabled}
 
 
 
+
 const worlds=[
  ['Solara',36],['Ember',14],['Glacia',188],['Zephyr',275],['Terra Nova',148],
  ['Aurelia',42],['Cobalt',222],['Lyra',324],['Viridia',90],['Indigo',248],['Earth',210]
@@ -489,6 +593,8 @@ function updateFlight(index,mission=false){
 }
 
 function tripMap(index){
+ if($('tripMap').dataset.index===String(index))return
+ $('tripMap').dataset.index=index
  const points=[[11,59],[35,63],[53,44],[29,34],[51,18],[76,12],[99,20],[96,41],[116,54],[139,36],[152,13]]
  const path=points.map(point=>point.join(',')).join(' ')
  const dots=points.map(([x,y],i)=>`<circle class="${i===index?'here':i<index?'visited':''}" cx="${x}" cy="${y}" r="${i===index?5:3}"/>`).join('')
@@ -509,7 +615,13 @@ const starTrails=Array.from({length:3},(_,layer)=>
  }).join('')
 ).map(d=>`<path d="${d}"/>`).join('')
 
+const planetArt=new Map()
 function transitPlanet(index,role){
+ const key=index+role
+ if(!planetArt.has(key))planetArt.set(key,drawPlanet(index,role))
+ return planetArt.get(key)
+}
+function drawPlanet(index,role){
  const color=index===10?'green':index%2?'red':'yellow'
  const terrain=Array.from({length:14},(_,i)=>
   `<rect x="${(index*13+i*29)%80+8}" y="${(i*i*7+index*17)%80+8}" width="${4+4*(i%3)}" height="4" fill="black"/>`).join('')
@@ -533,9 +645,9 @@ const cockpitFrame=`<svg class="cockpit-frame" viewBox="0 0 720 300" preserveAsp
  <path d="M12 15H84M636 15H708" stroke="yellow" stroke-width="3"/>
 </svg>`
 
-function flyToPlanet(arena,from,to,refresh){
+function flyToPlanet(arena,from,to,refresh,quick){
  const scene=arena.closest('.scene')
- const still=reducedMotion.matches
+ const still=reducedMotion.matches||quick
  scene.classList.add('in-transit')
  arena.innerHTML=`
  <div class="cockpit-flight${still?' still':''}">
@@ -560,13 +672,13 @@ function flyToPlanet(arena,from,to,refresh){
   tripMap(to)
  }
  if(still)lockOrbit()
- const braking=still?null:setTimeout(()=>{readout.textContent='Braking'},4550)
- const arrival=still?null:setTimeout(lockOrbit,ORBIT_LOCK_AT)
- const end=setTimeout(refresh,still?650:FLIGHT_DURATION)
+ const braking=still?null:later(()=>{readout.textContent='Braking'},4550)
+ const arrival=still?null:later(lockOrbit,ORBIT_LOCK_AT)
+ const end=later(refresh,still?650:FLIGHT_DURATION)
  return ()=>{
-  clearTimeout(braking)
-  clearTimeout(arrival)
-  clearTimeout(end)
+  cancelJob(braking)
+  cancelJob(arrival)
+  cancelJob(end)
   scene.classList.remove('in-transit')
   arena.classList.remove('orbit-locked')
  }
@@ -652,35 +764,76 @@ function lessonProblem(mode){
  }
  return pick('lesson'+mode,options)
 }
+const formats=['divide','multiply','rest','divisor','dividend','factor','compare','repair']
+const stages=[
+ ['divide','divide'],['multiply','factor'],['divide','factor','multiply','divisor'],
+ ['rest','rest'],['dividend','divisor'],['factor','compare','repair','divide'],
+ ['divide','rest'],['compare','multiply'],['repair','rest','compare','dividend'],['factor','divide']
+]
+function shuffle(list){
+ for(let i=list.length-1;i>0;i--){
+  const j=randomInt(i+1)
+  ;[list[i],list[j]]=[list[j],list[i]]
+ }
+ return list
+}
+function distract(answer,step,limit,rank,extra){
+ const candidates=[...new Set([answer-step,answer+step,answer-2*step,answer+2*step,...extra,answer-1,answer+1,answer-2,answer+2])]
+ const side=sign=>candidates.filter(n=>n>0&&n<limit&&(n-answer)*sign>0)
+ const lower=side(-1),upper=side(1)
+ if(lower.length<rank||upper.length<2-rank)return
+ return shuffle([answer,...lower.slice(0,rank),...upper.slice(0,2-rank)])
+}
+function makeTask(kind,d,q,rank){
+ const remainder=kind==='rest'
+ const r=remainder?1+randomInt(d-1):0
+ const product=d*q,total=product+r
+ const group=['multiply','factor','dividend'].includes(kind)?'multiply':remainder?'rest':'divide'
+ const other=q+1-rank
+ const b=2+randomInt(5)
+ const wrong=q+(randomInt(2)?1:-1)
+ const [prompt,answer]={
+  divide:[`${total} ÷ ${d} = ?`,q],
+  multiply:[`${d} × ${q} = ?`,product],
+  rest:[`${total} ÷ ${d} = ${q} R ?`,r],
+  divisor:[`${total} ÷ ? = ${q}`,d],
+  dividend:[`? ÷ ${d} = ${q}`,product],
+  factor:[`${d} × ? = ${product}`,q],
+  compare:[`${total} ÷ ${d} ? ${other*b} ÷ ${b}`,rank],
+  repair:[`${total} ÷ ${d} = ${wrong} ✗ → ?`,q]
+ }[kind]
+ if(kind==='compare'&&d===b&&q===other)return
+ const options=kind==='compare'?[0,1,2]:distract(answer,answer===product?d:1,remainder?d:Infinity,rank,[q,d,d+q,wrong])
+ if(!options)return
+ const explanation=kind==='compare'?`${q} ${['<','=','>'][rank]} ${other}`:remainder?`${total} − ${product} = ${r}`:`${d} × ${q} = ${product}`
+ return {kind,group,q,total,product,r,other,b,prompt,answer,options,explanation,remainder,divisor:d,
+  key:[kind,d,q,r,kind==='compare'?other:0].join('-'),
+  hint:kind==='compare'?'Divide both sides':remainder?'Find what is left after making equal groups.':group==='multiply'?'Add the same group repeatedly.':'Check with multiplication'}
+}
 function tripProblem(run,stats){
  const {mode,solved,planet,armed,table}=run
- const max=Math.min(12,5+stats.level)
- const review=stats.review
- if(mode!==3&&!(mode===0&&armed)&&review.length&&(solved%3===2||mode===4&&solved===0)){
-  return review.shift()
+ const recent=stats.recent||[]
+ const due=stats.review.filter(p=>p.due<=Date.now()&&!recent.includes(p.prompt)&&(!table||p.kind==='multiply'&&p.divisor===table)).sort((a,b)=>a.due-b.due)[0]
+ if(due&&(!mode?armed&&!run.hits:solved%3===0))return {...due,options:due.kind==='compare'?due.options:shuffle([...due.options])}
+ const kind=table?'multiply':mode===0?stages[planet][armed?1+run.hits:0]:formats[solved%formats.length]
+ const skill=stats.skills?.[kind==='rest'?'rest':['factor','multiply','dividend'].includes(kind)?'multiply':'divide']
+ const max=table?12:Math.min(12,5+(skill?.level||0)+(mode===0?Math.floor(planet/2):0))
+ const rank=randomInt(3)
+ for(let i=0;i<100;i++){
+  const d=table||(kind==='rest'?4+randomInt(max-3):2+randomInt(max-1))
+  const q=mode===0&&planet===6?10+randomInt(3):2+randomInt(max-1)
+  const p=makeTask(kind,d,q,i<60?rank:randomInt(3))
+  if(!p||recent.includes(p.prompt))continue
+  if(i<10&&stats.facts?.[p.key]?.streak>=2)continue
+  return p
  }
- const count=table||2+randomInt(max-1)
- const q=2+randomInt((table?12:max)-1)
- const multiply=!!table||(mode===0?armed&&run.hits%2===0:solved%3===0)
- const remainder=!multiply&&(mode===0?!armed&&planet%2===1:solved%3===2)
- const divisor=remainder?Math.max(3,count):count
- const r=remainder?1+randomInt(divisor-1):0
- const product=divisor*q,total=product+r
- const prompt=multiply?`${divisor} × ${q} = ?`:`${total} ÷ ${divisor} = ?`
- const answer=multiply?product:remainder?r:q
- const explanation=multiply?`${divisor} × ${q-1} + ${divisor} = ${product}`:
-  remainder?`${total} − ${divisor} × ${q} = ${r}`:`${divisor} × ${q} = ${total}`
- const hint=multiply?'Add the same group repeatedly.':remainder?'Find what is left after making equal groups.':'Find the number that gives the total when multiplied by the divisor.'
- const step=multiply?divisor:1
- const pool=[answer-step,answer+step,answer+2*step,answer-2*step,answer+1,answer-1]
- const wrong=[...new Set(pool)].filter(n=>n>=0&&(!remainder||n<divisor))
- const options=[answer,wrong.shift(),wrong[randomInt(wrong.length)]]
- for(let i=2;i>0;i--){
-  const j=randomInt(i+1)
-  ;[options[i],options[j]]=[options[j],options[i]]
+ // A small training pool can exhaust a particular rank.
+ for(let q=2;q<=12;q++)for(let k=0;k<3;k++){
+  const p=makeTask(kind,table||5,q,k)
+  if(p&&!recent.includes(p.prompt))return p
  }
- return {prompt,answer,hint,explanation,options,remainder,divisor}
 }
+
 
 
 function drone(i,fleet){
@@ -727,7 +880,7 @@ function lesson(mode,beep,{total,count}){
  $('question').classList.add('equation')
  $('formula').textContent=''
  controls()
- return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
+ return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();cancelJob(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
  $('question').textContent=`${total} ÷ ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
@@ -761,13 +914,13 @@ async function transfer(items,destination){
 }
 function step(){
  playing=false
- clearTimeout(timer)
+ cancelJob(timer)
  controls()
  tick()
 }
 function auto(){
  playing=!playing
- clearTimeout(timer)
+ cancelJob(timer)
  controls()
  if(playing)tick()
 }
@@ -784,7 +937,7 @@ async function tick(){
  $('num'+i).textContent=Number($('num'+i).textContent)+unit
  if(moved===total-total%count)return finish()
  beep(i%3*4)
- if(playing)timer=setTimeout(tick,115)
+ if(playing)timer=later(tick,115)
  else controls()
 }
 function finish(){
@@ -816,7 +969,7 @@ function rejoin(){
    $('actions').style.visibility=''
    controls()
    $('question').textContent=`${count} × ${q}${r?' + '+r:''} = ${total}`
-  }else timer=setTimeout(collect,90)
+  }else timer=later(collect,90)
  }
  collect()
 }
@@ -825,72 +978,98 @@ function rejoin(){
 
 
 
-function today(){
- const d=new Date()
- return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)
-}
-const stats={level:0,review:[],tables:{},days:{},stars:0,solved:0,clean:0}
-try{
- stats.stars=Number(localStorage.stars)||0
- Object.assign(stats,JSON.parse(localStorage.orbitProgress))
-}catch{}
-function save(){
- try{localStorage.orbitProgress=JSON.stringify(stats)}catch{}
-}
-function begin(mode,table=0){
- if(mode===0&&stats.campaign)return stats.campaign
- if(mode===4&&stats.daily?.date===today())return stats.daily
- const run={mode,table,date:today(),planet:0,armed:mode!==0,hits:0,lives:3,solved:0,clean:0,combo:0,stars:0,misses:[],deadline:mode===2?Date.now()+60000:0}
- if(mode===0)stats.campaign=run
+
+function begin(mode,table=0,replay=null){
+ const old=mode===0&&replay===null?stats.campaign:mode===4&&stats.daily?.date===today()?stats.daily:null
+ if(old){
+  old.attempts??=old.solved
+  old.errors??=0
+  if(old.problem&&!old.problem.kind)nextQuestion(old)
+  return old
+ }
+ const run={mode,table,replay,date:today(),planet:replay??0,armed:mode!==0,hits:0,lives:3,attempts:0,errors:0,solved:0,clean:0,combo:0,stars:0,misses:[],remaining:60000}
+ if(mode===0&&replay===null)stats.campaign=run
  if(mode===4)stats.daily=run
  nextQuestion(run)
  return run
 }
 function nextQuestion(run){
  run.misses=[]
+ delete run.scanned
  run.problem=run.done?null:tripProblem(run,stats)
+ if(run.problem)stats.recent=[...stats.recent.slice(-2),run.problem.prompt]
  save()
 }
 function isBoss(run){
  return run.mode===0&&(run.planet+1)%3===0
 }
+function track(p,ok){
+ const skill=stats.skills[p.group||'divide']??={level:0,history:[]}
+ const key=p.key||p.prompt
+ const fact=stats.facts[key]??={streak:0}
+ fact.streak=ok?fact.streak+1:0
+ skill.history.push(Number(ok))
+ if(skill.history.length===5){
+  const hits=skill.history.reduce((a,b)=>a+b)
+  skill.level=Math.max(0,Math.min(7,skill.level+(hits>=4?1:hits<=2?-1:0)))
+  skill.history=[]
+ }
+ const i=stats.review.findIndex(x=>x.key===key)
+ if(!ok){
+  const entry={...p,key,stage:0,due:Date.now()+180000}
+  if(i<0)stats.review.push(entry)
+  else stats.review[i]=entry
+ }else if(i>=0&&stats.review[i].due<=Date.now()){
+  const entry=stats.review[i]
+  if(entry.stage>=2)stats.review.splice(i,1)
+  else entry.due=Date.now()+[86400000,345600000][entry.stage++]
+ }
+}
 function record(run,n){
  const p=run.problem
- const day=stats.days[today()]??={solved:0,clean:0}
+ if(run.done||!p.options.includes(n)||run.misses.includes(n))return false
+ const day=stats.days[today()]??={attempts:0,solved:0,clean:0}
  const table=stats.tables[p.divisor]??={solved:0,errors:0}
- if(n!==p.answer){
-  if(!run.misses.length){
-   table.errors++
-   stats.level=Math.max(0,stats.level-1)
-   if(!stats.review.some(x=>x.prompt===p.prompt))stats.review.push(p)
-   stats.review=stats.review.slice(-12)
+ const ok=n===p.answer
+ if(!run.misses.length){
+  for(const scope of [day,stats,run]){
+   scope.attempts++
+   if(ok)scope.clean++
   }
+  track(p,ok)
+  if(!ok)table.errors++
+ }
+ if(!ok){
+  run.errors++
   run.misses.push(n)
   run.combo=0
   if(run.mode===1&&!--run.lives)run.done=true
   save()
   return false
  }
- if(!run.misses.length){
-  day.clean++
-  run.clean++
-  stats.clean++
-  if(++run.combo%3===0)stats.level=Math.min(7,stats.level+1)
- }
- const reward=Number(run.armed)+Number(run.combo>0&&run.combo%3===0)
- run.stars+=reward
- stats.stars+=reward
+ // Fitted equipment changes scoring. Beams reward precision, rockets
+ // defeat bosses, and plasma collects energy from remainders.
+ const equipped=stats.equipped
+ const boost=equipped!=null&&!run.mode&&run.armed&&!run.misses.length&&run.scanned==null&&
+  ([0,3,8].includes(equipped)?run.combo>=2:[1,4,7].includes(equipped)?isBoss(run):p.remainder||p.kind==='factor')
+ const bonus=!run.mode&&run.armed&&run.combo>0&&run.combo%5===0?3:0
+ if(!run.misses.length)run.combo++
+ const reward=Number(boost)+bonus+Number(run.armed)+Number(run.combo>0&&run.combo%3===0)
+ run.reward=reward
+ for(const scope of [stats,run]){scope.stars+=reward;scope.solved++}
  day.solved++
  table.solved++
- stats.solved++
- run.solved++
  if(run.mode===0){
-  if(!run.armed)run.armed=true
-  else if(++run.hits===(isBoss(run)?3:1)){
+  if(!run.armed){
+   run.armed=true
+   if(!stats.weapons.includes(run.planet))stats.weapons.push(run.planet)
+  }else if(++run.hits===(isBoss(run)?3:1)){
+   run.rating=Math.max(1,3-run.errors)
+   stats.ratings[run.planet]=Math.max(stats.ratings[run.planet]||0,run.rating)
    run.planet++
    run.armed=false
-   run.hits=0
-   run.done=run.planet===10
+   run.hits=run.errors=0
+   run.done=run.planet===10||run.replay!=null
   }
  }else if(run.mode===4)run.done=run.solved===10
  nextQuestion(run)
@@ -898,67 +1077,107 @@ function record(run,n){
 }
 
 
+// One row per drone. Each cell represents one unit, including leftovers.
+function guide(p){
+ if(!p.kind)return p.explanation
+ const {q,divisor:d,total,product,r,kind}=p
+ function rows(count,size){
+  return '<div class="fleetGrid" style="--units:'+size+'">'+Array.from({length:count},(_,i)=>
+   '<div style="--row:'+i+'"><i>▣</i><b></b></div>').join('')+'</div>'
+ }
+ const compare=kind==='compare'
+ const math=compare?`${total} ÷ ${d} = ${q}　 ${p.other*p.b} ÷ ${p.b} = ${p.other}`:`${d} × ${q} = ${product}`
+ const result=compare?p.explanation:r?`${total} − ${product} = ${r}`:`${total} ÷ ${d} = ${q}`
+ return '<div class="guide"><div>'+rows(d,q)+(compare?rows(p.b,p.other):r?'<span class="spare">'+'◆'.repeat(r)+'</span>':'')+'</div><span>'+math+'</span><strong> → '+result+'</strong></div>'
+}
 
 
 
 
 
+
+
+
+
+const objectives=['Power the drones','Charge the laser','Break the shields','Recover energy','Repair the ship','Defend the base','Power the reactor','Clear the belt','Final battle','Return to Earth']
 const weapons=[
  ['Pulse laser','lime'],['Rocket launcher','red'],['Plasma cannon','yellow'],
  ['Photon beam','lime'],['Nova laser','red'],['Starlight beam','yellow'],
  ['Comet blaster','yellow'],['Quasar cannon','red'],['Aurora ray','lime'],['Solar lance','yellow']
 ]
 
+
 function mission(journey,feedback,refresh){
  const arena=$('arena')
  const {planet,armed,problem}=journey
  const {mode}=journey
+ const secret=mode===0&&armed&&journey.combo>=5&&journey.combo%5===0
+ const startTime=gameTime()
+ const remaining=()=>journey.remaining-(gameTime()-startTime)
  let timer,clock,stopFlight,finished=false
  updateFlight(planet,true)
  if(!mode)tripMap(planet)
  function status(){
-  const extra=['', '♥'.repeat(journey.lives),Math.max(0,Math.ceil((journey.deadline-Date.now())/1000))+' s','× '+journey.table,journey.solved+' / 10'][mode]
+  const extra=['', '♥'.repeat(journey.lives),Math.max(0,Math.ceil((remaining())/1000))+' s','× '+journey.table,journey.solved+' / 10'][mode]
   $('formula').textContent=extra+'  ★ '+journey.stars+'   ×'+journey.combo
  }
  status()
  if(journey.done){
-  arena.innerHTML=`<div class="landing">${!mode?'<div class="lander">▲</div>':''}<b>${!mode?'Earth reached!':mode===1?'Game over':mode===2?'Time up':'Mission complete!'}</b>
+  arena.innerHTML=`<div class="landing">${!mode?'<div class="lander">▲</div>':''}<b>${!mode&&planet===10?'Earth reached!':mode===1?'Game over':mode===2?'Time up':'Mission complete!'}</b>
   <div><span>Solved</span> ${journey.solved}　★ ${journey.stars}</div>
-  <div><span>First try</span> ${journey.clean} / ${journey.solved}</div></div>`
-  $('actions').innerHTML=mode===4?button('Modes','menu()','primary'):button('Play again','newTrip()','primary')
+  <div><span>First try</span> ${journey.clean} / ${journey.attempts}</div></div>`
+  $('actions').innerHTML=(mode===4||journey.replay!=null)?button('Modes','menu()','primary'):button('Play again','newTrip()','primary')
   return {stop(){}}
  }
  function expired(){
-  if(mode!==2||Date.now()<journey.deadline)return false
+  if(mode!==2||remaining()>0)return false
   journey.done=true
   refresh()
   return true
  }
- if(mode===2)clock=setInterval(()=>{if(!expired())status()},250)
+ function tickClock(){
+  if(!expired()){status();clock=later(tickClock,1000)}
+ }
+ if(mode===2)clock=later(tickClock,Math.max(1,remaining()%1000||1000))
  const boss=isBoss(journey)&&armed
- const [weapon,color]=weapons[mode?journey.solved%3:planet]
+ const loadout=()=>weapons[mode?journey.solved%3:stats.equipped??planet]
+ const [weapon,color]=loadout()
  const {prompt}=problem
  const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="black" stroke="white" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="white" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
  const alien='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="red" d="M5 22h10V10h8v12h34V10h8v12h10v40H62v10H49V60H31v12H18V62H5Z"/><path fill="yellow" d="M16 27h15v6H16zm33 0h15v6H49z"/></svg>'
+ const symbols=['&lt;','=','&gt;']
+ const emblem=['◆','ϟ','▥','◆','✚','◈','☢','✦','☠','▲'][planet]
+ const module='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="black" stroke="'+color+'" stroke-width="3" d="M5 18H20V6H60V18H75V62H60V74H20V62H5Z"/><text x="40" y="26" text-anchor="middle" fill="'+color+'" font-size="21">'+emblem+'</text></svg>'
  const options=problem.options.map(n=>{
-  const label=armed?(boss?alien:asteroid)+'<strong>'+n+'</strong>':String(n)
+  const value=problem.kind==='compare'?symbols[n]:n
+  const label=armed?(boss||secret?alien:mode||planet===7?asteroid:module)+'<strong>'+value+'</strong>':String(value)
   return button(label,`choose(this,${n})`,armed?'rock':'accessChoice',journey.misses.includes(n)?'disabled':'')
  }).join('')
- const phase=problem.remainder?'Find the remainder':armed?weapon:'Unlock the weapon'
+ const phase=problem.kind==='compare'?'Compare':problem.kind==='repair'?'Correct the error':problem.remainder?'Find the remainder':mode?weapon:armed?objectives[planet]:'Unlock the weapon'
  arena.innerHTML=`
   <div class="radar" aria-hidden="true"></div>
-  <div class="phase">${boss?'<span>Boss</span> '+'■'.repeat(3-journey.hits):phase}</div>
-  <div class="task">${prompt}</div>
+  <div class="phase">${secret?'<span>Secret raid</span> ★ ':''}${boss?'<span>'+objectives[planet]+'</span> '+ '■'.repeat(3-journey.hits):'<span>'+phase+'</span>'}</div>
+  <div class="task${prompt.length>11?' wide':''}">${prompt}</div>
   <div class="${armed?'rocks':'accessChoices'}">${options}</div>
   <div class="missionFeedback" aria-live="polite"></div>`
  $('actions').innerHTML=button('Hint','clue()','secondary')
  const note=arena.querySelector('.missionFeedback')
+ if(!mode){
+  const hud=document.createElement('div')
+  hud.className='gear'
+  hud.innerHTML='<span>'+weapon+'</span><div>'+'▰'.repeat(stats.weapons.length)+'</div>'+
+    '<div class="systems">' + (boss?'▣'.repeat(3-journey.hits):emblem)+'</div>'
+  arena.append(hud)
+  if(armed&&stats.weapons.length>=2&&!journey.misses.length&&journey.scanned==null){
+   $('actions').insertAdjacentHTML('afterbegin',button('Scan','scan()','secondary'))
+  }
+ }
+ if(journey.scanned!=null)arena.querySelectorAll('button')[journey.scanned].disabled=true
  function explain(){
   note.dataset.result='solution'
-  const parts=problem.explanation.split(' = ')
-  note.innerHTML=parts[0]+' = <b>'+parts[1]+'</b>'
-  if(!reducedMotion.matches)note.querySelector('b').animate([{opacity:0},{opacity:1}],{delay:650,duration:350,fill:'backwards'})
-  if(!reducedMotion.matches)note.animate([{transform:'scale(.7)'},{transform:'scale(1)'}],350)
+  arena.querySelector('.task').innerHTML=guide(problem)
+  arena.classList.add('teaching')
+  note.textContent=problem.prompt
  }
  if(journey.misses.length===2)explain()
  function correct(target){
@@ -969,20 +1188,34 @@ function mission(journey,feedback,refresh){
   if(!armed){
    feedback('unlock')
    target.classList.add('accepted')
-   note.textContent='Weapon unlocked'
-   timer=setTimeout(refresh,650)
+   note.innerHTML='<span>Weapon unlocked</span> · <span>'+weapons[planet][0]+'</span>'
+   timer=later(refresh,650)
   }else{
    feedback('shot')
-   laserBurst(arena,target,color)
-   note.textContent=journey.combo&&journey.combo%3===0?'Combo +1 ★':journey.planet===planet?'Direct hit!':'Course cleared'
-   timer=setTimeout(()=>{
+   laserBurst(arena,target,loadout()[1])
+   const gain=' +'+journey.reward+' ★'
+   note.textContent=journey.planet!==planet?'★'.repeat(journey.rating)+'  / '+gain:gain
+   if(!mode)arena.querySelector('.gear')?.classList.add('powered')
+   timer=later(()=>{
     if(planet===journey.planet)return refresh()
     feedback('engine')
-    stopFlight=flyToPlanet(arena,planet,journey.planet,refresh)
+    stopFlight=flyToPlanet(arena,planet,journey.planet,refresh,stats.quick)
    },reducedMotion.matches?180:mode===2?350:925)
   }
  }
  return {
+  equip(){
+   const label=arena.querySelector('.gear span')
+   if(label)label.textContent=loadout()[0]
+  },
+  scan(){
+   if(finished||journey.scanned!=null||journey.misses.length)return
+   const index=problem.options.findIndex(n=>n!==problem.answer)
+   journey.scanned=index
+   arena.querySelectorAll('button')[index].disabled=true
+   feedback('select')
+   $('actions').firstElementChild.remove()
+  },
   choose(target,number){
    if(finished||target.disabled||expired())return
    const ok=record(journey,number)
@@ -995,7 +1228,8 @@ function mission(journey,feedback,refresh){
     note.textContent='Try again'
     if(!reducedMotion.matches)arena.animate([{transform:'translateX(-4px)',boxShadow:'inset 0 0 0 4px red'},{transform:'translateX(4px)'},{transform:'none',boxShadow:'inset 0 0 0 2px lime'}],320)
     if(journey.misses.length===2)explain()
-    if(journey.done){finished=true;timer=setTimeout(refresh,600)}
+    $('actions').querySelector('[onclick="scan()"]')?.remove()
+    if(journey.done){finished=true;timer=later(refresh,600)}
    }
   },
   clue(){
@@ -1003,13 +1237,16 @@ function mission(journey,feedback,refresh){
    delete note.dataset.result
    note.textContent=problem.hint
   },
-  stop(){clearInterval(clock);clearTimeout(timer);stopFlight?.();arena.replaceChildren()}
+  stop(){if(mode===2)journey.remaining=remaining();cancelJob(clock);arena.classList.remove('teaching');cancelJob(timer);stopFlight?.();arena.replaceChildren()}
  }
 }
 
 
 function setupLanguage(isSoundOn){
 const words={
+ '+1 ★ on a streak of 3':'+1 ★ за серию от 3','+1 ★ on boss hits':'+1 ★ за удар по боссу','+1 ★ for remainders or missing factors':'+1 ★ за остатки или поиск множителя',
+ 'Flight log':'Журнал полётов','Replay':'Повторить','Equip':'Выбрать','Short flights':'Короткие полёты','Scan':'Сканер','Compare':'Сравни','Divide both sides':'Выполни деление с обеих сторон','Correct the error':'Исправь ошибку','Secret raid':'Секретный рейд','Multiplication':'Умножение','Division':'Деление',
+ 'Power the drones':'Заряди дроны','Charge the laser':'Заряди лазер','Break the shields':'Пробей защиту','Recover energy':'Собери энергию','Repair the ship':'Почини корабль','Defend the base':'Защити базу','Power the reactor':'Запусти реактор','Clear the belt':'Очисти путь','Final battle':'Финальный бой','Return to Earth':'Курс на Землю',
  'Campaign':'Кампания','Daily mission':'Задание дня','Training':'Тренировка','Modes':'Режимы','Time attack':'На время','Survival':'Выживание','Boss':'Босс','Game over':'Игра окончена','Time up':'Время вышло','Combo +1 ★':'Серия +1 ★','Parent dashboard':'Для родителей','Solved':'Решено','First try':'Сразу верно','Last sessions':'По дням','Tables to practice':'Повторить таблицы','Rocket launcher':'Ракеты',
  'In flight':'В полёте','Braking':'Торможение','Orbit locked':'На орбите',
  'Space mission':'Космическая миссия','Unlock the weapon':'Открой оружие','Weapon unlocked':'Оружие открыто',
@@ -1114,6 +1351,37 @@ return switchLanguage
 
 
 
+
+
+
+function hangar(){
+ const perks=['+1 ★ on a streak of 3','+1 ★ on boss hits','+1 ★ for remainders or missing factors']
+ const route=weapons.map(([name],i)=>{
+  const rating=stats.ratings[i]
+  return '<div class="routeStop">'+button((i+1)+' · <span>'+flightName(i)+'</span><small>'+('★'.repeat(rating||0)||'—')+'</small>', 'replayPlanet('+i+')','',rating?'':'disabled')+
+   button('<span>'+name+'</span>','equip('+i+')',stats.equipped===i?'current':'',stats.weapons.includes(i)?'':'disabled')+'</div>'
+ }).join('')
+ $('menu').innerHTML='<div class="row"><b>Flight log</b>'+button('←','menu()')+'</div>'+
+ button('<span>Short flights</span>'+(stats.quick?' ✓':' ○'),'quickFlight()')+
+ (stats.equipped!=null?'<small>'+perks[['lime','red','yellow'].indexOf(weapons[stats.equipped][1])]+'</small>':'')+
+ '<div class="row"><span>Replay</span><span>Equip</span></div>'+route
+}
+function equip(index){
+ stats.equipped=stats.equipped===index?null:index
+ active.equip?.()
+ save()
+ hangar()
+}
+function replayPlanet(index){
+ $('menu').close()
+ journey=begin(0,0,index)
+ start(1,0)
+}
+function quickFlight(){
+ stats.quick=!stats.quick
+ save()
+ hangar()
+}
 let active,currentLesson,journey
 const modes=['Campaign','Survival','Time attack','Training','Daily mission']
 function selectMode(mode,table=0){
@@ -1125,18 +1393,20 @@ function menu(){
  const panel=$('menu')
  panel.innerHTML='<div class="row"><b>Missions</b>'+button('×',"document.getElementById('menu').close()")+'</div>'+
  modes.map((name,i)=>button('<span>'+name+'</span><small>'+['10 ◆','♥ ♥ ♥','60 s','× 2 … 12','10 ★'][i]+'</small>',i===3?'tables()':'selectMode('+i+')',journey.mode===i?'current':'')).join('')+
- button('Parent dashboard','dashboard()')
+ button('Flight log','hangar()')+button('Parent dashboard','dashboard()')
  panel.showModal()
+ pauseGame()
 }
 function tables(){
  $('menu').innerHTML='<div class="row"><b>Training</b>'+button('←','menu()')+'</div><div class="grid">'+
  Array.from({length:11},(_,i)=>button('× '+(i+2),'selectMode(3,'+(i+2)+')')).join('')+'</div>'
 }
 function dashboard(){
- const accuracy=data=>data.solved?Math.round(100*data.clean/data.solved)+'%':'—'
+ const accuracy=data=>data.attempts?Math.round(100*data.clean/data.attempts)+'%':'—'
  const weak=Object.entries(stats.tables).filter(([,v])=>v.errors).sort((a,b)=>b[1].errors-a[1].errors)
  $('menu').innerHTML='<div class="row"><b>Parent dashboard</b>'+button('←','menu()')+'</div>'+
  '<div class="row"><span>Solved</span>'+stats.solved+'</div><div class="row"><span>First try</span>'+accuracy(stats)+'</div>'+
+ ['multiply','divide','rest'].map((name,i)=>'<div class="row"><span>'+['Multiplication','Division','Remainder'][i]+'</span><span>'+((stats.skills[name]?.level||0)+1)+' / 8</span></div>').join('')+
  '<b>Tables to practice</b><div class="grid">'+(weak.map(([n,v])=>button('× '+Number(n)+' <small>↻ '+v.errors+'</small>','selectMode(3,'+Number(n)+')')).join('')||'—')+'</div>'+
  '<div class="row"><b>Last sessions</b><span>Solved</span><span>First try</span></div>'+
  Object.entries(stats.days).slice(-7).reverse().map(([date,d])=>'<div class="row"><span>'+date.replace(/[^0-9-]/g,'')+'</span>'+d.solved+'<span>'+accuracy(d)+'</span></div>').join('')
@@ -1164,19 +1434,21 @@ function feedback(effect){
  score()
 }
 function newTrip(){
+ if(journey.replay!=null)return replayPlanet(journey.replay)
  if(journey.mode===0)delete stats.campaign
  selectMode(journey.mode,journey.table)
 }
 function start(game,mode,round=0,replay=false){
  active?.stop()
  if(game&&!journey)journey=begin(0)
+ if(game&&journey.mode===4)journey=begin(4)
  if(!game&&journey?.mode===2)journey=null
  $('tripMap').hidden=!game||journey.mode!==0
  $('arena').hidden=!game
  document.body.classList.toggle('mission-mode',!!game)
  document.querySelector('.scene').classList.toggle('mission',!!game)
  $('formula').replaceChildren()
- $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
+ if(!$('nav').children.length||$('nav').children[game]?.className!=='on')$('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
  $('sector').textContent=game?(journey.mode?'Space mission':'Campaign'):'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
  $('title').textContent=game?(journey.mode?modes[journey.mode]:flightName(journey.planet)):lessons[mode]
  $('subtitle').hidden=true
@@ -1189,8 +1461,8 @@ function start(game,mode,round=0,replay=false){
  }
  active=game?mission(journey,feedback,()=>start(1,0)):lesson(mode,playSound,currentLesson)
 }
-Object.assign(window,{menu,selectMode,tables,dashboard,fullscreen,start,newTrip,toggleSound,switchLanguage:setupLanguage(isSoundOn)})
-for(const key of ['step','auto','rejoin','choose','clue']){
+Object.assign(window,{hangar,equip,replayPlanet,quickFlight,menu,selectMode,tables,dashboard,fullscreen,start,newTrip,toggleSound,switchLanguage:setupLanguage(isSoundOn)})
+for(const key of ['scan','step','auto','rejoin','choose','clue']){
  window[key]=(...args)=>active[key]?.(...args)
 }
 score()
