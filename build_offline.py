@@ -12,7 +12,7 @@ def inline_module(name):
     source = re.sub(r"^(import .*|export \{.*)$", "", source, flags=re.M)
     return source.replace("export function ", "function ")
 
-modules = ["ui", "audio", "flight", "effects", "exercises", "lessons", "missions", "language", "app"]
+modules = ["ui", "audio", "flight", "effects", "exercises", "lessons", "progress", "missions", "language", "app"]
 code = "\n".join(map(inline_module, modules))
 code = code.split("if('serviceWorker' in navigator")[0]
 html = re.sub(r'<a href="orbit.html".*?</a>', '', read("index.html"))

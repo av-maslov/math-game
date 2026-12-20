@@ -1,4 +1,4 @@
-import {$,icon,cargo,button,animate} from './ui.js?v=19'
+import {$,icon,cargo,button,animate} from './ui.js?v=20'
 function drone(i,fleet){
  const color=['#42e4ff','#ffad38','#bb8cff'][i%3]
  const hull=['M38 52L68 29H132L162 52L149 92L123 105H77L51 92Z','M51 88V49Q56 19 100 19T149 49V88L130 102H70Z','M47 40L68 27H132L153 40V78L122 105H78L47 78Z'][i%3]
@@ -50,7 +50,9 @@ function controls(){
  let html=button(icon('reset'),'start(0,'+mode+',0,true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
+ const focusStep=document.activeElement?.getAttribute("onclick")==="step()"
  $('actions').innerHTML=html
+ if(focusStep)$("actions").children[1]?.focus({preventScroll:true})
 }
 // Measure only the items in flight.
 async function transfer(items,destination){

@@ -1,4 +1,4 @@
-import {$,reducedMotion} from './ui.js?v=19'
+import {$,reducedMotion} from './ui.js?v=20'
 
 const worlds=[
  ['Solara',36],['Ember',14],['Glacia',188],['Zephyr',275],['Terra Nova',148],
@@ -71,6 +71,8 @@ const starTrails=Array.from({length:3},(_,layer)=>
 
 function transitPlanet(index,role){
  const color=index===10?'green':index%2?'red':'yellow'
+ const terrain=Array.from({length:14},(_,i)=>
+  `<rect x="${(index*13+i*29)%80+8}" y="${(i*i*7+index*17)%80+8}" width="${4+4*(i%3)}" height="4" fill="black"/>`).join('')
  const pattern=index===10
   ? '<path fill="black" d="M25 25l23-9 10 21-14 8 8 18-25 12-10-12 9-14-13-7zm45 11 19 7-6 28-23 13-7-13 12-10-4-10z"/>'
   : index%2
@@ -79,7 +81,7 @@ function transitPlanet(index,role){
  return `<svg class="transit-planet ${role}" viewBox="0 0 100 100" aria-hidden="true">
   <clipPath id="transit-disc-${index}"><circle cx="50" cy="50" r="42"/></clipPath>
   <circle cx="50" cy="50" r="42" fill="${color}" stroke="${color}"/>
-  <g clip-path="url(#transit-disc-${index})">${pattern}</g>
+  <g clip-path="url(#transit-disc-${index})"> <g transform="rotate(${index===10?0:index*37} 50 50)">${pattern}</g>${index===10?'':terrain}</g>
  </svg>`
 }
 

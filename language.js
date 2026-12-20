@@ -1,6 +1,7 @@
-import {$} from './ui.js?v=19'
+import {$} from './ui.js?v=20'
 export function setupLanguage(isSoundOn){
 const words={
+ 'Campaign':'Кампания','Daily mission':'Задание дня','Training':'Тренировка','Modes':'Режимы','Time attack':'На время','Survival':'Выживание','Boss':'Босс','Game over':'Игра окончена','Time up':'Время вышло','Combo +1 ★':'Серия +1 ★','Parent dashboard':'Для родителей','Solved':'Решено','First try':'Сразу верно','Last sessions':'По дням','Tables to practice':'Повторить таблицы','Rocket launcher':'Ракеты',
  'In flight':'В полёте','Braking':'Торможение','Orbit locked':'На орбите',
  'Space mission':'Космическая миссия','Unlock the weapon':'Открой оружие','Weapon unlocked':'Оружие открыто',
  'Course cleared':'Путь свободен','Earth reached!':'Земля достигнута!','Try again':'Попробуй ещё',
@@ -24,7 +25,7 @@ const words={
  'Download game':'Скачать игру','Open the saved HTML file in a browser to play offline.':'Для игры без интернета открой скачанный HTML-файл в браузере.', 'Ready offline':'Можно играть без интернета','Offline edition':'Офлайн-версия',
  ORBIT:'ОРБИТА',Lessons:'Уроки',Missions:'Миссии',VEGA:'ВЕГА',MARS:'МАРС',ORION:'ОРИОН',
  'Asteroid patrol':'Патруль астероидов','Crack the vault':'Открой сейф','Reactor control':'Запуск реакторов',
- 'Share equally':'Делим поровну','Find the remainder':'Делим с остатком',
+ 'Share equally':'Делим поровну','Find the remainder':'Найди остаток',
  'Blast the asteroid marked with the correct answer.':'Сбей астероид с правильным ответом.',
  'Use the remainders to unlock all five bolts.':'Введи остатки, чтобы открыть пять замков.',
  'Balance the reactor by entering both power settings.':'Введи два числа, чтобы запустить реакторы.',

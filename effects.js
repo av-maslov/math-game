@@ -1,4 +1,4 @@
-import {animate,reducedMotion} from './ui.js?v=19'
+import {animate,reducedMotion} from './ui.js?v=20'
 
 export function laserBurst(arena,target,color){
  if(reducedMotion.matches){
@@ -30,8 +30,10 @@ export function laserBurst(arena,target,color){
   const bolt=part('laser',origin,scene.height)
   bolt.style.width=length+'px'
   bolt.style.color=color
+  if(color==="yellow")Object.assign(bolt.style,{height:"12px",borderRadius:"50%"})
+  if(color==="red")Object.assign(bolt.style,{width:"28px",height:"9px",boxShadow:"-20px 0 yellow,-38px 0 white"})
   const travel=d=>'rotate('+angle+'rad) translateX('+d+'px)'
-  animate(bolt,[{transform:travel(-length),opacity:1},{transform:travel(distance-length),opacity:1}],{duration:245,delay:side*45,easing:'ease-in'})
+  animate(bolt,[{transform:travel(-length),opacity:1},{transform:travel(distance-(color==="red"?28:length)),opacity:1}],{duration:245,delay:side*45,easing:'ease-in'})
  }
  const ring=part('shock')
  const wave=animate(ring,[{opacity:1,transform:'scale(.1)'},{opacity:0,transform:'scale(2.4)'}],{duration:660,delay:245,easing:'ease-out'})
