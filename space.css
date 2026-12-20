@@ -98,3 +98,6 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
 .fleet .group{padding-top:56%}
 .fleet .pack{width:37%;aspect-ratio:1.55;font-size:clamp(10px,1.6vw,19px);box-shadow:none;border-width:1px}
 @media(max-width:650px){.fleet .pack{width:52%}.fleet .label b{margin:0}.tabs button:last-child{white-space:nowrap}}
+.tabs.numbers button{width:50px;padding:0;font:20px R}
+.question{line-height:1.25}
+@media(max-width:650px){.tabs.numbers{width:auto}.tabs.numbers button{flex:none;width:46px}.pile{gap:2px}}

@@ -18,22 +18,24 @@ function drone(i,fleet){
  <path d="M12 128V144M188 128V144" stroke="currentColor" stroke-width="5"/>
  </svg><div class="group" id="g${i}"></div><span class="label">${fleet?'D'+(i+1):['VEGA','MARS','ORION'][i%3]} <b id="num${i}">0</b></span></div>`
 }
-const lessons=[[6,3],[8,3],[72,7]]
+const lessons=[
+ [6,3,'Share equally'],
+ [8,3,'Find the remainder'],
+ [72,7,'Share in tens'],
+ [36,3,'Tens and ones'],
+ [47,4,'The final challenge']
+]
 export function lesson(mode,beep){
  let moved=0,done=false,timer=null
  const [total,count]=lessons[mode]
- const fleet=total===72
- const unit=fleet?10:1
+ const packs=Math.floor(total/10)
+ const fleet=count>3
  const pack='<span class="pack">10</span>'
  $('people').classList.toggle('fleet',fleet)
  $('people').innerHTML=Array.from({length:count},(_,i)=>drone(i,fleet)).join('')
- $('pile').innerHTML=fleet?pack.repeat(count)+cargo().repeat(2):cargo().repeat(total)
- $('question').textContent=`${total} crystals for ${count} drones. How many per drone?`
- $('hint').textContent='Each round gives one item to every drone. How many full rounds can you make?'
- if(fleet){
-  $('status').innerHTML='<span>72 = 7 × 10 + 2</span>'
-  $('hint').textContent='Split 72 into 7 tens and 2 ones. Can the two loose crystals make another round?'
- }
+ $('pile').innerHTML=pack.repeat(packs)+cargo().repeat(total%10)
+ $('hint').textContent=''
+ $('question').textContent=mode===1?'How many crystals will be left over?':'How many crystals will each drone get?'
  controls()
  return {step,auto,rejoin,stop:()=>clearInterval(timer)}
 function controls(){
@@ -48,33 +50,30 @@ function fly(node,from){
  const to=node.getBoundingClientRect()
  animate(node,[{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(1.2)`},{transform:'none'}],{duration:420,easing:'ease-in-out'})
 }
-function move(i){
- const node=$('pile').firstElementChild,from=node.getBoundingClientRect()
- $('g'+i).append(node);moved+=unit
+function move(){
+ const node=$('pile').firstElementChild
+ const unit=node.classList.contains('pack')?10:1
+ const i=(unit===10?moved/10:moved-packs*10)%count
+ const from=node.getBoundingClientRect()
+ $('g'+i).append(node)
+ moved+=unit
  fly(node,from)
- $('num'+i).textContent=$('g'+i).childElementCount*unit
- if(fleet){
-  $('status').innerHTML=`<span>72 − ${moved} = ${total-moved}</span>`
- }else if(moved%count===0){
-  const remaining=total-moved
-  $('status').innerHTML=`<span>Round ${moved/count} · ${remaining+count} − ${count} = ${remaining}</span>`
-  animate($('status'),[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{duration:350})
- }
+ $('num'+i).textContent=Number($('num'+i).textContent)+unit
+ $('question').textContent=unit===10?'Give each drone a pack of 10.':packs?'Now share the loose crystals.':'Give each drone one crystal per round.'
+ $('status').innerHTML=`<span>${total} − ${moved} = ${total-moved}</span>`
  beep(i%3*4)
 }
 function step(){clearInterval(timer);timer=null;tick()}
 function auto(){if(timer){clearInterval(timer);timer=null}else{timer=setInterval(tick,850);tick()}controls()}
 function tick(){
  if(moved===total-total%count){finish();return}
- move((moved/unit)%count)
- $('hint').textContent=fleet?'One pack per drone. Each pack moves 10 crystals at once.':moved%count?`One per drone. Give out ${count-moved%count} more to finish this round.`:`Round complete! Each drone has ${moved/count}. Enough for another round!`
+ move()
  if(moved===total-total%count)finish()
  else controls()
 }
 function finish(){
  clearInterval(timer);timer=null;done=true;controls();beep(12)
- $('status').innerHTML='<span>Full rounds: '+Math.floor(total/count)+' · Remainder: '+total%count+'</span>'
- if(fleet)$('status').innerHTML='<span>72 − 7 × 10 = 2</span>'
+ $('status').textContent=''
  $('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
  if(r){
@@ -84,17 +83,17 @@ function finish(){
    $('pile').append(hole)
    animate(hole,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)'}],{duration:500})
   }
-  $('question').textContent=`A full round needs ${count}. We are ${count-r} short.`
+  $('question').textContent=`Only ${r} left. Another round needs ${count}.`
+ }else{
+  $('question').textContent=packs?'Each drone has 1 ten and 2 ones.':'Every drone has an equal share.'
  }
- $('hint').textContent=`Each drone gets ${q}. `+(r?`The remainder is ${r}. That’s less than ${count}, so we stop. `:'Nothing left! ')+`${count} × ${q}${r?' + '+r:''} = ${total}.`
 }
 function rejoin(){
  document.querySelectorAll('.slot').forEach(n=>n.remove())
  $('actions').innerHTML=''
  const q=Math.floor(total/count),r=total%count
  let index=0
- $('question').textContent='Bring the cargo back. Will we get the starting number?'
- $('hint').textContent='Add each equal group back to the leftovers, one drone at a time.'
+ $('question').textContent='Add the groups back together.'
  function collect(){
   const nodes=[...$('g'+index).children]
   const positions=nodes.map(n=>n.getBoundingClientRect())
@@ -105,8 +104,8 @@ function rejoin(){
   $('status').innerHTML='<span>'+[...(r?[r]:[]),...Array(index).fill(q)].join(' + ')+' = '+(r+index*q)+'</span>'
   if(index===count){
    clearInterval(timer);timer=null
-   $('question').textContent='All cargo recovered!'
-   $('hint').textContent=`Check with multiplication. ${count} groups of ${q}${r?' plus '+r+' left over':''} gives ${count} × ${q}${r?' + '+r:''} = ${total}.`
+   $('question').textContent='Check with multiplication'
+   $('status').innerHTML=`<span>${count} × ${q}${r?' + '+r:''} = ${total}</span>`
    controls()
   }
  }
@@ -114,3 +113,4 @@ function rejoin(){
 }
 
 }
+export {lessons}
