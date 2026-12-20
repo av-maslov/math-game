@@ -79,34 +79,61 @@ function world(index,role){
  </g></svg>`
 }
 
+// Fixed canopy and instrument panel, with motion confined to the view outside.
+function cockpit(){
+ const lights=Array.from({length:7},(_,i)=>
+  `<rect x="${66+18*i}" y="327" width="12" height="8" fill="${i<5?'#5affda':'#ffc554'}"/>`).join('')
+ const bars=Array.from({length:10},(_,i)=>
+  `<rect x="${238+9*i}" y="${349-i*3}" width="5" height="${6+i*3}" fill="${i<8?'#29dfea':'#ffc241'}"/>`).join('')
+ return `<svg class="canopy" viewBox="0 0 1000 380" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="titanium" x2="0" y2="1"><stop stop-color="#526783"/><stop offset=".18" stop-color="#1b2a42"/><stop offset=".55" stop-color="#0f182b"/><stop offset="1" stop-color="#050913"/></linearGradient>
+ <g id="strut">
+ <path d="M0 0H212L65 288L0 306V267L36 259L147 0Z" fill="#060d1b" stroke="#7186a4" stroke-width="3"/>
+ <path d="M156 0H192L49 279L0 292V277L43 264Z" fill="url(#titanium)"/>
+ <path d="M200 6L65 269M20 24H129" stroke="#93dfff" stroke-width="2"/>
+ <path d="M161 44L148 70M143 80L130 106M125 116L112 142" stroke="#ffca55" stroke-width="5"/>
+ <path d="M0 266L201 298L221 315L348 301L374 380H0Z" fill="url(#titanium)" stroke="#4b6486" stroke-width="4"/>
+ <path d="M26 292L180 310L215 364H39Z" fill="#051322" stroke="#395f79" stroke-width="3"/>
+ ${lights}${bars}
+ <path d="M59 347H167M17 276L130 294" stroke="#31d4ff" stroke-width="3"/>
+ </g></defs>
+ <path d="M0 0H1000V19L720 9H280L0 19Z" fill="url(#titanium)"/>
+ <use href="#strut"/><use href="#strut" transform="translate(1000 0) scale(-1 1)"/>
+ <path d="M324 380L360 295L389 281H611L640 295L676 380Z" fill="url(#titanium)" stroke="#7193ad" stroke-width="3"/>
+ <path d="M345 380L376 302H624L655 380Z" fill="#041224" stroke="#236682" stroke-width="2"/>
+ <g fill="none" stroke="#70ebff" opacity=".8" stroke-width="2">
+ <path d="M362 107H332V138M668 138V107H638M332 205V236H362M638 236H668V205"/>
+ <path d="M282 132H306M293 152H306M274 172H306M293 192H306M282 212H306M694 132H718M694 152H707M694 172H726M694 192H707M694 212H718"/>
+ </g></svg>`
+}
 export function showRoute(arena,sector){
  const map=document.createElement('div')
  map.className='route'
- const stars=Array.from({length:58},(_,i)=>`M${(i*137)%1200} ${(i*73)%280}h${i%4?2:22}`).join('')
+ const stars=Array.from({length:150},(_,i)=>{
+  const a=i*2.39996,r=18+(i*137)%540
+  const x=Math.cos(a),y=Math.sin(a)
+  const length=2+(i%6)*.02*r
+  return `M${500+x*r} ${170+y*r}l${x*length} ${y*length}`
+ }).join('')
  const stops=Array.from({length:15},(_,i)=>`<span class="stop ${i<sector?'visited':''}"></span>`).join('')
  map.innerHTML=`
- <svg class="streaks" viewBox="0 0 1200 280" preserveAspectRatio="none" aria-hidden="true"><path d="${stars}" stroke="#b7eaff" stroke-width="1.5"/></svg>
- ${world(sector-1,'origin')}${world(sector,'arrival')}
+ <svg class="warp" viewBox="0 0 1000 380" preserveAspectRatio="none" aria-hidden="true"><path d="${stars}" stroke="#c4f7ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+ ${world(sector,'arrival')}
+ ${cockpit()}
  <div class="itinerary" role="status"><span>${worlds[sector-1][0]}</span> → <b>${worlds[sector][0]}</b></div>
- <div class="flight">
- <svg viewBox="0 0 190 90" aria-hidden="true">
-  <defs><linearGradient id="exhaust"><stop stop-color="#23dcff" stop-opacity="0"/><stop offset="1" stop-color="#77faff"/></linearGradient></defs>
-  <path d="M0 45L85 31V59Z" fill="url(#exhaust)"/><path d="M40 45L80 39V51Z" fill="#fff"/>
-  <path d="M140 40L68 3L92 43L68 87L140 50Z" fill="#6283b2" stroke="#e1faff" stroke-width="2"/>
-  <path d="M73 30L132 27L186 45L132 63L73 60L83 45Z" fill="#f3faff"/>
-  <path d="M78 53L186 45L132 63L73 60Z" fill="#8da7ce"/>
-  <path d="M125 33L153 45L125 50L113 42Z" fill="#046083" stroke="#36daff" stroke-width="2"/>
-  <path d="M78 31H94V59H78L84 45Z" fill="#ffb332"/>
- </svg></div>
  <div class="distance"><span>${sector===15?'Home base reached!':'Route progress'}</span> <b>${sector} / 15</b></div>
  <div class="track">${stops}</div>`
  arena.replaceChildren(map)
- const timing={duration:1850,easing:'cubic-bezier(.42,0,.24,1)'}
- const fly=(selector,...values)=>animate(map.querySelector(selector),values.map(transform=>({transform})),timing)
- fly('.origin','translateX(48%) scale(1.6)','translateX(-20%) scale(.8)','translateX(-76%) scale(.35)')
- fly('.arrival','translateX(60%) scale(.13)','translateX(28%) scale(.35)','none')
- fly('.flight','translateX(-56%) scale(.63) rotate(-10deg)','translate(0,-12%) scale(1.18)','translateX(36%) scale(.62) rotate(9deg)')
- fly('.streaks','translateX(0)','translateX(-50%)')
+ animate(map.querySelector('.arrival'),[
+  {transform:'translate(-50%,-50%) scale(.09) rotate(-12deg)'},
+  {transform:'translate(-50%,-50%) scale(1) rotate(0deg)'}
+ ],{duration:1950,easing:'cubic-bezier(.55,.02,.22,1)'})
+ animate(map.querySelector('.warp'),[
+  {transform:'scale(.33)',opacity:0},
+  {opacity:.85,offset:.36},
+  {transform:'scale(1.7)',opacity:0}
+ ],{duration:850,iterations:2,easing:'ease-in'})
  animate(map.querySelectorAll('.visited')[sector-1],
   [{transform:'scale(1)'},{transform:'scale(1.7)'},{transform:'scale(1)'}],{delay:1480,duration:450})
 }

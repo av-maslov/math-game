@@ -1,6 +1,6 @@
-const CACHE='orbit-v13'
-const FILES=['./','./app.js?v=12','./space.css?v=13','./ui.js','./exercises.js?v=12',
- './lessons.js?v=12','./missions.js?v=12','./effects.js?v=12','./language.js?v=12',
+const CACHE='orbit-v14'
+const FILES=['./','./app.js?v=14','./space.css?v=14','./ui.js','./exercises.js?v=14',
+ './lessons.js?v=14','./missions.js?v=14','./effects.js?v=14','./language.js?v=14',
  './bold.ttf','./heavy.ttf','./russo.ttf','./orbit.webp']
 
 self.addEventListener('install',event=>{
@@ -19,7 +19,14 @@ self.addEventListener('fetch',event=>{
  if(request.method!=='GET'||!request.url.startsWith(self.registration.scope))return
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE)
-  const key=request.mode==='navigate'&&new URL(request.url).pathname===new URL(self.registration.scope).pathname?'./':request
-  return await cache.match(key)||fetch(request)
+  if(request.mode==='navigate' && ['./','index.html'].some(path=>
+   new URL(request.url).pathname===new URL(path,self.registration.scope).pathname)){
+   try{
+    const response=await fetch(request,{cache:'no-cache'})
+    if(response.ok)return response
+   }catch{} // Use the last complete game when offline.
+   return await cache.match('./')||Response.error()
+  }
+  return await cache.match(request)||fetch(request)
  })())
 })

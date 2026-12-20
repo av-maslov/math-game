@@ -1,9 +1,9 @@
-import {lessonProblem} from './exercises.js?v=12'
+import {lessonProblem} from './exercises.js?v=14'
 let currentLesson
 import {$,button,icon,cargo} from './ui.js'
-import {lesson,lessons} from './lessons.js?v=12'
-import {mission} from './missions.js?v=12'
-import {setupLanguage} from './language.js?v=12'
+import {lesson,lessons} from './lessons.js?v=14'
+import {mission} from './missions.js?v=14'
+import {setupLanguage} from './language.js?v=14'
 
 let active,stars=0,sound=true,audio
 try{stars=Number(localStorage.stars)||0}catch{}
@@ -19,8 +19,14 @@ function beep(n=0){
 function toggleSound(){sound=!sound;drawSound();beep()}
 function drawSound(){$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').ariaLabel=sound?'Mute':'Unmute'}
 function score(){$('score').innerHTML=icon('star')+stars}
-function feedback(correct){
+const checkpoints=new Set()
+function tripScore(){
+ $('earned').textContent='★ '+checkpoints.size+' / 15'
+}
+function feedback(correct,checkpoint){
  if(!correct)return beep(-9)
+ checkpoints.add(checkpoint)
+ tripScore()
  stars++
  score()
  beep(12)
@@ -28,6 +34,8 @@ function feedback(correct){
 }
 function start(game,mode,round=0,replay=false){
  active?.stop()
+ $('trip').hidden=!game
+ if(game)tripScore()
  $('arena').hidden=!game
  document.querySelector('.scene').classList.toggle('mission',!!game)
  $('sector').textContent=game?'MISSION 0'+(mode+1)+'   /   STAGE '+(round+1)+' OF 5':'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
@@ -46,7 +54,7 @@ function start(game,mode,round=0,replay=false){
  active=game?mission(mode,round,feedback,start):lesson(mode,beep,currentLesson)
 }
 // Only expose the controls referenced by the HTML buttons.
-Object.assign(window,{start,toggleSound,switchLanguage:setupLanguage(()=>sound)})
+Object.assign(window,{start,newTrip(){checkpoints.clear();start(1,0)},toggleSound,switchLanguage:setupLanguage(()=>sound)})
 for(const key of ['step','auto','rejoin','fire','clue']){
  window[key]=(...args)=>active[key]?.(...args)
 }

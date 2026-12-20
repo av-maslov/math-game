@@ -19,9 +19,9 @@ button,.friend{touch-action:manipulation;-webkit-tap-highlight-color:transparent
 @media(min-width:651px) and (max-width:850px){.item{width:44px}.pile{gap:5px}.tabs button{padding:8px}.actions{gap:6px}.actions button{font-size:16px;padding:10px}}
 @media(max-width:650px){.pile{max-width:98%}.item{width:min(7vw,39px)}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
-</style><link rel="stylesheet" href="space.css?v=13">
+</style><link rel="stylesheet" href="space.css?v=14">
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><a href="orbit.html" download="Orbit.html" id="download" aria-label="Download game" title="Download game"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2V16M6 10L12 16L18 10M3 16V21H21V16"/></svg></a><button id="sound" onclick="toggleSound()"></button></div></div></header>
 <main><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1><p id="subtitle" aria-live="polite"></p></div><div id="tabs" class="tabs"></div></div>
 <article><div class="scene"><div id="arena" hidden></div><div class="question" id="question" aria-live="polite"></div><div class="pile" id="pile"></div><div id="status"></div><div class="people" id="people"></div></div>
-<div class="row footer"><div class="formula" id="formula"></div><div class="actions" id="actions"></div></div></article></main>
-<script type="module" src="app.js?v=12"></script></html>
+<div class="row footer"><div class="formula" id="formula"></div><div id="trip" hidden aria-live="polite"><span>Trip stars</span> <b id="earned"></b></div><div class="actions" id="actions"></div></div></article></main>
+<script type="module" src="app.js?v=14"></script></html>

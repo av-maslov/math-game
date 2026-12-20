@@ -42,12 +42,12 @@ export function lesson(mode,beep,{total,count}){
   berths.set(item,berth)
  }
  $('question').classList.add('equation')
- $('question').textContent=`${total} ÷ ${count} = ?`
+ $('formula').textContent=''
  controls()
- return {step,auto,rejoin,stop(){stopped=true;$('question').classList.remove('explanation');$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
+ return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
- $('formula').innerHTML=!done?'':`${total} ÷ ${count} = <b>${q}</b>`+(rest?' R '+rest:'')
+ $('question').textContent=`${total} ÷ ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
  let html=button(icon('reset'),'start(0,'+mode+',0,true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
@@ -69,7 +69,7 @@ async function transfer(items,destination){
    const scale=1+(from.width/to.width-1)*(1-t)
    return {transform:`translate3d(${dx*(1-t)}px,${dy*(1-t)-Math.sin(Math.PI*t)*lift}px,0) scale(${scale})`}
   })
-  const motion=animate(node,frames,{duration:590,easing:'cubic-bezier(.36,0,.24,1)'})
+  const motion=animate(node,frames,{duration:295,easing:'cubic-bezier(.36,0,.24,1)'})
   if(motion)flights.push(motion.finished)
  })
  await Promise.allSettled(flights)
@@ -100,7 +100,7 @@ async function tick(){
  if(moved===total-total%count)return finish()
  $('status').innerHTML=`<span>${total} − ${moved} = ${total-moved}</span>`
  beep(i%3*4)
- if(playing)timer=setTimeout(tick,230)
+ if(playing)timer=setTimeout(tick,115)
  else controls()
 }
 function finish(){
@@ -108,27 +108,25 @@ function finish(){
  $('status').textContent=''
  $('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
- $('question').classList.remove('equation')
- $('question').classList.add('explanation')
+
+
  if(r){
   for(const berth of [...$('pile').querySelectorAll('.berth:empty')].slice(r-count)){
    const hole=document.createElement('span')
    hole.className='slot';hole.textContent='?'
    berth.append(hole)
   }
-  $('question').textContent=`Each drone gets ${q} crystals. ${r===1?'One crystal remains':r+' crystals remain'}, but we need ${count} to give each drone one more.`
- }else{
-  $('question').textContent=packs?`Each drone gets 10 + ${q-10} = ${q} crystals. None remain.`:`Each drone gets ${q} crystals. None remain.`
+  $('status').innerHTML=`<span>${r===1?'One crystal remains':r+' crystals remain'}. We need ${count} to give each drone one more.</span>`
  }
 }
 function rejoin(){
- $('question').classList.remove('explanation')
+
 
  $('actions').style.visibility='hidden'
  for(const el of $('actions').children)el.disabled=true
  const q=Math.floor(total/count),r=total%count
  let index=0
- $('question').textContent='Add the groups back together.'
+ $('status').textContent=''
  async function collect(){
   if(!index)document.querySelectorAll('.slot').forEach(n=>n.remove())
   const nodes=[...$('g'+index).children]
@@ -140,11 +138,11 @@ function rejoin(){
   $('status').innerHTML='<span>'+[...(r?[r]:[]),...Array(index).fill(q)].join(' + ')+' = '+(r+index*q)+'</span>'
   if(index===count){
 
-   $('question').textContent='Check with multiplication'
+
    $('status').innerHTML=`<span>${count} × ${q}${r?' + '+r:''} = ${total}</span>`
    $('actions').style.visibility=''
    controls()
-  }else timer=setTimeout(collect,180)
+  }else timer=setTimeout(collect,90)
  }
  collect()
 }

@@ -143,12 +143,6 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
 .itinerary,.distance{position:absolute;left:0;right:0;z-index:2;text-shadow:0 2px 6px #030816}
 .itinerary{top:6%;font:clamp(20px,3vw,34px) R;color:var(--cyan)}
 .itinerary span{color:#c6d6ee}.itinerary b{color:var(--gold);font-weight:400}
-.streaks{position:absolute;width:200%;height:90%;left:0;top:5%;opacity:.68}
-.world{position:absolute;top:15%;height:65%;width:32%;filter:drop-shadow(0 0 9px hsl(var(--hue) 90% 62% / .48))}
-.origin{left:0;transform:translateX(-76%) scale(.35)}
-.arrival{right:1%}
-.flight{position:absolute;width:64%;height:60%;left:10%;top:17%;display:grid;place-items:center;transform:translateX(36%) scale(.62) rotate(9deg)}
-.flight svg{width:37%;max-height:90%}
 .distance{bottom:14%;font-size:clamp(15px,2vw,20px)}
 .distance b{color:var(--gold);font:inherit;margin-left:10px}
 .track{display:flex;position:absolute;bottom:7%;left:13%;width:74%;gap:5px}
@@ -166,9 +160,6 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
 .people .group .pack{width:100%;font-size:clamp(11px,1.5vw,19px);aspect-ratio:1.15;box-shadow:none;border-width:1px}
 .people.fleet .group .pack{font-size:clamp(9px,1.2vw,14px)}
 @media(max-width:650px){.people.fleet .group .pack{font-size:9px;min-width:16px}}
-.scene:not(.mission) .question.explanation{font:18px/1.1 N;text-wrap:balance;padding-inline:12px}
-@media(max-width:850px){.scene:not(.mission) .question.explanation{font-size:16px}}
-@media(max-width:500px){.scene:not(.mission) .question.explanation{font-size:14px}}
 .scene:not(.mission) .question.equation{
  font:clamp(34px,5.5vw,46px)/1 R,sans-serif;
  word-spacing:.12em;
@@ -179,11 +170,32 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
  .scene:not(.mission) .question{height:52px}
  .scene:not(.mission) .question.equation{font-size:clamp(34px,5.5vh,42px)}
 }
+.route{background:radial-gradient(ellipse at 50% 45%,#16446c80,#020817da 82%)}
+.warp,.canopy{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.warp{opacity:0;transform-origin:50% 44.74%}
+.arrival{position:absolute;left:50%;top:45%;height:78%;width:48%;transform:translate(-50%,-50%)}
+.itinerary{font-size:clamp(16px,2.4vw,25px);top:5%}
+.distance{bottom:9%;font-size:clamp(13px,1.5vw,17px)}
+.distance b{font-size:inherit}
+.track{bottom:4%;left:37%;width:26%;gap:3px}
+.stop{height:5px}
+#trip:not([hidden]){display:flex;align-items:center;gap:10px;color:#c5d6e8;font-size:16px}
+#earned{font:20px R;color:var(--gold);white-space:nowrap}
+.footer:has(#formula:empty) #formula{display:none}
+.scene:not(.mission)+.footer{justify-content:center}
+@media(max-width:850px){
+ #trip span,.distance span{display:none}
+ .distance b{margin:0}
+ .track{gap:2px;left:36%;width:28%}
+ .stop:nth-child(5n):not(:last-child){margin-right:2px}
+ .footer:has(#trip:not([hidden])){flex-flow:row wrap}
+ #status{font-size:14px}
+}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
 <main><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1><p id="subtitle" aria-live="polite"></p></div><div id="tabs" class="tabs"></div></div>
 <article><div class="scene"><div id="arena" hidden></div><div class="question" id="question" aria-live="polite"></div><div class="pile" id="pile"></div><div id="status"></div><div class="people" id="people"></div></div>
-<div class="row footer"><div class="formula" id="formula"></div><div class="actions" id="actions"></div></div></article></main>
+<div class="row footer"><div class="formula" id="formula"></div><div id="trip" hidden aria-live="polite"><span>Trip stars</span> <b id="earned"></b></div><div class="actions" id="actions"></div></div></article></main>
 <script>(()=>{
 const $=id=>document.getElementById(id)
 const icons={
@@ -290,34 +302,61 @@ function world(index,role){
  </g></svg>`
 }
 
+// Fixed canopy and instrument panel, with motion confined to the view outside.
+function cockpit(){
+ const lights=Array.from({length:7},(_,i)=>
+  `<rect x="${66+18*i}" y="327" width="12" height="8" fill="${i<5?'#5affda':'#ffc554'}"/>`).join('')
+ const bars=Array.from({length:10},(_,i)=>
+  `<rect x="${238+9*i}" y="${349-i*3}" width="5" height="${6+i*3}" fill="${i<8?'#29dfea':'#ffc241'}"/>`).join('')
+ return `<svg class="canopy" viewBox="0 0 1000 380" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+ <linearGradient id="titanium" x2="0" y2="1"><stop stop-color="#526783"/><stop offset=".18" stop-color="#1b2a42"/><stop offset=".55" stop-color="#0f182b"/><stop offset="1" stop-color="#050913"/></linearGradient>
+ <g id="strut">
+ <path d="M0 0H212L65 288L0 306V267L36 259L147 0Z" fill="#060d1b" stroke="#7186a4" stroke-width="3"/>
+ <path d="M156 0H192L49 279L0 292V277L43 264Z" fill="url(#titanium)"/>
+ <path d="M200 6L65 269M20 24H129" stroke="#93dfff" stroke-width="2"/>
+ <path d="M161 44L148 70M143 80L130 106M125 116L112 142" stroke="#ffca55" stroke-width="5"/>
+ <path d="M0 266L201 298L221 315L348 301L374 380H0Z" fill="url(#titanium)" stroke="#4b6486" stroke-width="4"/>
+ <path d="M26 292L180 310L215 364H39Z" fill="#051322" stroke="#395f79" stroke-width="3"/>
+ ${lights}${bars}
+ <path d="M59 347H167M17 276L130 294" stroke="#31d4ff" stroke-width="3"/>
+ </g></defs>
+ <path d="M0 0H1000V19L720 9H280L0 19Z" fill="url(#titanium)"/>
+ <use href="#strut"/><use href="#strut" transform="translate(1000 0) scale(-1 1)"/>
+ <path d="M324 380L360 295L389 281H611L640 295L676 380Z" fill="url(#titanium)" stroke="#7193ad" stroke-width="3"/>
+ <path d="M345 380L376 302H624L655 380Z" fill="#041224" stroke="#236682" stroke-width="2"/>
+ <g fill="none" stroke="#70ebff" opacity=".8" stroke-width="2">
+ <path d="M362 107H332V138M668 138V107H638M332 205V236H362M638 236H668V205"/>
+ <path d="M282 132H306M293 152H306M274 172H306M293 192H306M282 212H306M694 132H718M694 152H707M694 172H726M694 192H707M694 212H718"/>
+ </g></svg>`
+}
 function showRoute(arena,sector){
  const map=document.createElement('div')
  map.className='route'
- const stars=Array.from({length:58},(_,i)=>`M${(i*137)%1200} ${(i*73)%280}h${i%4?2:22}`).join('')
+ const stars=Array.from({length:150},(_,i)=>{
+  const a=i*2.39996,r=18+(i*137)%540
+  const x=Math.cos(a),y=Math.sin(a)
+  const length=2+(i%6)*.02*r
+  return `M${500+x*r} ${170+y*r}l${x*length} ${y*length}`
+ }).join('')
  const stops=Array.from({length:15},(_,i)=>`<span class="stop ${i<sector?'visited':''}"></span>`).join('')
  map.innerHTML=`
- <svg class="streaks" viewBox="0 0 1200 280" preserveAspectRatio="none" aria-hidden="true"><path d="${stars}" stroke="#b7eaff" stroke-width="1.5"/></svg>
- ${world(sector-1,'origin')}${world(sector,'arrival')}
+ <svg class="warp" viewBox="0 0 1000 380" preserveAspectRatio="none" aria-hidden="true"><path d="${stars}" stroke="#c4f7ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+ ${world(sector,'arrival')}
+ ${cockpit()}
  <div class="itinerary" role="status"><span>${worlds[sector-1][0]}</span> → <b>${worlds[sector][0]}</b></div>
- <div class="flight">
- <svg viewBox="0 0 190 90" aria-hidden="true">
-  <defs><linearGradient id="exhaust"><stop stop-color="#23dcff" stop-opacity="0"/><stop offset="1" stop-color="#77faff"/></linearGradient></defs>
-  <path d="M0 45L85 31V59Z" fill="url(#exhaust)"/><path d="M40 45L80 39V51Z" fill="#fff"/>
-  <path d="M140 40L68 3L92 43L68 87L140 50Z" fill="#6283b2" stroke="#e1faff" stroke-width="2"/>
-  <path d="M73 30L132 27L186 45L132 63L73 60L83 45Z" fill="#f3faff"/>
-  <path d="M78 53L186 45L132 63L73 60Z" fill="#8da7ce"/>
-  <path d="M125 33L153 45L125 50L113 42Z" fill="#046083" stroke="#36daff" stroke-width="2"/>
-  <path d="M78 31H94V59H78L84 45Z" fill="#ffb332"/>
- </svg></div>
  <div class="distance"><span>${sector===15?'Home base reached!':'Route progress'}</span> <b>${sector} / 15</b></div>
  <div class="track">${stops}</div>`
  arena.replaceChildren(map)
- const timing={duration:1850,easing:'cubic-bezier(.42,0,.24,1)'}
- const fly=(selector,...values)=>animate(map.querySelector(selector),values.map(transform=>({transform})),timing)
- fly('.origin','translateX(48%) scale(1.6)','translateX(-20%) scale(.8)','translateX(-76%) scale(.35)')
- fly('.arrival','translateX(60%) scale(.13)','translateX(28%) scale(.35)','none')
- fly('.flight','translateX(-56%) scale(.63) rotate(-10deg)','translate(0,-12%) scale(1.18)','translateX(36%) scale(.62) rotate(9deg)')
- fly('.streaks','translateX(0)','translateX(-50%)')
+ animate(map.querySelector('.arrival'),[
+  {transform:'translate(-50%,-50%) scale(.09) rotate(-12deg)'},
+  {transform:'translate(-50%,-50%) scale(1) rotate(0deg)'}
+ ],{duration:1950,easing:'cubic-bezier(.55,.02,.22,1)'})
+ animate(map.querySelector('.warp'),[
+  {transform:'scale(.33)',opacity:0},
+  {opacity:.85,offset:.36},
+  {transform:'scale(1.7)',opacity:0}
+ ],{duration:850,iterations:2,easing:'ease-in'})
  animate(map.querySelectorAll('.visited')[sector-1],
   [{transform:'scale(1)'},{transform:'scale(1.7)'},{transform:'scale(1)'}],{delay:1480,duration:450})
 }
@@ -412,12 +451,12 @@ function lesson(mode,beep,{total,count}){
   berths.set(item,berth)
  }
  $('question').classList.add('equation')
- $('question').textContent=`${total} ÷ ${count} = ?`
+ $('formula').textContent=''
  controls()
- return {step,auto,rejoin,stop(){stopped=true;$('question').classList.remove('explanation');$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
+ return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
- $('formula').innerHTML=!done?'':`${total} ÷ ${count} = <b>${q}</b>`+(rest?' R '+rest:'')
+ $('question').textContent=`${total} ÷ ${count} = ${done?q:'?'}`+(done&&rest?' R '+rest:'')
  let html=button(icon('reset'),'start(0,'+mode+',0,true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
@@ -439,7 +478,7 @@ async function transfer(items,destination){
    const scale=1+(from.width/to.width-1)*(1-t)
    return {transform:`translate3d(${dx*(1-t)}px,${dy*(1-t)-Math.sin(Math.PI*t)*lift}px,0) scale(${scale})`}
   })
-  const motion=animate(node,frames,{duration:590,easing:'cubic-bezier(.36,0,.24,1)'})
+  const motion=animate(node,frames,{duration:295,easing:'cubic-bezier(.36,0,.24,1)'})
   if(motion)flights.push(motion.finished)
  })
  await Promise.allSettled(flights)
@@ -470,7 +509,7 @@ async function tick(){
  if(moved===total-total%count)return finish()
  $('status').innerHTML=`<span>${total} − ${moved} = ${total-moved}</span>`
  beep(i%3*4)
- if(playing)timer=setTimeout(tick,230)
+ if(playing)timer=setTimeout(tick,115)
  else controls()
 }
 function finish(){
@@ -478,27 +517,25 @@ function finish(){
  $('status').textContent=''
  $('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
- $('question').classList.remove('equation')
- $('question').classList.add('explanation')
+
+
  if(r){
   for(const berth of [...$('pile').querySelectorAll('.berth:empty')].slice(r-count)){
    const hole=document.createElement('span')
    hole.className='slot';hole.textContent='?'
    berth.append(hole)
   }
-  $('question').textContent=`Each drone gets ${q} crystals. ${r===1?'One crystal remains':r+' crystals remain'}, but we need ${count} to give each drone one more.`
- }else{
-  $('question').textContent=packs?`Each drone gets 10 + ${q-10} = ${q} crystals. None remain.`:`Each drone gets ${q} crystals. None remain.`
+  $('status').innerHTML=`<span>${r===1?'One crystal remains':r+' crystals remain'}. We need ${count} to give each drone one more.</span>`
  }
 }
 function rejoin(){
- $('question').classList.remove('explanation')
+
 
  $('actions').style.visibility='hidden'
  for(const el of $('actions').children)el.disabled=true
  const q=Math.floor(total/count),r=total%count
  let index=0
- $('question').textContent='Add the groups back together.'
+ $('status').textContent=''
  async function collect(){
   if(!index)document.querySelectorAll('.slot').forEach(n=>n.remove())
   const nodes=[...$('g'+index).children]
@@ -510,11 +547,11 @@ function rejoin(){
   $('status').innerHTML='<span>'+[...(r?[r]:[]),...Array(index).fill(q)].join(' + ')+' = '+(r+index*q)+'</span>'
   if(index===count){
 
-   $('question').textContent='Check with multiplication'
+
    $('status').innerHTML=`<span>${count} × ${q}${r?' + '+r:''} = ${total}</span>`
    $('actions').style.visibility=''
    controls()
-  }else timer=setTimeout(collect,180)
+  }else timer=setTimeout(collect,90)
  }
  collect()
 }
@@ -583,7 +620,7 @@ function win(target=arena.querySelector('.lock,.core')){
  if(done)return
  done=true
  $('subtitle').style.visibility='hidden'
- feedback(true)
+ feedback(true,mode*5+round)
  laserBurst(arena,target)
  flight=setTimeout(()=>showRoute(arena,mode*5+round+1),950)
  $('arena').classList.add('success')
@@ -596,7 +633,7 @@ function win(target=arena.querySelector('.lock,.core')){
   $('actions').textContent=mode===0?'Up next: Vault':'Up next: Reactor'
   advance=setTimeout(()=>start(1,mode+1,0),3600)
  }else if(round===4){
-  $('actions').innerHTML=button('Play again','start(1,0,0)','primary')
+  $('actions').innerHTML=button('Play again','newTrip()','primary')
  }else{
   $('actions').textContent='Next stage…'
   advance=setTimeout(()=>start(1,mode,round+1),3300)
@@ -607,6 +644,7 @@ function win(target=arena.querySelector('.lock,.core')){
 
 function setupLanguage(isSoundOn){
 const words={
+ 'Trip stars':'Звёзды за полёт',
  New:'Ещё',
  Solara:"Солара",Ember:"Эмбер",Glacia:"Глация",Zephyr:"Зефир","Terra Nova":"Терра Нова",Aurelia:"Аврелия",Cobalt:"Кобальт",Lyra:"Лира",Viridia:"Виридия",Indigo:"Индиго",Helios:"Гелиос",Opal:"Опал",Rubra:"Рубра",Cirrus:"Циррус",Vesper:"Веспер",Earth:"Земля",
  "Home base reached!":"База достигнута!","Asteroid belt":"Пояс астероидов","Vault station":"Станция хранения","Reactor belt":"Зона реакторов","Route progress":"Пройдено этапов",
@@ -634,11 +672,8 @@ const words={
  'Play again':'Ещё раз','Next stage…':'Следующий этап…'
 }
 const phrases=[
- [/Each drone gets (\d+(?: \+ \d+ = \d+)?) crystals\. None remain\./,'У каждого дрона по $1. Остатка нет.'],
- [/^MISSION 0(\d+) +\/ +STAGE (\d+) OF 5/,'МИССИЯ 0$1 / ЭТАП $2 ИЗ 5'],
- [/FLIGHT ACADEMY +\/ +LESSON/,'ЛЁТНАЯ АКАДЕМИЯ / УРОК'],
- [/Each drone gets (\d+) crystals\. (One crystal remains|\d+ crystals remain), but we need (\d+) to give each drone one more\./,
-  (_,q,left,count)=>`У каждого дрона по ${q}. Осталось ${left.startsWith('One')?'1 кристалл':parseInt(left)+(parseInt(left)<5?' кристалла':' кристаллов')}. Чтобы дать каждому ещё по одному, нужно ${count}.`],
+ [/(One crystal remains|\d+ crystals remain)\. We need (\d+) to give each drone one more\./,
+  (_,left,count)=>`Осталось ${left.startsWith('One')?'1 кристалл':parseInt(left)+(parseInt(left)<5?' кристалла':' кристаллов')}. Чтобы дать каждому ещё по одному, нужно ${count}.`],
  [/Remainder of /,'Остаток от '],[/(\d+) units • (\d+) reactors/,'Энергия: $1 • Реакторов: $2'],
  [/That needs (\d+) units. Reduce the share./,'Нужно $1 ед. энергии. Уменьши долю.'],
  [/(\d+) units still available. Give each reactor more./,'Осталось $1 ед. энергии. Дай каждому реактору больше.'],
@@ -714,8 +749,14 @@ function beep(n=0){
 function toggleSound(){sound=!sound;drawSound();beep()}
 function drawSound(){$('sound').innerHTML=icon(sound?'sound':'mute');$('sound').ariaLabel=sound?'Mute':'Unmute'}
 function score(){$('score').innerHTML=icon('star')+stars}
-function feedback(correct){
+const checkpoints=new Set()
+function tripScore(){
+ $('earned').textContent='★ '+checkpoints.size+' / 15'
+}
+function feedback(correct,checkpoint){
  if(!correct)return beep(-9)
+ checkpoints.add(checkpoint)
+ tripScore()
  stars++
  score()
  beep(12)
@@ -723,6 +764,8 @@ function feedback(correct){
 }
 function start(game,mode,round=0,replay=false){
  active?.stop()
+ $('trip').hidden=!game
+ if(game)tripScore()
  $('arena').hidden=!game
  document.querySelector('.scene').classList.toggle('mission',!!game)
  $('sector').textContent=game?'MISSION 0'+(mode+1)+'   /   STAGE '+(round+1)+' OF 5':'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
@@ -741,7 +784,7 @@ function start(game,mode,round=0,replay=false){
  active=game?mission(mode,round,feedback,start):lesson(mode,beep,currentLesson)
 }
 // Only expose the controls referenced by the HTML buttons.
-Object.assign(window,{start,toggleSound,switchLanguage:setupLanguage(()=>sound)})
+Object.assign(window,{start,newTrip(){checkpoints.clear();start(1,0)},toggleSound,switchLanguage:setupLanguage(()=>sound)})
 for(const key of ['step','auto','rejoin','fire','clue']){
  window[key]=(...args)=>active[key]?.(...args)
 }

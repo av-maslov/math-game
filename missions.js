@@ -1,6 +1,6 @@
 import {$,button,field} from './ui.js'
-import {exercise,choices} from './exercises.js?v=12'
-import {laserBurst,showRoute} from './effects.js?v=12'
+import {exercise,choices} from './exercises.js?v=14'
+import {laserBurst,showRoute} from './effects.js?v=14'
 
 export function mission(mode,round,feedback,start){
  let done=false,advance,flight
@@ -59,7 +59,7 @@ function win(target=arena.querySelector('.lock,.core')){
  if(done)return
  done=true
  $('subtitle').style.visibility='hidden'
- feedback(true)
+ feedback(true,mode*5+round)
  laserBurst(arena,target)
  flight=setTimeout(()=>showRoute(arena,mode*5+round+1),950)
  $('arena').classList.add('success')
@@ -72,7 +72,7 @@ function win(target=arena.querySelector('.lock,.core')){
   $('actions').textContent=mode===0?'Up next: Vault':'Up next: Reactor'
   advance=setTimeout(()=>start(1,mode+1,0),3600)
  }else if(round===4){
-  $('actions').innerHTML=button('Play again','start(1,0,0)','primary')
+  $('actions').innerHTML=button('Play again','newTrip()','primary')
  }else{
   $('actions').textContent='Next stage…'
   advance=setTimeout(()=>start(1,mode,round+1),3300)

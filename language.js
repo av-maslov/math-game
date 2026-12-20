@@ -1,6 +1,7 @@
 import {$} from './ui.js'
 export function setupLanguage(isSoundOn){
 const words={
+ 'Trip stars':'Звёзды за полёт',
  New:'Ещё',
  Solara:"Солара",Ember:"Эмбер",Glacia:"Глация",Zephyr:"Зефир","Terra Nova":"Терра Нова",Aurelia:"Аврелия",Cobalt:"Кобальт",Lyra:"Лира",Viridia:"Виридия",Indigo:"Индиго",Helios:"Гелиос",Opal:"Опал",Rubra:"Рубра",Cirrus:"Циррус",Vesper:"Веспер",Earth:"Земля",
  "Home base reached!":"База достигнута!","Asteroid belt":"Пояс астероидов","Vault station":"Станция хранения","Reactor belt":"Зона реакторов","Route progress":"Пройдено этапов",
@@ -28,11 +29,8 @@ const words={
  'Play again':'Ещё раз','Next stage…':'Следующий этап…'
 }
 const phrases=[
- [/Each drone gets (\d+(?: \+ \d+ = \d+)?) crystals\. None remain\./,'У каждого дрона по $1. Остатка нет.'],
- [/^MISSION 0(\d+) +\/ +STAGE (\d+) OF 5/,'МИССИЯ 0$1 / ЭТАП $2 ИЗ 5'],
- [/FLIGHT ACADEMY +\/ +LESSON/,'ЛЁТНАЯ АКАДЕМИЯ / УРОК'],
- [/Each drone gets (\d+) crystals\. (One crystal remains|\d+ crystals remain), but we need (\d+) to give each drone one more\./,
-  (_,q,left,count)=>`У каждого дрона по ${q}. Осталось ${left.startsWith('One')?'1 кристалл':parseInt(left)+(parseInt(left)<5?' кристалла':' кристаллов')}. Чтобы дать каждому ещё по одному, нужно ${count}.`],
+ [/(One crystal remains|\d+ crystals remain)\. We need (\d+) to give each drone one more\./,
+  (_,left,count)=>`Осталось ${left.startsWith('One')?'1 кристалл':parseInt(left)+(parseInt(left)<5?' кристалла':' кристаллов')}. Чтобы дать каждому ещё по одному, нужно ${count}.`],
  [/Remainder of /,'Остаток от '],[/(\d+) units • (\d+) reactors/,'Энергия: $1 • Реакторов: $2'],
  [/That needs (\d+) units. Reduce the share./,'Нужно $1 ед. энергии. Уменьши долю.'],
  [/(\d+) units still available. Give each reactor more./,'Осталось $1 ед. энергии. Дай каждому реактору больше.'],
