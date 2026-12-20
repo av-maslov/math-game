@@ -90,3 +90,15 @@ test('repeat practice avoids last three questions',()=>{
   record(run,p.answer)
  }
 })
+
+import {transfers} from './trajectory.js'
+test('orbital legs conserve angular momentum at the two apsides',()=>{
+ assert.equal(transfers.length,10)
+ for(const {points,days,focus} of transfers){
+  const first=points[0],last=points.at(-1)
+  assert.ok(days>0)
+  assert.ok(Math.abs((focus-first.x)*first.speed-(last.x-focus)*last.speed)<1e-6)
+  assert.ok(points.every((p,i)=>p.speed>0&&(!i||p.x>points[i-1].x)))
+ }
+ assert.ok(Math.abs(transfers.at(-1).days-4.98)<.01)
+})

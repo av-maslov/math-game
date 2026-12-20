@@ -1,9 +1,9 @@
-import {later,cancelJob,gameTime} from './clock.js?v=26'
-import {$,button,reducedMotion} from './ui.js?v=26'
-import {guide} from './guide.js?v=26'
-import {stats,record,isBoss} from './progress.js?v=26'
-import {laserBurst} from './effects.js?v=26'
-import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=26'
+import {later,cancelJob,gameTime} from './clock.js?v=27'
+import {$,button,reducedMotion} from './ui.js?v=27'
+import {guide} from './guide.js?v=27'
+import {stats,record,isBoss} from './progress.js?v=27'
+import {laserBurst} from './effects.js?v=27'
+import {updateFlight,tripMap,flyToPlanet} from './flight.js?v=27'
 
 const objectives=['Power the drones','Charge the laser','Break the shields','Recover energy','Repair the ship','Defend the base','Power the reactor','Clear the belt','Final battle','Return to Earth']
 const weapons=[

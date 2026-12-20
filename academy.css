@@ -218,3 +218,23 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  position:absolute;inset:0;
  clip-path:polygon(15% 0,85% 0,92% 70%,90% 75%,67% 91%,64% 84%,36% 84%,33% 91%,10% 75%,8% 70%);
 }
+.trajectory{
+ position:absolute;top:21%;left:50%;transform:translateX(-50%);
+ width:min(28%,38vh,280px);padding:5px 8px;
+ border:1px solid #78ffe466;border-radius:12px;background:#100d25cf;
+ color:var(--cyan);font:clamp(11px,1.6vw,16px) N,sans-serif;
+ font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.trajectory svg{display:block;width:100%;height:clamp(72px,17vh,138px);margin:2px auto}
+.trajectory b{color:#fff}
+.trajectory .craft{transform-origin:0 0;transform-box:view-box}
+@media(max-width:700px){
+ .trajectory{width:42%;top:24%;font-size:11px;padding:4px 1px}
+ .trajectory svg{height:94px}
+ .cockpit-flight .transit-planet.departure{left:6%;width:21%}
+ .cockpit-flight .transit-planet.destination,.cockpit-flight .orbit-brackets{right:6%;width:21%}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .trajectory{width:28%;top:22%}
+ .trajectory svg{height:76px}
+}

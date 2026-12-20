@@ -1,6 +1,7 @@
-import {$} from './ui.js?v=26'
+import {$} from './ui.js?v=27'
 export function setupLanguage(isSoundOn){
 const words={
+ 'Orbit simulation':'Модель орбиты','km/s':'км/с','days':'сут.',
  '+1 ★ on a streak of 3':'+1 ★ за серию от 3','+1 ★ on boss hits':'+1 ★ за удар по боссу','+1 ★ for remainders or missing factors':'+1 ★ за остатки или поиск множителя',
  'Flight log':'Журнал полётов','Replay':'Повторить','Equip':'Выбрать','Short flights':'Короткие полёты','Scan':'Сканер','Compare':'Сравни','Divide both sides':'Выполни деление с обеих сторон','Correct the error':'Исправь ошибку','Secret raid':'Секретный рейд','Multiplication':'Умножение','Division':'Деление',
  'Power the drones':'Заряди дроны','Charge the laser':'Заряди лазер','Break the shields':'Пробей защиту','Recover energy':'Собери энергию','Repair the ship':'Почини корабль','Defend the base':'Защити базу','Power the reactor':'Запусти реактор','Clear the belt':'Очисти путь','Final battle':'Финальный бой','Return to Earth':'Курс на Землю',

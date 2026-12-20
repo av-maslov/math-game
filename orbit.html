@@ -361,6 +361,26 @@ button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
  position:absolute;inset:0;
  clip-path:polygon(15% 0,85% 0,92% 70%,90% 75%,67% 91%,64% 84%,36% 84%,33% 91%,10% 75%,8% 70%);
 }
+.trajectory{
+ position:absolute;top:21%;left:50%;transform:translateX(-50%);
+ width:min(28%,38vh,280px);padding:5px 8px;
+ border:1px solid #78ffe466;border-radius:12px;background:#100d25cf;
+ color:var(--cyan);font:clamp(11px,1.6vw,16px) N,sans-serif;
+ font-variant-numeric:tabular-nums;white-space:nowrap
+}
+.trajectory svg{display:block;width:100%;height:clamp(72px,17vh,138px);margin:2px auto}
+.trajectory b{color:#fff}
+.trajectory .craft{transform-origin:0 0;transform-box:view-box}
+@media(max-width:700px){
+ .trajectory{width:42%;top:24%;font-size:11px;padding:4px 1px}
+ .trajectory svg{height:94px}
+ .cockpit-flight .transit-planet.departure{left:6%;width:21%}
+ .cockpit-flight .transit-planet.destination,.cockpit-flight .orbit-brackets{right:6%;width:21%}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .trajectory{width:28%;top:22%}
+ .trajectory svg{height:76px}
+}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
 <main><dialog id="menu"></dialog><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1></div><div id="tabs" class="tabs"></div></div>
@@ -495,6 +515,52 @@ function playSound(effect='move'){
 function isSoundOn(){return soundEnabled}
 function toggleAudio(){soundEnabled=!soundEnabled}
 
+// Idealized coplanar transfers. Radii in km, gravitational parameters in km³/s².
+// The Moon shares Earth's solar orbit at this scale. The final leg uses Earth
+// as its focus and ends 400 km above the mean terrestrial radius.
+const orbitRadii=[39.482,30.069,19.191,9.537,5.203,2.77,1.524,.3871,.7233,1].map(au=>au*149597870.7)
+function transferArc(start,end,mu){
+ const a=(start+end)/2
+ const e=(start-end)/(start+end)
+ const b=Math.sqrt(1-e*e)
+ const days=Math.PI*Math.sqrt(a**3/mu)/86400
+ // Equal time intervals, with the angular rate increasing near periapsis.
+ const points=Array.from({length:121},(_,i)=>{
+  const mean=Math.PI*i/120
+  let angle=mean
+  for(let n=0;n<9;n++)angle-=(angle+e*Math.sin(angle)-mean)/(1+e*Math.cos(angle))
+  const radius=a*(1+e*Math.cos(angle))
+  const speed=Math.sqrt(mu*(2/radius-1/a))
+  return {x:100-83*Math.cos(angle),y:96-83*b*Math.sin(angle),speed}
+ })
+ return {points,days,focus:100+83*e}
+}
+const transfers=orbitRadii.map((radius,i)=>i===9?transferArc(384400,6771,398600.44):
+ transferArc(radius,orbitRadii[i+1],132712440018))
+
+function trajectoryPanel(leg){
+ const {points,focus}=transfers[leg]
+ const path=points.map(p=>p.x.toFixed(2)+','+p.y.toFixed(2)).join(' ')
+ return `<div class="trajectory">
+  <span>Orbit simulation</span>
+  <svg viewBox="0 0 200 112" aria-hidden="true">
+   <g fill="none" stroke="#8475ad" stroke-dasharray="3 4">
+    <circle cx="${focus}" cy="96" r="${focus-17}"/>
+    <circle cx="${focus}" cy="96" r="${183-focus}"/>
+   </g>
+   <circle cx="${focus}" cy="96" r="10" fill="${leg===9?'#62caff':'#ffd765'}" opacity=".2"/>
+   <circle cx="${focus}" cy="96" r="${leg===9?2:5}" fill="${leg===9?'#62caff':'#ffd765'}"/>
+   <polyline points="${path}" fill="none" stroke="#78ffe4" stroke-width="1.8"/>
+   <circle cx="17" cy="96" r="4" fill="#fff"/>
+   <circle cx="183" cy="96" r="5" stroke="#78ffe4" fill="#241b40"/>
+   <g class="craft"><circle r="9" fill="#ffdf75" opacity=".24"/><path d="M9 0L-6 -5L-3 0L-6 5Z" fill="#ffdf75" stroke="#fff"/></g>
+  </svg>
+  <div><b class="velocity"></b> <span>km/s</span> · <b class="elapsed"></b> <span>days</span></div>
+ </div>`
+}
+
+
+
 
 
 
@@ -595,13 +661,38 @@ function flyToPlanet(arena,from,to,refresh,quick){
    <ellipse cx="60" cy="61" rx="57" ry="17" transform="rotate(-22 60 61)" fill="none" stroke="#78ffe4" stroke-dasharray="3 5"/>
    <circle cx="106" cy="38" r="3" fill="#ffdf75"/>
   </svg>
+  ${trajectoryPanel(from)}
   <div class="flight-route"><span>${flightName(from)}</span> <span aria-hidden="true">→</span> <b>${flightName(to)}</b></div>
   <div class="flight-readout" role="status">${still?'Orbit locked':'In flight'}</div>
   <div class="flight-throttle" aria-hidden="true"><i></i></div>
  </div>`
 
  const readout=arena.querySelector('.flight-readout')
+ const {points,days}=transfers[from]
+ const craft=arena.querySelector('.craft')
+ const velocity=arena.querySelector('.velocity')
+ const elapsed=arena.querySelector('.elapsed')
+ const frames=points.map(({x,y},i)=>{
+  const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)]
+  const heading=Math.atan2(next.y-prev.y,next.x-prev.x)
+  return {transform:`translate(${x}px,${y}px) rotate(${heading}rad)`}
+ })
+ const start=gameTime()
+ let telemetry
+ if(still)craft.style.transform=frames.at(-1).transform
+ else craft.animate(frames,{duration:ORBIT_LOCK_AT,fill:'forwards'})
+ function display(fraction){
+  velocity.textContent=points[Math.round(fraction*(points.length-1))].speed.toFixed(1)
+  elapsed.textContent=(fraction*days).toFixed(days<10?1:0)
+ }
+ function updateTelemetry(){
+  display(Math.min(1,(gameTime()-start)/ORBIT_LOCK_AT))
+  telemetry=later(updateTelemetry,125)
+ }
+ if(!still)updateTelemetry()
  function lockOrbit(){
+  cancelJob(telemetry)
+  display(1)
   arena.classList.add('orbit-locked')
   readout.textContent='Orbit locked'
   $('title').textContent=flightName(to)
@@ -612,6 +703,7 @@ function flyToPlanet(arena,from,to,refresh,quick){
  const arrival=still?null:later(lockOrbit,ORBIT_LOCK_AT)
  const end=later(refresh,still?650:FLIGHT_DURATION)
  return ()=>{
+  cancelJob(telemetry)
   cancelJob(braking)
   cancelJob(arrival)
   cancelJob(end)
@@ -1174,6 +1266,7 @@ function mission(journey,feedback,refresh){
 
 function setupLanguage(isSoundOn){
 const words={
+ 'Orbit simulation':'Модель орбиты','km/s':'км/с','days':'сут.',
  '+1 ★ on a streak of 3':'+1 ★ за серию от 3','+1 ★ on boss hits':'+1 ★ за удар по боссу','+1 ★ for remainders or missing factors':'+1 ★ за остатки или поиск множителя',
  'Flight log':'Журнал полётов','Replay':'Повторить','Equip':'Выбрать','Short flights':'Короткие полёты','Scan':'Сканер','Compare':'Сравни','Divide both sides':'Выполни деление с обеих сторон','Correct the error':'Исправь ошибку','Secret raid':'Секретный рейд','Multiplication':'Умножение','Division':'Деление',
  'Power the drones':'Заряди дроны','Charge the laser':'Заряди лазер','Break the shields':'Пробей защиту','Recover energy':'Собери энергию','Repair the ship':'Почини корабль','Defend the base':'Защити базу','Power the reactor':'Запусти реактор','Clear the belt':'Очисти путь','Final battle':'Финальный бой','Return to Earth':'Курс на Землю',
@@ -1370,7 +1463,7 @@ for(const key of ['scan','auto','rejoin','choose','clue']){
 score()
 drawSound()
 start(0,0)
-$("buildInfo").textContent="v2.8.0 · 2026-12-20 18:30 UTC"
+$("buildInfo").textContent="v2.9.0 · 2026-12-20 18:32 UTC"
 
 
 })()</script></html>

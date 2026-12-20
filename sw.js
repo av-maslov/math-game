@@ -1,8 +1,8 @@
-const CACHE='orbit-v26'
-const FILES=[...['Pluto', 'Neptune', 'Uranus', 'Saturn', 'Jupiter', 'Ceres', 'Mars', 'Mercury', 'Venus', 'Moon', 'Earth', 'Eros', 'Ida'].map(name=>`./worlds/${name}.webp`),
- './guide.js?v=26','./clock.js?v=26','./storage.js?v=26','./progress.js?v=26','./orbit.html','./','./app.js?v=26','./space.css?v=26','./ui.js?v=26','./exercises.js?v=26',
- './lessons.js?v=26','./missions.js?v=26','./effects.js?v=26','./language.js?v=26',
- './bold.woff2','./heavy.woff2','./russo.woff2','./academy.css?v=26','./stars.svg','./audio.js?v=26','./flight.js?v=26']
+const CACHE='orbit-v27'
+const FILES=['./trajectory.js?v=27',...['Pluto', 'Neptune', 'Uranus', 'Saturn', 'Jupiter', 'Ceres', 'Mars', 'Mercury', 'Venus', 'Moon', 'Earth', 'Eros', 'Ida'].map(name=>`./worlds/${name}.webp`),
+ './guide.js?v=27','./clock.js?v=27','./storage.js?v=27','./progress.js?v=27','./orbit.html','./','./app.js?v=27','./space.css?v=27','./ui.js?v=27','./exercises.js?v=27',
+ './lessons.js?v=27','./missions.js?v=27','./effects.js?v=27','./language.js?v=27',
+ './bold.woff2','./heavy.woff2','./russo.woff2','./academy.css?v=27','./stars.svg','./audio.js?v=27','./flight.js?v=27']
 
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()))

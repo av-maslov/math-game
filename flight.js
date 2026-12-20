@@ -1,5 +1,6 @@
-import {later,cancelJob} from './clock.js?v=26'
-import {$,reducedMotion} from './ui.js?v=26'
+import {transfers,trajectoryPanel} from './trajectory.js?v=27'
+import {later,cancelJob,gameTime} from './clock.js?v=27'
+import {$,reducedMotion} from './ui.js?v=27'
 
 // The ten legs include two dwarf planets and Earth's Moon.
 const worlds=['Pluto', 'Neptune', 'Uranus', 'Saturn', 'Jupiter', 'Ceres', 'Mars', 'Mercury', 'Venus', 'Moon', 'Earth']
@@ -98,13 +99,38 @@ export function flyToPlanet(arena,from,to,refresh,quick){
    <ellipse cx="60" cy="61" rx="57" ry="17" transform="rotate(-22 60 61)" fill="none" stroke="#78ffe4" stroke-dasharray="3 5"/>
    <circle cx="106" cy="38" r="3" fill="#ffdf75"/>
   </svg>
+  ${trajectoryPanel(from)}
   <div class="flight-route"><span>${flightName(from)}</span> <span aria-hidden="true">→</span> <b>${flightName(to)}</b></div>
   <div class="flight-readout" role="status">${still?'Orbit locked':'In flight'}</div>
   <div class="flight-throttle" aria-hidden="true"><i></i></div>
  </div>`
 
  const readout=arena.querySelector('.flight-readout')
+ const {points,days}=transfers[from]
+ const craft=arena.querySelector('.craft')
+ const velocity=arena.querySelector('.velocity')
+ const elapsed=arena.querySelector('.elapsed')
+ const frames=points.map(({x,y},i)=>{
+  const prev=points[Math.max(0,i-1)],next=points[Math.min(points.length-1,i+1)]
+  const heading=Math.atan2(next.y-prev.y,next.x-prev.x)
+  return {transform:`translate(${x}px,${y}px) rotate(${heading}rad)`}
+ })
+ const start=gameTime()
+ let telemetry
+ if(still)craft.style.transform=frames.at(-1).transform
+ else craft.animate(frames,{duration:ORBIT_LOCK_AT,fill:'forwards'})
+ function display(fraction){
+  velocity.textContent=points[Math.round(fraction*(points.length-1))].speed.toFixed(1)
+  elapsed.textContent=(fraction*days).toFixed(days<10?1:0)
+ }
+ function updateTelemetry(){
+  display(Math.min(1,(gameTime()-start)/ORBIT_LOCK_AT))
+  telemetry=later(updateTelemetry,125)
+ }
+ if(!still)updateTelemetry()
  function lockOrbit(){
+  cancelJob(telemetry)
+  display(1)
   arena.classList.add('orbit-locked')
   readout.textContent='Orbit locked'
   $('title').textContent=flightName(to)
@@ -115,6 +141,7 @@ export function flyToPlanet(arena,from,to,refresh,quick){
  const arrival=still?null:later(lockOrbit,ORBIT_LOCK_AT)
  const end=later(refresh,still?650:FLIGHT_DURATION)
  return ()=>{
+  cancelJob(telemetry)
   cancelJob(braking)
   cancelJob(arrival)
   cancelJob(end)
