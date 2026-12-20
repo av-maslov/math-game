@@ -80,3 +80,14 @@ body:has(.mission) .formula{font-size:clamp(19px,2.4vw,30px)}
 @media(max-width:950px){.tools{gap:5px}nav button{padding:10px}.brand{font-size:16px}.brand svg{width:30px}.score{padding:8px}#language{padding:6px}}
 @media(min-width:651px) and (max-width:760px){nav button{padding:8px;font-size:15px}header>div{gap:3px}.tools button{padding:6px}}
 @media(max-width:390px){.brand{font-size:14px}.brand svg{width:23px}.score{padding:4px}.tools button{padding:7px}#language{font-size:13px}}
+.volley{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.volley div{position:absolute;opacity:0}
+.volley .laser,.volley .spark{height:4px;width:22px;border-radius:4px;background:white;transform-origin:left center;box-shadow:0 0 4px 2px currentColor,0 0 14px 5px currentColor}
+.volley .spark{height:2px;box-shadow:0 0 5px currentColor;background:currentColor}
+.shock{width:100px;height:100px;margin:-50px;border:3px solid white;border-radius:50%;box-shadow:0 0 16px #47eaff,inset 0 0 25px #ffcf52}
+.rock.confirmed:disabled{opacity:1;color:var(--cyan)}
+.success .lock,.success .core{transition-delay:245ms}
+article{margin-bottom:16px}
+footer,#download{display:flex;align-items:center;justify-content:center;gap:12px}
+footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align:center}
+#download{min-height:46px;color:var(--cyan);border:1px solid var(--line);border-radius:8px;padding:8px 14px;text-decoration:none;background:#0d192e}
