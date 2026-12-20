@@ -35,9 +35,9 @@ export function laserBurst(arena,target){
  }
  const ring=part('shock')
  const wave=animate(ring,[{opacity:1,transform:'scale(.1)'},{opacity:0,transform:'scale(2.4)'}],{duration:660,delay:245,easing:'ease-out'})
- for(let i=0;i<18;i++){
+ for(let i=0;i<10;i++){
   const spark=part('spark')
-  const direction='rotate('+i*20+'deg)'
+  const direction='rotate('+i*36+'deg)'
   spark.style.color=['#ffe98f','#fff','#65faff'][i%3]
   animate(spark,[{transform:direction,opacity:1},{transform:direction+' translateX('+(55+Math.random()*90)+'px) scaleX(.2)',opacity:0}],{delay:245,duration:350+Math.random()*300,easing:'ease-out'})
  }
@@ -47,4 +47,35 @@ export function laserBurst(arena,target){
  }
  if(wave)wave.onfinish=()=>layer.remove()
  else layer.remove()
+}
+
+// A single ship and static route markers keep the interlude cheap on tablets.
+export function showRoute(arena,sector){
+ const end=sector===15
+ const stops=Array.from({length:16},(_,i)=>
+  `<span class="stop${i<=sector?' visited':''}${i%5===0?' planet':''}"></span>`
+ ).join('')
+ const map=document.createElement('div')
+ map.className='route'
+ map.innerHTML=`
+  <div class="destination">${end?'Home base reached!':['Asteroid belt','Vault station','Reactor belt'][Math.floor((sector-1)/5)]}</div>
+  <div class="track" style="--progress:${sector*100/15}%">
+   ${stops}
+   <svg class="shuttle" viewBox="0 0 100 60" aria-hidden="true">
+    <path d="M37 19L1 30L37 41Z" fill="#24ceff"/><path d="M33 25L9 30L33 35Z" fill="white"/>
+    <path d="M60 22L24 2L38 23V37L24 58L60 38Z" fill="#7399d3" stroke="#dcfaff" stroke-width="2"/>
+    <path d="M24 18L62 17L97 30L62 43L24 42L33 30Z" fill="#f3faff"/>
+    <path d="M29 36L92 30L62 43L24 42Z" fill="#94abd0"/>
+    <path d="M55 22L75 30L55 34L49 28Z" fill="#006080"/>
+    <path d="M27 21H40V39H27L33 30Z" fill="#ffb332"/>
+   </svg>
+  </div>
+  <div class="distance"><span>Route progress</span> <b>${sector} / 15</b></div>`
+ arena.replaceChildren(map)
+ animate(map,[{opacity:0},{opacity:1}],{duration:140})
+ animate(map.querySelector('.shuttle'),[
+  {transform:'translate(-50%,0)'},
+  {transform:'translate(0,-14px) rotate(-8deg)'},
+  {transform:'translate(50%,0)'}
+ ],{duration:760,easing:'ease-in-out'})
 }

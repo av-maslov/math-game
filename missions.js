@@ -1,9 +1,9 @@
 import {$,button,field} from './ui.js'
 import {exercise,choices} from './exercises.js'
-import {laserBurst} from './effects.js'
+import {laserBurst,showRoute} from './effects.js?v=8'
 
 export function mission(mode,round,feedback,start){
- let done=false,advance
+ let done=false,advance,flight
  const {count,total,q,r}=exercise(mode,round)
  const arena=$('arena')
  arena.classList.remove('success')
@@ -36,6 +36,7 @@ export function mission(mode,round,feedback,start){
  }
  return {fire,clue,stop(){
   clearTimeout(advance)
+  clearTimeout(flight)
   arena.replaceChildren()
  }}
 function retry(message,id){
@@ -58,6 +59,7 @@ function win(target=arena.querySelector('.lock,.core')){
  done=true
  feedback(true)
  laserBurst(arena,target)
+ flight=setTimeout(()=>showRoute(arena,mode*5+round+1),800)
  $('arena').classList.add('success')
  $('arena').querySelectorAll('input,button').forEach(el=>el.disabled=true)
  $('arena').querySelectorAll('i')[round].classList.add('lit')

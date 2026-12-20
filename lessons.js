@@ -6,7 +6,7 @@ function drone(i,fleet){
  const wing=`<path d="M49 54H30L14 76L22 99L46 90L61 65" fill="url(#metal${i})"/><path d="M29 70L21 80L26 92L34 82Z" fill="currentColor"/><path d="M32 89L19 110L40 100" fill="#46617e"/>`
  return `<div class="friend" id="f${i}" style="color:${color}"><svg viewBox="0 0 200 164">
  <defs><linearGradient id="metal${i}" x2=".28" y2="1"><stop stop-color="#fff"/><stop offset=".44" stop-color="#adc4d9"/><stop offset=".46" stop-color="#7693b4"/><stop offset=".8" stop-color="#465b7b"/><stop offset="1" stop-color="#15233b"/></linearGradient></defs>
- <g class="float" style="animation-delay:-${i*.8}s" stroke="#0a1122" stroke-width="3" stroke-linejoin="round">
+ <g stroke="#0a1122" stroke-width="3" stroke-linejoin="round">
  <path d="M48 58V17M144 56V31" stroke="#8fadc4"/><circle cx="48" cy="16" r="4" fill="currentColor"/>
  ${wing}<g transform="translate(200) scale(-1 1)">${wing}</g>
  <path d="${hull}" fill="url(#metal${i})"/>
@@ -34,10 +34,19 @@ export function lesson(mode,beep){
  $('people').classList.toggle('fleet',fleet)
  $('people').innerHTML=Array.from({length:count},(_,i)=>drone(i,fleet)).join('')
  $('pile').innerHTML=pack.repeat(packs)+cargo().repeat(total%10)
+ // Each item keeps its own berth, even when it is on a drone.
+ const berths=new Map()
+ for(const item of [...$('pile').children]){
+  const berth=document.createElement('span')
+  berth.className=item.classList.contains('pack')?'berth ten':'berth'
+  item.replaceWith(berth)
+  berth.append(item)
+  berths.set(item,berth)
+ }
  $('hint').textContent=''
  $('question').textContent=mode===1?'How many crystals will be left over?':'How many crystals will each drone get?'
  controls()
- return {step,auto,rejoin,stop(){stopped=true;clearTimeout(timer)}}
+ return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
  $('formula').innerHTML=`${total} ÷ ${count} = <b>${done?q:'?'}</b>`+(done&&rest?' R '+rest:'')
@@ -46,28 +55,28 @@ function controls(){
  else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
  $('actions').innerHTML=html
 }
-// Capture positions before the layout change so the remaining cargo glides too.
-function positions(){
- return new Map([...document.querySelectorAll('#pile > *, .group > *')].map(n=>[n,n.getBoundingClientRect()]))
-}
-function glide(before,travel=[]){
+// Measure just the moving items and the receiving bay, in two batches.
+async function transfer(items,destination){
+ const nodes=destination?[...items,...destination.children]:items
+ const before=nodes.map(node=>node.getBoundingClientRect())
+ for(const item of items)(destination||berths.get(item)).append(item)
+ const after=nodes.map(node=>node.getBoundingClientRect())
  const flights=[]
- for(const [node,from] of before){
-  if(!node.isConnected)continue
-  const to=node.getBoundingClientRect()
+ nodes.forEach((node,index)=>{
+  const from=before[index],to=after[index]
   const dx=from.x-to.x+(from.width-to.width)/2
   const dy=from.y-to.y+(from.height-to.height)/2
-  if(!dx&&!dy)continue
-  const flying=travel.includes(node)
-  const frames=[0,.25,.5,.75,1].map(t=>{
-   const lift=flying?Math.sin(Math.PI*t)*Math.min(42,Math.abs(dy)*.24):0
+  if(!dx&&!dy)return
+  const flying=index<items.length
+  const lift=flying?Math.min(42,Math.abs(dy)*.24):0
+  const frames=(flying?[0,.25,.5,.75,1]:[0,1]).map(t=>{
    const scale=1+(from.width/to.width-1)*(1-t)
-   return {transform:`translate(${dx*(1-t)}px,${dy*(1-t)-lift}px) scale(${scale})`}
+   return {transform:`translate3d(${dx*(1-t)}px,${dy*(1-t)-Math.sin(Math.PI*t)*lift}px,0) scale(${scale})`}
   })
-  const motion=animate(node,frames,{duration:flying?690:390,easing:'cubic-bezier(.36,0,.24,1)'})
+  const motion=animate(node,frames,{duration:flying?590:280,easing:'cubic-bezier(.36,0,.24,1)'})
   if(motion&&flying)flights.push(motion.finished)
- }
- return Promise.allSettled(flights)
+ })
+ await Promise.allSettled(flights)
 }
 function step(){
  playing=false
@@ -84,15 +93,13 @@ function auto(){
 async function tick(){
  if(busy||done||stopped)return
  busy=true
- const node=$('pile').firstElementChild
+ const node=$('pile').querySelector('.berth > *')
  const unit=node.classList.contains('pack')?10:1
  const i=(unit===10?moved/10:moved-packs*10)%count
  if(!moved||moved===packs*10){
   $('question').textContent=unit===10?'Give each drone a pack of 10.':packs?'Now share the loose crystals.':'Give each drone one crystal per round.'
  }
- const before=positions()
- $('g'+i).append(node)
- await glide(before,[node])
+ await transfer([node],$('g'+i))
  if(stopped)return
  moved+=unit
  busy=false
@@ -109,14 +116,11 @@ function finish(){
  $('actions').insertAdjacentHTML('afterbegin',button('Check','rejoin()','secondary'))
  const r=total%count,q=Math.floor(total/count)
  if(r){
-  const before=positions()
-  for(let i=r;i<count;i++){
+  for(const berth of [...$('pile').querySelectorAll('.berth:empty')].slice(r-count)){
    const hole=document.createElement('span')
    hole.className='slot';hole.textContent='?'
-   $('pile').append(hole)
-   animate(hole,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1)'}],{duration:500})
+   berth.append(hole)
   }
-  glide(before)
   $('question').textContent=`Only ${r} left. Another round needs ${count}.`
  }else{
   $('question').textContent=packs?'Each drone has 1 ten and 2 ones.':'Every drone has an equal share.'
@@ -124,17 +128,16 @@ function finish(){
 }
 function rejoin(){
 
- $('actions').innerHTML=''
+ $('actions').style.visibility='hidden'
+ for(const el of $('actions').children)el.disabled=true
  const q=Math.floor(total/count),r=total%count
  let index=0
  $('question').textContent='Add the groups back together.'
  async function collect(){
-  const before=positions()
   if(!index)document.querySelectorAll('.slot').forEach(n=>n.remove())
   const nodes=[...$('g'+index).children]
 
-  $('pile').append(...nodes)
-  await glide(before,nodes)
+  await transfer(nodes)
   if(stopped)return
   $('num'+index).textContent=0
   beep(8-index*3);index++
@@ -143,6 +146,7 @@ function rejoin(){
 
    $('question').textContent='Check with multiplication'
    $('status').innerHTML=`<span>${count} × ${q}${r?' + '+r:''} = ${total}</span>`
+   $('actions').style.visibility=''
    controls()
   }else timer=setTimeout(collect,180)
  }

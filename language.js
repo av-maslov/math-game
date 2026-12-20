@@ -1,6 +1,7 @@
 import {$} from './ui.js'
 export function setupLanguage(isSoundOn){
 const words={
+ "Home base reached!":"База достигнута!","Asteroid belt":"Пояс астероидов","Vault station":"Станция хранения","Reactor belt":"Зона реакторов","Route progress":"Пройдено этапов",
  'Share in tens':'Делим десятками',
  'Tens and ones':'Десятки и единицы','The final challenge':'Последняя задача',
  'How many crystals will be left over?':'Сколько кристаллов останется?',
