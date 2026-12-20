@@ -1,6 +1,6 @@
-const CACHE='orbit-v8'
-const FILES=['./','./app.js?v=8','./space.css?v=8','./ui.js','./exercises.js',
- './lessons.js?v=8','./missions.js?v=8','./effects.js?v=8','./language.js?v=8',
+const CACHE='orbit-v9'
+const FILES=['./','./app.js?v=9','./space.css?v=9','./ui.js','./exercises.js',
+ './lessons.js?v=9','./missions.js?v=9','./effects.js?v=9','./language.js?v=9',
  './bold.ttf','./heavy.ttf','./russo.ttf','./orbit.webp']
 
 self.addEventListener('install',event=>{

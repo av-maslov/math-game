@@ -1,6 +1,6 @@
 import {$,button,field} from './ui.js'
 import {exercise,choices} from './exercises.js'
-import {laserBurst,showRoute} from './effects.js?v=8'
+import {laserBurst,showRoute} from './effects.js?v=9'
 
 export function mission(mode,round,feedback,start){
  let done=false,advance,flight
@@ -59,7 +59,7 @@ function win(target=arena.querySelector('.lock,.core')){
  done=true
  feedback(true)
  laserBurst(arena,target)
- flight=setTimeout(()=>showRoute(arena,mode*5+round+1),800)
+ flight=setTimeout(()=>showRoute(arena,mode*5+round+1),950)
  $('arena').classList.add('success')
  $('arena').querySelectorAll('input,button').forEach(el=>el.disabled=true)
  $('arena').querySelectorAll('i')[round].classList.add('lit')
@@ -68,12 +68,12 @@ function win(target=arena.querySelector('.lock,.core')){
  $('hint').textContent=`+1 ★    Check: ${count} × ${q}${r?' + '+r:''} = ${total}`
  if(round===4&&mode<2){
   $('actions').textContent=mode===0?'Up next: Vault':'Up next: Reactor'
-  advance=setTimeout(()=>start(1,mode+1,0),2200)
+  advance=setTimeout(()=>start(1,mode+1,0),3600)
  }else if(round===4){
   $('actions').innerHTML=button('Play again','start(1,0,0)','primary')
  }else{
   $('actions').textContent='Next stage…'
-  advance=setTimeout(()=>start(1,mode,round+1),1800)
+  advance=setTimeout(()=>start(1,mode,round+1),3300)
  }
 }
 }

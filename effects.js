@@ -49,33 +49,64 @@ export function laserBurst(arena,target){
  else layer.remove()
 }
 
-// A single ship and static route markers keep the interlude cheap on tablets.
+const worlds=[
+ ['Solara',36],['Ember',14],['Glacia',188],['Zephyr',275],['Terra Nova',148],
+ ['Aurelia',42],['Cobalt',222],['Lyra',324],['Viridia',90],['Indigo',248],
+ ['Helios',23],['Opal',169],['Rubra',349],['Cirrus',202],['Vesper',289],['Earth',210]
+]
+function world(index,role){
+ const [,hue]=worlds[index]
+ const ringed=index%3===2&&index!==15
+ const bands=Array.from({length:10},(_,i)=>{
+  const y=2+i*11
+  return `<path d="M-5 ${y}q30 ${(i+index)%7-3} 60 3t60 -1" stroke="${i%2?'#fff':'#111232'}" stroke-width="${2+(i*index)%7}" opacity=".${1+i%3}" fill="none"/>`
+ }).join('')
+ const craters=Array.from({length:13},(_,i)=>`<circle cx="${(index*7+31*i)%96}" cy="${(index*9+17*i)%97}" r="${2+(i*7+index)%9}" fill="#150e33" stroke="#fff" opacity=".18"/>`).join('')
+ const earth='<path fill="#66c686" d="M9 10L45 4 41 18 29 24 32 35 21 41 23 54 43 61 39 71 26 86 23 66 13 54 1 43ZM56 21L72 5 103 20 85 48 72 36 57 42 74 53 60 82 48 64 43 48 55 38Z"/>'
+ return `<svg class="world ${role}" viewBox="-25 -25 150 150" style="--hue:${hue}" aria-hidden="true">
+ <defs>
+ <clipPath id="disc${index}"><circle cx="50" cy="50" r="48"/></clipPath>
+ <radialGradient id="shade${index}" cx="25%" cy="24%" r="80%">
+ <stop stop-color="#fff" stop-opacity=".48"/><stop offset=".47" stop-color="#132359" stop-opacity=".08"/>
+ <stop offset=".85" stop-color="#070b28" stop-opacity=".86"/><stop offset="1" stop-color="#020418"/>
+ </radialGradient></defs>
+ <g transform="rotate(${index===15?0:index*13%62-31} 50 50)">
+ ${ringed?'<ellipse cx="50" cy="50" rx="70" ry="15" stroke="#bca9a2" stroke-width="6" fill="none"/>':''}
+ <circle cx="50" cy="50" r="48" fill="hsl(${hue} 72% 54%)"/>
+ <g clip-path="url(#disc${index})">${index===15?earth:index%3===1?craters:bands}</g>
+ <circle cx="50" cy="50" r="48" fill="url(#shade${index})" stroke="hsl(${hue} 95% 78%)" stroke-width=".8"/>
+ ${ringed?'<path d="M-20 50a70 15 0 0 0 140 0" fill="none" stroke="#ffdfa1" stroke-width="6"/><path d="M-23 50a73 20 0 0 0 146 0" fill="none" stroke="#fff"/>':''}
+ </g></svg>`
+}
+
 export function showRoute(arena,sector){
- const end=sector===15
- const stops=Array.from({length:16},(_,i)=>
-  `<span class="stop${i<=sector?' visited':''}${i%5===0?' planet':''}"></span>`
- ).join('')
  const map=document.createElement('div')
  map.className='route'
+ const stars=Array.from({length:58},(_,i)=>`M${(i*137)%1200} ${(i*73)%280}h${i%4?2:22}`).join('')
+ const stops=Array.from({length:15},(_,i)=>`<span class="stop ${i<sector?'visited':''}"></span>`).join('')
  map.innerHTML=`
-  <div class="destination">${end?'Home base reached!':['Asteroid belt','Vault station','Reactor belt'][Math.floor((sector-1)/5)]}</div>
-  <div class="track" style="--progress:${sector*100/15}%">
-   ${stops}
-   <svg class="shuttle" viewBox="0 0 100 60" aria-hidden="true">
-    <path d="M37 19L1 30L37 41Z" fill="#24ceff"/><path d="M33 25L9 30L33 35Z" fill="white"/>
-    <path d="M60 22L24 2L38 23V37L24 58L60 38Z" fill="#7399d3" stroke="#dcfaff" stroke-width="2"/>
-    <path d="M24 18L62 17L97 30L62 43L24 42L33 30Z" fill="#f3faff"/>
-    <path d="M29 36L92 30L62 43L24 42Z" fill="#94abd0"/>
-    <path d="M55 22L75 30L55 34L49 28Z" fill="#006080"/>
-    <path d="M27 21H40V39H27L33 30Z" fill="#ffb332"/>
-   </svg>
-  </div>
-  <div class="distance"><span>Route progress</span> <b>${sector} / 15</b></div>`
+ <svg class="streaks" viewBox="0 0 1200 280" preserveAspectRatio="none" aria-hidden="true"><path d="${stars}" stroke="#b7eaff" stroke-width="1.5"/></svg>
+ ${world(sector-1,'origin')}${world(sector,'arrival')}
+ <div class="itinerary" role="status"><span>${worlds[sector-1][0]}</span> → <b>${worlds[sector][0]}</b></div>
+ <div class="flight">
+ <svg viewBox="0 0 190 90" aria-hidden="true">
+  <defs><linearGradient id="exhaust"><stop stop-color="#23dcff" stop-opacity="0"/><stop offset="1" stop-color="#77faff"/></linearGradient></defs>
+  <path d="M0 45L85 31V59Z" fill="url(#exhaust)"/><path d="M40 45L80 39V51Z" fill="#fff"/>
+  <path d="M140 40L68 3L92 43L68 87L140 50Z" fill="#6283b2" stroke="#e1faff" stroke-width="2"/>
+  <path d="M73 30L132 27L186 45L132 63L73 60L83 45Z" fill="#f3faff"/>
+  <path d="M78 53L186 45L132 63L73 60Z" fill="#8da7ce"/>
+  <path d="M125 33L153 45L125 50L113 42Z" fill="#046083" stroke="#36daff" stroke-width="2"/>
+  <path d="M78 31H94V59H78L84 45Z" fill="#ffb332"/>
+ </svg></div>
+ <div class="distance"><span>${sector===15?'Home base reached!':'Route progress'}</span> <b>${sector} / 15</b></div>
+ <div class="track">${stops}</div>`
  arena.replaceChildren(map)
- animate(map,[{opacity:0},{opacity:1}],{duration:140})
- animate(map.querySelector('.shuttle'),[
-  {transform:'translate(-50%,0)'},
-  {transform:'translate(0,-14px) rotate(-8deg)'},
-  {transform:'translate(50%,0)'}
- ],{duration:760,easing:'ease-in-out'})
+ const timing={duration:1850,easing:'cubic-bezier(.42,0,.24,1)'}
+ const fly=(selector,...values)=>animate(map.querySelector(selector),values.map(transform=>({transform})),timing)
+ fly('.origin','translateX(48%) scale(1.6)','translateX(-20%) scale(.8)','translateX(-76%) scale(.35)')
+ fly('.arrival','translateX(60%) scale(.13)','translateX(28%) scale(.35)','none')
+ fly('.flight','translateX(-56%) scale(.63) rotate(-10deg)','translate(0,-12%) scale(1.18)','translateX(36%) scale(.62) rotate(9deg)')
+ fly('.streaks','translateX(0)','translateX(-50%)')
+ animate(map.querySelectorAll('.visited')[sector-1],
+  [{transform:'scale(1)'},{transform:'scale(1.7)'},{transform:'scale(1)'}],{delay:1480,duration:450})
 }
