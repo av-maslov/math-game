@@ -1,6 +1,7 @@
 import {$} from './ui.js'
 export function setupLanguage(isSoundOn){
 const words={
+ 'Up next: Vault':'Далее: Сейф','Up next: Reactor':'Далее: Реактор',
  'Download game':'Скачать игру','Open the saved HTML file in a browser to play offline.':'Для игры без интернета открой скачанный HTML-файл в браузере.', 'Ready offline':'Можно играть без интернета','Offline edition':'Офлайн-версия',
  ORBIT:'ОРБИТА',Lessons:'Уроки',Missions:'Миссии',VEGA:'ВЕГА',MARS:'МАРС',ORION:'ОРИОН',
  'Asteroid patrol':'Патруль астероидов','Crack the vault':'Открой сейф','Reactor control':'Запуск реакторов',

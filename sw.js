@@ -1,10 +1,10 @@
-const CACHE='orbit-v3'
-const FILES=['./','./app.js?v=3','./space.css?v=3','./ui.js','./exercises.js',
- './lessons.js','./missions.js','./effects.js','./language.js',
+const CACHE='orbit-v4'
+const FILES=['./','./app.js?v=4','./space.css?v=4','./ui.js','./exercises.js',
+ './lessons.js','./missions.js?v=4','./effects.js','./language.js?v=4',
  './bold.ttf','./heavy.ttf','./russo.ttf','./orbit.webp']
 
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()))
+ event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(path=>new Request(path,{cache:"reload"})))).then(()=>self.skipWaiting()))
 })
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{

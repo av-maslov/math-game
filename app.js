@@ -1,7 +1,7 @@
 import {$,button,icon,cargo} from './ui.js'
 import {lesson} from './lessons.js'
-import {mission} from './missions.js'
-import {setupLanguage} from './language.js'
+import {mission} from './missions.js?v=4'
+import {setupLanguage} from './language.js?v=4'
 
 let active,stars=0,sound=true,audio
 try{stars=Number(localStorage.stars)||0}catch{}
