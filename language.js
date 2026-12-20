@@ -1,6 +1,7 @@
 import {$} from './ui.js'
 export function setupLanguage(isSoundOn){
 const words={
+ New:'Ещё',
  Solara:"Солара",Ember:"Эмбер",Glacia:"Глация",Zephyr:"Зефир","Terra Nova":"Терра Нова",Aurelia:"Аврелия",Cobalt:"Кобальт",Lyra:"Лира",Viridia:"Виридия",Indigo:"Индиго",Helios:"Гелиос",Opal:"Опал",Rubra:"Рубра",Cirrus:"Циррус",Vesper:"Веспер",Earth:"Земля",
  "Home base reached!":"База достигнута!","Asteroid belt":"Пояс астероидов","Vault station":"Станция хранения","Reactor belt":"Зона реакторов","Route progress":"Пройдено этапов",
  'Share in tens':'Делим десятками',
@@ -61,6 +62,8 @@ function translateNode(node){
  if(node.data!==value)node.data=value
 }
 function accessibility(){
+ const link=$('download')
+ if(link)link.title=link.ariaLabel=russian?'Скачать игру':'Download game'
  $('sound').ariaLabel=russian?(isSoundOn()?'Выключить звук':'Включить звук'):(isSoundOn()?'Mute':'Unmute')
  const reset=$('actions').querySelector('[aria-label]')
  if(reset)reset.ariaLabel=russian?'Начать заново':'Restart'

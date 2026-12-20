@@ -1,7 +1,9 @@
+import {lessonProblem} from './exercises.js?v=10'
+let currentLesson
 import {$,button,icon,cargo} from './ui.js'
-import {lesson,lessons} from './lessons.js?v=9'
-import {mission} from './missions.js?v=9'
-import {setupLanguage} from './language.js?v=9'
+import {lesson,lessons} from './lessons.js?v=10'
+import {mission} from './missions.js?v=10'
+import {setupLanguage} from './language.js?v=10'
 
 let active,stars=0,sound=true,audio
 try{stars=Number(localStorage.stars)||0}catch{}
@@ -24,20 +26,24 @@ function feedback(correct){
  beep(12)
  try{localStorage.stars=stars}catch{}
 }
-function start(game,mode,round=0){
+function start(game,mode,round=0,replay=false){
  active?.stop()
  $('arena').hidden=!game
  document.querySelector('.scene').classList.toggle('mission',!!game)
  $('sector').textContent=game?'MISSION 0'+(mode+1)+'   /   STAGE '+(round+1)+' OF 5':'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
  $('status').innerHTML=''
  $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
- $('title').textContent=game?['Asteroid patrol','Crack the vault','Reactor control'][mode]:lessons[mode][2]
+ $('title').textContent=game?['Asteroid patrol','Crack the vault','Reactor control'][mode]:lessons[mode]
  $('subtitle').hidden=!game
  $('subtitle').textContent=game?['Blast the asteroid marked with the correct answer.','Use the remainders to unlock all five bolts.','Balance the reactor by entering both power settings.'][mode]:''
  $('tabs').classList.toggle('numbers',!game)
  const labels=game?['Patrol','Vault','Reactor']:lessons.map((_,i)=>i+1)
  $('tabs').innerHTML=labels.map((s,i)=>button(s,`start(${game},${i})`,i===mode?'on':'',`aria-pressed="${i===mode}"`)).join('')
- active=game?mission(mode,round,feedback,start):lesson(mode,beep)
+ if(!game){
+  if(!replay)currentLesson=lessonProblem(mode)
+  $('tabs').insertAdjacentHTML('beforeend',button('New','start(0,'+mode+')','newProblem'))
+ }
+ active=game?mission(mode,round,feedback,start):lesson(mode,beep,currentLesson)
 }
 // Only expose the controls referenced by the HTML buttons.
 Object.assign(window,{start,toggleSound,switchLanguage:setupLanguage(()=>sound)})
@@ -48,6 +54,6 @@ score();drawSound();start(0,0)
 
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)
-  .then(()=>{ $('offline').textContent='Ready offline' })
+  .then(()=>{ $('download').classList.add('ready') })
   .catch(()=>{}) // The standalone download also works when storage is disabled.
 }

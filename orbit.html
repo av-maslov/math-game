@@ -156,11 +156,21 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
 .stop:nth-child(5n):not(:last-child){margin-right:8px}
 .stop.visited{background:#71fff5;box-shadow:0 0 7px #00eaff}
 @media(max-width:600px){.flight svg{width:50%}.world{width:35%}.track{gap:3px}}
+.tabs.numbers .newProblem{width:auto;padding:0 12px;color:var(--cyan);font-size:16px}
+#download.ready{border-color:#32887f}
+@media(max-width:850px){#download{padding:5px}.tools{gap:4px}.tools button{padding:6px}.score{padding:5px}}
+@media(max-width:700px){header>div{flex-wrap:wrap;height:auto;padding:8px 0;gap:4px}nav{order:3;width:100%}nav button{flex:1}}
+@media(max-width:380px){.tabs.numbers button{width:39px}.tabs.numbers .newProblem{padding:0 7px}.brand{font-size:12px}.brand svg{width:20px}}
+.people .group{display:grid;grid-template-columns:repeat(var(--slots),25%);grid-template-rows:auto;align-content:start;justify-items:center}
+.people .group>*{grid-column:var(--column);grid-row:1;width:90%}
+.people .group .pack{width:100%;font-size:clamp(11px,1.5vw,19px);aspect-ratio:1.15;box-shadow:none;border-width:1px}
+.people.fleet .group .pack{font-size:clamp(9px,1.2vw,14px)}
+@media(max-width:650px){.people.fleet .group .pack{font-size:9px;min-width:16px}}
 </style>
 <header><div><div class="brand"><svg viewBox="0 0 50 46" fill="currentColor"><path d="M25 1L48 42L26 32L39 35L25 14L11 35L24 32L2 42Z"/><path d="M25 19L31 31L25 28L19 31ZM22 34H28L25 45Z"/></svg>ORBIT</div><nav id="nav"></nav><div class="tools"><button id="language" onclick="switchLanguage()"></button><span class="score" id="score"></span><button id="sound" onclick="toggleSound()"></button></div></div></header>
-<main><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1><p id="subtitle"></p></div><div id="tabs" class="tabs"></div></div>
+<main><div class="row intro"><div><div id="sector"></div><h1 id="title"></h1><p id="subtitle" aria-live="polite"></p></div><div id="tabs" class="tabs"></div></div>
 <article><div class="scene"><div id="arena" hidden></div><div class="question" id="question" aria-live="polite"></div><div class="pile" id="pile"></div><div id="status"></div><div class="people" id="people"></div></div>
-<div class="row footer"><div class="formula" id="formula"></div><div class="actions" id="actions"></div></div><div id="hint" class="hint" aria-live="polite"></div></article><footer>Offline edition</footer></main>
+<div class="row footer"><div class="formula" id="formula"></div><div class="actions" id="actions"></div></div></article></main>
 <script>(()=>{
 const $=id=>document.getElementById(id)
 const icons={
@@ -300,11 +310,41 @@ function showRoute(arena,sector){
 }
 
 const randomInt=n=>Math.floor(Math.random()*n)
+
+// Generate from divisors, shares and remainders so every board fits on a tablet.
+const lastProblem=new Map()
+function pick(key,options){
+ const previous=lastProblem.get(key)
+ const pool=options.filter(p=>p.count!==previous?.count||p.total!==previous?.total)
+ const problem=pool[randomInt(pool.length)]
+ lastProblem.set(key,problem)
+ return problem
+}
+function lessonProblem(mode){
+ const options=[]
+ const tens=mode>=2?1:0
+ const needsRest=mode===1||mode===2||mode===4
+ for(let count=mode===2?4:2;count<=(mode===2?7:4);count++){
+  for(let ones=mode===2?0:mode<2?2:1;ones<=(mode===2?0:3-tens);ones++){
+   for(let r=needsRest?1:0;r<(needsRest?count:1);r++){
+    const loose=count*ones+r
+    // Each drone can hold three items. No regrouping into extra tens.
+    if(loose>=10||count*tens+loose>12)continue
+    options.push({count,total:count*tens*10+loose})
+   }
+  }
+ }
+ return pick('lesson'+mode,options)
+}
 function exercise(mode,round){
- const count=round+2
- const q=2+round+randomInt(4)
- const r=mode===0?0:mode===1?randomInt(count):1+randomInt(count-1)
- return {count,q,r,total:q*count+r}
+ const options=[]
+ for(let count=2+round;count<=5+round;count++){
+  for(let q=2+round;q<=5+round;q++){
+   const r=mode===0?0:mode===1?randomInt(count):1+randomInt(count-1)
+   options.push({count,q,r,total:q*count+r})
+  }
+ }
+ return pick('mission'+mode,options)
 }
 function choices(q){
   const targets=[q-1,q,q+1,q+2]
@@ -335,16 +375,9 @@ function drone(i,fleet){
  <path d="M12 128V144M188 128V144" stroke="currentColor" stroke-width="5"/>
  </svg><div class="group" id="g${i}"></div><span class="label">${fleet?'D'+(i+1):['VEGA','MARS','ORION'][i%3]} <b id="num${i}">0</b></span></div>`
 }
-const lessons=[
- [6,3,'Share equally'],
- [8,3,'Find the remainder'],
- [72,7,'Share in tens'],
- [36,3,'Tens and ones'],
- [47,4,'The final challenge']
-]
-function lesson(mode,beep){
+const lessons=['Share equally','Find the remainder','Share in tens','Tens and ones','The final challenge']
+function lesson(mode,beep,{total,count}){
  let moved=0,done=false,timer=null,playing=false,busy=false,stopped=false
- const [total,count]=lessons[mode]
  const packs=Math.floor(total/10)
  const fleet=count>3
  const pack='<span class="pack">10</span>'
@@ -353,45 +386,47 @@ function lesson(mode,beep){
  $('pile').innerHTML=pack.repeat(packs)+cargo().repeat(total%10)
  // Each item keeps its own berth, even when it is on a drone.
  const berths=new Map()
+ // Assign final columns before launch. The bay grid never depends on occupancy.
+ const slots=Math.floor((packs+total%10)/count)
+ $('people').style.setProperty('--slots',slots)
+
  for(const item of [...$('pile').children]){
   const berth=document.createElement('span')
   berth.className=item.classList.contains('pack')?'berth ten':'berth'
   item.replaceWith(berth)
   berth.append(item)
+  item.style.setProperty('--column',1+Math.floor(berths.size/count))
   berths.set(item,berth)
  }
- $('hint').textContent=''
  $('question').textContent=mode===1?'How many crystals will be left over?':'How many crystals will each drone get?'
  controls()
  return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
  $('formula').innerHTML=`${total} ÷ ${count} = <b>${done?q:'?'}</b>`+(done&&rest?' R '+rest:'')
- let html=button(icon('reset'),'start(0,'+mode+')','', 'aria-label="Restart"')
+ let html=button(icon('reset'),'start(0,'+mode+',0,true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
  $('actions').innerHTML=html
 }
-// Measure just the moving items and the receiving bay, in two batches.
+// Measure only the items in flight.
 async function transfer(items,destination){
- const nodes=destination?[...items,...destination.children]:items
- const before=nodes.map(node=>node.getBoundingClientRect())
+ const before=items.map(node=>node.getBoundingClientRect())
  for(const item of items)(destination||berths.get(item)).append(item)
- const after=nodes.map(node=>node.getBoundingClientRect())
+ const after=items.map(node=>node.getBoundingClientRect())
  const flights=[]
- nodes.forEach((node,index)=>{
+ items.forEach((node,index)=>{
   const from=before[index],to=after[index]
   const dx=from.x-to.x+(from.width-to.width)/2
   const dy=from.y-to.y+(from.height-to.height)/2
   if(!dx&&!dy)return
-  const flying=index<items.length
-  const lift=flying?Math.min(42,Math.abs(dy)*.24):0
-  const frames=(flying?[0,.25,.5,.75,1]:[0,1]).map(t=>{
+  const lift=Math.min(42,Math.abs(dy)*.24)
+  const frames=[0,.25,.5,.75,1].map(t=>{
    const scale=1+(from.width/to.width-1)*(1-t)
    return {transform:`translate3d(${dx*(1-t)}px,${dy*(1-t)-Math.sin(Math.PI*t)*lift}px,0) scale(${scale})`}
   })
-  const motion=animate(node,frames,{duration:flying?590:280,easing:'cubic-bezier(.36,0,.24,1)'})
-  if(motion&&flying)flights.push(motion.finished)
+  const motion=animate(node,frames,{duration:590,easing:'cubic-bezier(.36,0,.24,1)'})
+  if(motion)flights.push(motion.finished)
  })
  await Promise.allSettled(flights)
 }
@@ -440,7 +475,7 @@ function finish(){
   }
   $('question').textContent=`Only ${r} left. Another round needs ${count}.`
  }else{
-  $('question').textContent=packs?'Each drone has 1 ten and 2 ones.':'Every drone has an equal share.'
+  $('question').textContent=packs?`10 + ${q-10} = ${q}`:'Every drone has an equal share.'
  }
 }
 function rejoin(){
@@ -493,9 +528,9 @@ function mission(mode,round,feedback,start){
   board=`<form id="console">${face}${mode===2?field('quotient','Units each'):''}${field('remainder',mode===1?'Access code':'Left over')}${button(mode===1?'Unlock':'Power up','','primary','type="submit"')}</form>`
  }
  arena.innerHTML=`<div class="meter">${meter}</div><div class="task">${prompt}</div>${board}`
- $('formula').textContent=['Clear the route','Security vault','Power grid'][mode]
+ $('formula').textContent=''
  $('actions').innerHTML=button('Hint','clue()','secondary')
- $('hint').textContent=['Tap the answer to fire.','Type the leftover amount. Enter 0 if nothing remains.','Type the equal share and the remainder. Use as much energy as possible.'][mode]
+
  if(mode){
   $('console').onsubmit=e=>{
    e.preventDefault()
@@ -510,17 +545,18 @@ function mission(mode,round,feedback,start){
   if(mode===2)$('quotient').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('remainder').focus()}}
  }
  return {fire,clue,stop(){
+  $('subtitle').style.visibility=''
   clearTimeout(advance)
   clearTimeout(flight)
   arena.replaceChildren()
  }}
 function retry(message,id){
- feedback(false);$('hint').textContent=message
+ feedback(false);$('subtitle').textContent=message
  if(id){$(id).focus();$(id).select()}
 }
 function clue(){
  const q=Math.floor(total/count)
- $('hint').textContent=mode===0?`Which number times ${count} makes ${total}?`:`The largest multiple of ${count} that fits is ${count*q}. What is left from ${total}?`
+ $('subtitle').textContent=mode===0?`Which number times ${count} makes ${total}?`:`The largest multiple of ${count} that fits is ${count*q}. What is left from ${total}?`
 }
 function fire(rock,n){
  if(done)return
@@ -532,6 +568,7 @@ function fire(rock,n){
 function win(target=arena.querySelector('.lock,.core')){
  if(done)return
  done=true
+ $('subtitle').style.visibility='hidden'
  feedback(true)
  laserBurst(arena,target)
  flight=setTimeout(()=>showRoute(arena,mode*5+round+1),950)
@@ -540,7 +577,7 @@ function win(target=arena.querySelector('.lock,.core')){
  $('arena').querySelectorAll('i')[round].classList.add('lit')
  $('arena').querySelector('.task').textContent=round===4?'Mission complete!': ['Direct hit!','Bolt released!','Reactor online!'][mode]
  $('formula').textContent=`${total} ÷ ${count} = ${q}${r?' R '+r:''}`
- $('hint').textContent=`+1 ★    Check: ${count} × ${q}${r?' + '+r:''} = ${total}`
+
  if(round===4&&mode<2){
   $('actions').textContent=mode===0?'Up next: Vault':'Up next: Reactor'
   advance=setTimeout(()=>start(1,mode+1,0),3600)
@@ -556,6 +593,7 @@ function win(target=arena.querySelector('.lock,.core')){
 
 function setupLanguage(isSoundOn){
 const words={
+ New:'Ещё',
  Solara:"Солара",Ember:"Эмбер",Glacia:"Глация",Zephyr:"Зефир","Terra Nova":"Терра Нова",Aurelia:"Аврелия",Cobalt:"Кобальт",Lyra:"Лира",Viridia:"Виридия",Indigo:"Индиго",Helios:"Гелиос",Opal:"Опал",Rubra:"Рубра",Cirrus:"Циррус",Vesper:"Веспер",Earth:"Земля",
  "Home base reached!":"База достигнута!","Asteroid belt":"Пояс астероидов","Vault station":"Станция хранения","Reactor belt":"Зона реакторов","Route progress":"Пройдено этапов",
  'Share in tens':'Делим десятками',
@@ -616,6 +654,8 @@ function translateNode(node){
  if(node.data!==value)node.data=value
 }
 function accessibility(){
+ const link=$('download')
+ if(link)link.title=link.ariaLabel=russian?'Скачать игру':'Download game'
  $('sound').ariaLabel=russian?(isSoundOn()?'Выключить звук':'Включить звук'):(isSoundOn()?'Mute':'Unmute')
  const reset=$('actions').querySelector('[aria-label]')
  if(reset)reset.ariaLabel=russian?'Начать заново':'Restart'
@@ -644,6 +684,8 @@ return switchLanguage
 }
 
 
+let currentLesson
+
 
 
 
@@ -669,20 +711,24 @@ function feedback(correct){
  beep(12)
  try{localStorage.stars=stars}catch{}
 }
-function start(game,mode,round=0){
+function start(game,mode,round=0,replay=false){
  active?.stop()
  $('arena').hidden=!game
  document.querySelector('.scene').classList.toggle('mission',!!game)
  $('sector').textContent=game?'MISSION 0'+(mode+1)+'   /   STAGE '+(round+1)+' OF 5':'FLIGHT ACADEMY   /   LESSON 0'+(mode+1)
  $('status').innerHTML=''
  $('nav').innerHTML=['Lessons','Missions'].map((s,i)=>button(icon(i?'game':'book')+s,'start('+i+',0)',game===i?'on':'')).join('')
- $('title').textContent=game?['Asteroid patrol','Crack the vault','Reactor control'][mode]:lessons[mode][2]
+ $('title').textContent=game?['Asteroid patrol','Crack the vault','Reactor control'][mode]:lessons[mode]
  $('subtitle').hidden=!game
  $('subtitle').textContent=game?['Blast the asteroid marked with the correct answer.','Use the remainders to unlock all five bolts.','Balance the reactor by entering both power settings.'][mode]:''
  $('tabs').classList.toggle('numbers',!game)
  const labels=game?['Patrol','Vault','Reactor']:lessons.map((_,i)=>i+1)
  $('tabs').innerHTML=labels.map((s,i)=>button(s,`start(${game},${i})`,i===mode?'on':'',`aria-pressed="${i===mode}"`)).join('')
- active=game?mission(mode,round,feedback,start):lesson(mode,beep)
+ if(!game){
+  if(!replay)currentLesson=lessonProblem(mode)
+  $('tabs').insertAdjacentHTML('beforeend',button('New','start(0,'+mode+')','newProblem'))
+ }
+ active=game?mission(mode,round,feedback,start):lesson(mode,beep,currentLesson)
 }
 // Only expose the controls referenced by the HTML buttons.
 Object.assign(window,{start,toggleSound,switchLanguage:setupLanguage(()=>sound)})

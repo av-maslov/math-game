@@ -18,16 +18,9 @@ function drone(i,fleet){
  <path d="M12 128V144M188 128V144" stroke="currentColor" stroke-width="5"/>
  </svg><div class="group" id="g${i}"></div><span class="label">${fleet?'D'+(i+1):['VEGA','MARS','ORION'][i%3]} <b id="num${i}">0</b></span></div>`
 }
-const lessons=[
- [6,3,'Share equally'],
- [8,3,'Find the remainder'],
- [72,7,'Share in tens'],
- [36,3,'Tens and ones'],
- [47,4,'The final challenge']
-]
-export function lesson(mode,beep){
+const lessons=['Share equally','Find the remainder','Share in tens','Tens and ones','The final challenge']
+export function lesson(mode,beep,{total,count}){
  let moved=0,done=false,timer=null,playing=false,busy=false,stopped=false
- const [total,count]=lessons[mode]
  const packs=Math.floor(total/10)
  const fleet=count>3
  const pack='<span class="pack">10</span>'
@@ -36,45 +29,47 @@ export function lesson(mode,beep){
  $('pile').innerHTML=pack.repeat(packs)+cargo().repeat(total%10)
  // Each item keeps its own berth, even when it is on a drone.
  const berths=new Map()
+ // Assign final columns before launch. The bay grid never depends on occupancy.
+ const slots=Math.floor((packs+total%10)/count)
+ $('people').style.setProperty('--slots',slots)
+
  for(const item of [...$('pile').children]){
   const berth=document.createElement('span')
   berth.className=item.classList.contains('pack')?'berth ten':'berth'
   item.replaceWith(berth)
   berth.append(item)
+  item.style.setProperty('--column',1+Math.floor(berths.size/count))
   berths.set(item,berth)
  }
- $('hint').textContent=''
  $('question').textContent=mode===1?'How many crystals will be left over?':'How many crystals will each drone get?'
  controls()
  return {step,auto,rejoin,stop(){stopped=true;$('people').replaceChildren();$('pile').replaceChildren();clearTimeout(timer);$('actions').style.visibility=''}}
 function controls(){
  const rest=total%count,q=Math.floor(total/count)
  $('formula').innerHTML=`${total} ÷ ${count} = <b>${done?q:'?'}</b>`+(done&&rest?' R '+rest:'')
- let html=button(icon('reset'),'start(0,'+mode+')','', 'aria-label="Restart"')
+ let html=button(icon('reset'),'start(0,'+mode+',0,true)','', 'aria-label="Restart"')
  if(done)html+=button(mode===lessons.length-1?'Missions →':'Next lesson →',mode===lessons.length-1?'start(1,0)':'start(0,'+(mode+1)+')','primary')
  else html+=button(icon('step')+'Step','step()','secondary')+button(playing?icon('pause')+'Pause':icon('play')+(moved?'Resume':'Divide'),'auto()','primary')
  $('actions').innerHTML=html
 }
-// Measure just the moving items and the receiving bay, in two batches.
+// Measure only the items in flight.
 async function transfer(items,destination){
- const nodes=destination?[...items,...destination.children]:items
- const before=nodes.map(node=>node.getBoundingClientRect())
+ const before=items.map(node=>node.getBoundingClientRect())
  for(const item of items)(destination||berths.get(item)).append(item)
- const after=nodes.map(node=>node.getBoundingClientRect())
+ const after=items.map(node=>node.getBoundingClientRect())
  const flights=[]
- nodes.forEach((node,index)=>{
+ items.forEach((node,index)=>{
   const from=before[index],to=after[index]
   const dx=from.x-to.x+(from.width-to.width)/2
   const dy=from.y-to.y+(from.height-to.height)/2
   if(!dx&&!dy)return
-  const flying=index<items.length
-  const lift=flying?Math.min(42,Math.abs(dy)*.24):0
-  const frames=(flying?[0,.25,.5,.75,1]:[0,1]).map(t=>{
+  const lift=Math.min(42,Math.abs(dy)*.24)
+  const frames=[0,.25,.5,.75,1].map(t=>{
    const scale=1+(from.width/to.width-1)*(1-t)
    return {transform:`translate3d(${dx*(1-t)}px,${dy*(1-t)-Math.sin(Math.PI*t)*lift}px,0) scale(${scale})`}
   })
-  const motion=animate(node,frames,{duration:flying?590:280,easing:'cubic-bezier(.36,0,.24,1)'})
-  if(motion&&flying)flights.push(motion.finished)
+  const motion=animate(node,frames,{duration:590,easing:'cubic-bezier(.36,0,.24,1)'})
+  if(motion)flights.push(motion.finished)
  })
  await Promise.allSettled(flights)
 }
@@ -123,7 +118,7 @@ function finish(){
   }
   $('question').textContent=`Only ${r} left. Another round needs ${count}.`
  }else{
-  $('question').textContent=packs?'Each drone has 1 ten and 2 ones.':'Every drone has an equal share.'
+  $('question').textContent=packs?`10 + ${q-10} = ${q}`:'Every drone has an equal share.'
  }
 }
 function rejoin(){

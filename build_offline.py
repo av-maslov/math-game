@@ -15,7 +15,7 @@ def inline_module(name):
 modules = ["ui", "effects", "exercises", "lessons", "missions", "language", "app"]
 code = "\n".join(map(inline_module, modules))
 code = code.split("if('serviceWorker' in navigator")[0]
-html = re.sub(r'<footer>.*?</footer>', '<footer>Offline edition</footer>', read("index.html"))
+html = re.sub(r'<a href="orbit.html".*?</a>', '', read("index.html"))
 html = re.sub(r'<link rel="stylesheet" href="space.css[^"]*">', lambda _: "<style>"+read("space.css")+"</style>", html)
 html = re.sub(r'<script type="module" src="app.js[^"]*">', lambda _: '<script>(()=>{\n'+code+'\n})()', html)
 for name in ["bold.ttf","heavy.ttf","russo.ttf","orbit.webp"]:

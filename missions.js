@@ -1,6 +1,6 @@
 import {$,button,field} from './ui.js'
-import {exercise,choices} from './exercises.js'
-import {laserBurst,showRoute} from './effects.js?v=9'
+import {exercise,choices} from './exercises.js?v=10'
+import {laserBurst,showRoute} from './effects.js?v=10'
 
 export function mission(mode,round,feedback,start){
  let done=false,advance,flight
@@ -18,9 +18,9 @@ export function mission(mode,round,feedback,start){
   board=`<form id="console">${face}${mode===2?field('quotient','Units each'):''}${field('remainder',mode===1?'Access code':'Left over')}${button(mode===1?'Unlock':'Power up','','primary','type="submit"')}</form>`
  }
  arena.innerHTML=`<div class="meter">${meter}</div><div class="task">${prompt}</div>${board}`
- $('formula').textContent=['Clear the route','Security vault','Power grid'][mode]
+ $('formula').textContent=''
  $('actions').innerHTML=button('Hint','clue()','secondary')
- $('hint').textContent=['Tap the answer to fire.','Type the leftover amount. Enter 0 if nothing remains.','Type the equal share and the remainder. Use as much energy as possible.'][mode]
+
  if(mode){
   $('console').onsubmit=e=>{
    e.preventDefault()
@@ -35,17 +35,18 @@ export function mission(mode,round,feedback,start){
   if(mode===2)$('quotient').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('remainder').focus()}}
  }
  return {fire,clue,stop(){
+  $('subtitle').style.visibility=''
   clearTimeout(advance)
   clearTimeout(flight)
   arena.replaceChildren()
  }}
 function retry(message,id){
- feedback(false);$('hint').textContent=message
+ feedback(false);$('subtitle').textContent=message
  if(id){$(id).focus();$(id).select()}
 }
 function clue(){
  const q=Math.floor(total/count)
- $('hint').textContent=mode===0?`Which number times ${count} makes ${total}?`:`The largest multiple of ${count} that fits is ${count*q}. What is left from ${total}?`
+ $('subtitle').textContent=mode===0?`Which number times ${count} makes ${total}?`:`The largest multiple of ${count} that fits is ${count*q}. What is left from ${total}?`
 }
 function fire(rock,n){
  if(done)return
@@ -57,6 +58,7 @@ function fire(rock,n){
 function win(target=arena.querySelector('.lock,.core')){
  if(done)return
  done=true
+ $('subtitle').style.visibility='hidden'
  feedback(true)
  laserBurst(arena,target)
  flight=setTimeout(()=>showRoute(arena,mode*5+round+1),950)
@@ -65,7 +67,7 @@ function win(target=arena.querySelector('.lock,.core')){
  $('arena').querySelectorAll('i')[round].classList.add('lit')
  $('arena').querySelector('.task').textContent=round===4?'Mission complete!': ['Direct hit!','Bolt released!','Reactor online!'][mode]
  $('formula').textContent=`${total} ÷ ${count} = ${q}${r?' R '+r:''}`
- $('hint').textContent=`+1 ★    Check: ${count} × ${q}${r?' + '+r:''} = ${total}`
+
  if(round===4&&mode<2){
   $('actions').textContent=mode===0?'Up next: Vault':'Up next: Reactor'
   advance=setTimeout(()=>start(1,mode+1,0),3600)

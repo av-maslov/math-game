@@ -135,3 +135,13 @@ footer{flex-wrap:wrap;font-size:15px;color:#b1c6df;margin-bottom:20px;text-align
 .stop:nth-child(5n):not(:last-child){margin-right:8px}
 .stop.visited{background:#71fff5;box-shadow:0 0 7px #00eaff}
 @media(max-width:600px){.flight svg{width:50%}.world{width:35%}.track{gap:3px}}
+.tabs.numbers .newProblem{width:auto;padding:0 12px;color:var(--cyan);font-size:16px}
+#download.ready{border-color:#32887f}
+@media(max-width:850px){#download{padding:5px}.tools{gap:4px}.tools button{padding:6px}.score{padding:5px}}
+@media(max-width:700px){header>div{flex-wrap:wrap;height:auto;padding:8px 0;gap:4px}nav{order:3;width:100%}nav button{flex:1}}
+@media(max-width:380px){.tabs.numbers button{width:39px}.tabs.numbers .newProblem{padding:0 7px}.brand{font-size:12px}.brand svg{width:20px}}
+.people .group{display:grid;grid-template-columns:repeat(var(--slots),25%);grid-template-rows:auto;align-content:start;justify-items:center}
+.people .group>*{grid-column:var(--column);grid-row:1;width:90%}
+.people .group .pack{width:100%;font-size:clamp(11px,1.5vw,19px);aspect-ratio:1.15;box-shadow:none;border-width:1px}
+.people.fleet .group .pack{font-size:clamp(9px,1.2vw,14px)}
+@media(max-width:650px){.people.fleet .group .pack{font-size:9px;min-width:16px}}
