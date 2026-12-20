@@ -1,0 +1,43 @@
+# Orbit Math project memory
+
+Read this document when resuming work. Update it after changes, verification, releases, or decisions. Keep it short and current. This repository is public. Do not store credentials, player records, private conversations, or signing material.
+
+## Product decisions
+
+- Browser game for a ten-year-old, optimized for touch on a Lenovo tablet. English by default, Russian toggle. Preserve language switching during exercises.
+- Five division lessons use energy crystals and drones. Show one large equation above the action. Keep the source tray fixed during movement and place crystals directly into stable positions.
+- Missions use exactly three on-screen choices. Never require typed answers. Keep the retro cockpit black with white, yellow, green and red. Keep stars moving across tasks in both modes and respect reduced motion.
+- Solve an unlock puzzle and clear the obstacle at the same stop. Fly automatically only after clearing the obstacle. Stops 3, 6 and 9 require three hits. Ten flights lead to Earth.
+- Keep web and Android gameplay identical, offline-capable and lightweight. Prefer modular JavaScript without a framework.
+
+## Current release
+
+Version 2.6.0, Android version code 6, web cache orbit-v21. Gameplay commit edb7ac5. [Play](https://av-maslov.github.io/math-game/) · [Repository](https://github.com/av-maslov/math-game)
+
+- Modes include Campaign, Survival, Time Attack, Training and Daily Mission. Modes → Flight log provides replay, equipment and short flights. Parent dashboard shows local results.
+- Eight formats cover basic operations, remainders, missing numbers, comparison and correcting an error. Two misses reveal an animated grouping diagram. Review intervals are three minutes, one day and four days. Mastery tracks separate operations and individual facts.
+- Planet challenges share the three-choice interface. Equipment changes star bonuses. Secret raids depend on streaks. Best ratings persist across replays.
+- Progress is local to the browser or installation. Preserve existing saves when updating the schema. No cloud synchronization.
+
+## Code map
+
+- app.js handles navigation and dialogs. language.js translates text nodes. lessons.js and missions.js own their screens.
+- exercises.js generates tasks. progress.js handles scoring and progression. storage.js persists orbitProgress. guide.js renders worked examples.
+- clock.js pauses scheduled events for menus and background tabs. flight.js, effects.js and audio.js handle cockpit transitions and feedback.
+- index.html loads space.css and retro.css. sw.js caches versioned assets. Keep module imports, stylesheet references and service worker versions synchronized.
+- build_offline.py inlines modules in dependency order. Register new modules there and in sw.js. Use single-line imports and supported exports. Avoid duplicate top-level names in the combined script.
+
+## Build and verification
+
+1. Run npm ci and npm test with Node 22 or later.
+2. Run python3 build_offline.py and commit the regenerated orbit.html. Never hand-edit it.
+3. Install Python Playwright and its Chromium browser, then run python3 tests/browser.py from the repository root. Set CHROMIUM to a system Chromium path if needed. Set GAME_URL to the deployed URL with trailing slash for live checks.
+4. For Android run npm run build:android followed by ./gradlew assembleDebug inside android with JDK 21 and Android SDK 35. Verify with apksigner and compare assets/public/index.html in the APK with orbit.html. Debug builds may use different keys across machines.
+5. For authorized releases push main and main:gh-pages together. Check Pages, Game tests and Android APK workflows. Verify the deployed version before reporting success.
+
+## Validation and open work
+
+- Local tests passed for math generation, balanced ranks, review persistence, campaign progression, replay and repetition. Chromium completed both the modular web and bundled offline campaigns, including reload, timer pause and Russian training.
+- Local debug APK signature verified. The embedded HTML matched orbit.html byte for byte.
+- Russian layouts inspected at 1024 × 600 and 320 × 700. A short cloud Chromium sample at 1280 × 800 averaged about 60 fps. Physical Lenovo device performance and Android installation remain unverified.
+- GitHub Actions passed for edb7ac5 (Pages 50658589326, Android 50658591162, Game tests 50658592012). The live web campaign passed. A separate direct browser visit to the hosted orbit.html timed out waiting for navigation controls. Subsequent HTTP downloads returned 200 and matched the tested local file by SHA-256.

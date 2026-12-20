@@ -1,0 +1,1 @@
+Read memory.md before working on Orbit Math. Update it when project decisions, implementation, verification results or outstanding issues change. Keep it accurate, concise and safe for a public repository. Never include credentials, player data or private conversation details.
