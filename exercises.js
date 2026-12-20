@@ -25,15 +25,17 @@ export function lessonProblem(mode){
  }
  return pick('lesson'+mode,options)
 }
-export function exercise(mode,round){
- const options=[]
- for(let count=2+round;count<=5+round;count++){
-  for(let q=2+round;q<=5+round;q++){
-   const r=mode===0?0:mode===1?randomInt(count):1+randomInt(count-1)
-   options.push({count,q,r,total:q*count+r})
-  }
+export function tripProblem(planet,armed){
+ const count=2+randomInt(Math.min(8,3+planet))
+ const q=2+randomInt(Math.min(11,4+planet))
+ if(armed ? planet%2===0 : planet%3===0){
+  return {prompt:`${count} × ${q} = ?`,answer:count*q,hint:'Add the same group repeatedly.'}
  }
- return pick('mission'+mode,options)
+ const remainder=!armed&&planet>=2&&planet%2===0
+ const r=remainder?1+randomInt(count-1):0
+ const total=count*q+r
+ return {prompt:`${total} ÷ ${count} = ?`,answer:remainder?r:q,remainder,
+  hint:remainder?'Find what is left after making equal groups.':'Find the number that gives the total when multiplied by the divisor.'}
 }
 export function choices(q){
   const targets=[q-1,q,q+1,q+2]

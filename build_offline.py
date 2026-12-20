@@ -12,14 +12,16 @@ def inline_module(name):
     source = re.sub(r"^(import .*|export \{.*)$", "", source, flags=re.M)
     return source.replace("export function ", "function ")
 
-modules = ["ui", "effects", "exercises", "lessons", "missions", "language", "app"]
+modules = ["ui", "audio", "flight", "effects", "exercises", "lessons", "missions", "language", "app"]
 code = "\n".join(map(inline_module, modules))
 code = code.split("if('serviceWorker' in navigator")[0]
 html = re.sub(r'<a href="orbit.html".*?</a>', '', read("index.html"))
-html = re.sub(r'<link rel="stylesheet" href="space.css[^"]*">', lambda _: "<style>"+read("space.css")+"</style>", html)
+for stylesheet in ("space.css", "retro.css"):
+    html = re.sub(r'<link rel="stylesheet" href="' + stylesheet + r'[^"]*">',
+                  lambda _: "<style>"+read(stylesheet)+"</style>", html)
 html = re.sub(r'<script type="module" src="app.js[^"]*">', lambda _: '<script>(()=>{\n'+code+'\n})()', html)
-for name in ["bold.ttf","heavy.ttf","russo.ttf","orbit.webp"]:
-    mime = "image/webp" if name.endswith("webp") else "font/ttf"
+for name, mime in (("bold.woff2", "font/woff2"), ("heavy.woff2", "font/woff2"),
+                   ("russo.woff2", "font/woff2"), ("stars.svg", "image/svg+xml")):
     encoded = b64encode((base / name).read_bytes()).decode()
     html = html.replace(name, f"data:{mime};base64,{encoded}")
 html += "<!--"+read("OFL.txt")+read("Russo-OFL.txt")+"-->"

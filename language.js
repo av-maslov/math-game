@@ -1,6 +1,15 @@
 import {$} from './ui.js'
 export function setupLanguage(isSoundOn){
 const words={
+ 'Space mission':'Космическая миссия','Unlock the weapon':'Открой оружие','Weapon unlocked':'Оружие открыто',
+ 'Course cleared':'Путь свободен','Earth reached!':'Земля достигнута!','Try again':'Попробуй ещё',
+ 'Pulse laser':'Импульсный лазер','Ion blaster':'Ионный бластер','Plasma cannon':'Плазменная пушка',
+ 'Starlight beam':'Звёздный луч','Comet blaster':'Кометный бластер','Quasar cannon':'Пушка «Квазар»',
+ 'Aurora ray':'Луч «Аврора»','Solar lance':'Солнечное копьё',
+ 'Photon beam':'Фотонный луч','Nova laser':'Лазер «Нова»',
+ 'Add the same group repeatedly.':'Сложи равные группы.',
+ 'Find what is left after making equal groups.':'Найди остаток после деления на равные группы.',
+ 'Find the number that gives the total when multiplied by the divisor.':'Найди число, которое при умножении на делитель даёт исходное число.',
  'Trip stars':'Звёзды за полёт',
  New:'Ещё',
  Solara:"Солара",Ember:"Эмбер",Glacia:"Глация",Zephyr:"Зефир","Terra Nova":"Терра Нова",Aurelia:"Аврелия",Cobalt:"Кобальт",Lyra:"Лира",Viridia:"Виридия",Indigo:"Индиго",Helios:"Гелиос",Opal:"Опал",Rubra:"Рубра",Cirrus:"Циррус",Vesper:"Веспер",Earth:"Земля",
@@ -54,6 +63,7 @@ function translateNode(node){
  if(node.data!==value)node.data=value
 }
 function accessibility(){
+ $('tripMap').ariaLabel=russian?'Карта пути':'Trip progress'
  const link=$('download')
  if(link)link.title=link.ariaLabel=russian?'Скачать игру':'Download game'
  $('sound').ariaLabel=russian?(isSoundOn()?'Выключить звук':'Включить звук'):(isSoundOn()?'Mute':'Unmute')

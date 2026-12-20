@@ -1,0 +1,49 @@
+/* Arcade skin and persistent background shared by the two game modes. */
+:root{--line:#57447f;--cyan:#78ffe4;--gold:#ffdf75}
+body{background:#100d25;color:#faf3ff}
+header{background:#17112c;border-bottom:3px solid #4d3b73}
+.brand{font-style:normal;text-shadow:3px 3px #643477;letter-spacing:.11em}
+article{border:3px solid #685087;border-radius:4px;box-shadow:0 6px #080514;background:#17112c}
+button,.tabs button,.tools button,#download,nav,#console,#console input{border-radius:3px}
+nav .on,.tabs .on,.secondary,.actions button.secondary{background:#252044;border-color:#78ffe4}
+button.primary{background:#ffdf75;color:#24172a;box-shadow:0 4px #a86536}
+.scene{background:#110d27;isolation:isolate;border-color:#685087}
+.scene .pile{background:#191433;border-color:#77679c;border-radius:3px}
+.scene .question.equation,.task,.rock strong{font-family:R,monospace;text-shadow:3px 3px #4e275e}
+.scene .question.equation,.task{font-size:clamp(34px,6vw,57px)}
+.scene .question.equation{height:65px}
+.mission>:not(#arena):not(.spaceLayers):not(#tripMap){display:none}
+.scene>.spaceLayers{display:block;position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.starfield{position:absolute;inset:0 -180px 0 0;background-image:url("stars.svg");background-size:180px 130px;animation:starTravel 9s linear infinite}
+.starfield.distant{opacity:.42;animation-duration:19s;background-position:47px 59px}
+@keyframes starTravel{to{transform:translateX(-180px)}}
+#flightBackdrop .world{position:absolute;right:5%;top:9%;width:min(31%,240px);height:auto;opacity:.63;image-rendering:pixelated}
+.scene:not(.mission) #flightBackdrop .world{right:1%;width:min(24%,180px);opacity:.43}
+#tripMap:not([hidden]){display:grid;position:absolute;top:8px;right:8px;width:clamp(83px,15%,155px);background:#15112beb;border:2px solid #78649c;padding:3px 5px;text-align:right;z-index:2;pointer-events:none}
+#tripMap svg{width:100%;display:block}
+#tripMap polyline{fill:none;stroke:#846bad;stroke-width:2}
+#tripMap circle{fill:#4a3b6d;stroke:#d2a7ff;stroke-width:1}
+#tripMap .visited{fill:#78ffe4}
+#tripMap .here{fill:#ffdf75;stroke:#fff4ab;stroke-width:2}
+#tripMap b{font:13px R;color:#ffdf75}
+#arena:not([hidden]){position:relative;gap:12px;padding:24px 12px 8px;isolation:isolate}
+#arena::before,#arena::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+#arena::before{background:#685087;clip-path:polygon(0 0,9% 0,3.8% 85%,27% 100%,0 100%,0 0,100% 0,100% 100%,73% 100%,96.2% 85%,91% 0,100% 0)}
+#arena::after{background:#211834;clip-path:polygon(0 0,7.8% 0,3% 86%,25% 100%,0 100%,0 0,100% 0,100% 100%,75% 100%,97% 86%,92.2% 0,100% 0)}
+.phase{font-family:monospace;text-transform:uppercase;letter-spacing:.08em;color:#78ffe4;font-size:clamp(13px,2vw,18px)}
+.task{background:#130d26e8;border:2px solid #9e6dcb;padding:6px 17px;color:#fff4cc}
+.missionFeedback{min-height:2em;text-align:center;color:#ffde85;font-size:clamp(13px,2vw,17px);max-width:84%}
+.rocks{gap:clamp(4px,2vw,24px)}
+.rock{width:clamp(61px,13vw,132px);animation:none}
+.rock strong{font-size:clamp(26px,4vw,47px);color:#fff4cc}
+.lock{border-radius:4px;width:62px;height:62px;border:3px solid #b58ded;background:#2c1e49;color:#e0bbff}
+.lock.unlocked{border-color:#78ffe4;color:#78ffe4}
+#console input{font-size:34px}
+.friend>svg,.item{shape-rendering:crispEdges}
+@media(max-width:500px){
+ .scene .question.equation{height:55px}
+ #arena:not([hidden]){padding-top:46px}
+ #tripMap:not([hidden]){width:82px}
+ #console{width:auto;padding:8px}
+}
+@media(prefers-reduced-motion:reduce){.starfield{animation:none}}

@@ -1,81 +1,84 @@
 import {$,button,field} from './ui.js'
-import {exercise,choices} from './exercises.js?v=15'
-import {laserBurst,showRoute} from './effects.js?v=15'
+import {tripProblem,choices} from './exercises.js?v=16'
+import {laserBurst} from './effects.js?v=16'
+import {updateFlight,tripMap} from './flight.js?v=16'
 
-export function mission(mode,round,feedback,start){
- let done=false,advance,flight
- const {count,total,q,r}=exercise(mode,round)
+const weapons=[
+ ['Pulse laser','#76faff'],['Ion blaster','#fa85f9'],['Plasma cannon','#ffce68'],
+ ['Photon beam','#83f4a1'],['Nova laser','#ff807d'],['Starlight beam','#9dafff'],
+ ['Comet blaster','#ffac64'],['Quasar cannon','#fd94c6'],['Aurora ray','#a1ffc2'],['Solar lance','#fff0ad']
+]
+
+export function mission(journey,feedback,refresh){
  const arena=$('arena')
- arena.classList.remove('success')
- const prompt=[`${total} ÷ ${count} = ?`,`Remainder of ${total} ÷ ${count}`,`${total} units • ${count} reactors`][mode]
- const meter=Array.from({length:5},(_,i)=>`<i class="${i<round?'lit':''}"></i>`).join('')
- let board
- if(mode===0){
-  const targets=choices(q)
-  board='<div class="rocks">'+targets.map((n,i)=>button(`<svg viewBox="0 0 120 120"><path fill="#465674" stroke="#90b5d5" stroke-width="3" d="M7 43L27 12 68 4 99 23 115 64 92 105 53 114 16 91Z"/><path fill="#8297b2" d="M7 43L27 12 68 4 49 24 31 30 18 61Z"/><path fill="#25344e" d="M16 91L66 91 97 64 99 23 115 64 92 105 53 114Z"/><g fill="#17283c"><circle cx="36" cy="27" r="8"/><circle cx="84" cy="86" r="10"/><circle cx="25" cy="77" r="5"/></g></svg><strong>${n}</strong>`,`fire(this,${n})`,'rock',`style="--delay:-${i*.83}s"`)).join('')+'</div>'
- }else{
-  const face=mode===1?'<div class="lock"><span>◆</span></div>':'<div class="core">ϟ</div>'
-  board=`<form id="console">${face}${mode===2?field('quotient','Units each'):''}${field('remainder',mode===1?'Access code':'Left over')}${button(mode===1?'Unlock':'Power up','','primary','type="submit"')}</form>`
- }
- arena.innerHTML=`<div class="meter">${meter}</div><div class="task">${prompt}</div>${board}`
- $('formula').textContent=''
- $('actions').innerHTML=button('Hint','clue()','secondary')
-
- if(mode){
-  $('console').onsubmit=e=>{
-   e.preventDefault()
-   if(done)return
-   if(mode===2&&Number($('quotient').value)!==q){
-    const used=Number($('quotient').value)*count
-    retry(used>total?`That needs ${used} units. Reduce the share.`:`${total-used} units still available. Give each reactor more.`,'quotient')
-   }else if(Number($('remainder').value)!==r){
-    retry(Number($('remainder').value)>=count?`The remainder must be smaller than ${count}.`:`${count} × ${q} = ${count*q}. Subtract that from ${total}.`,'remainder')
-   }else win()
-  }
-  if(mode===2)$('quotient').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('remainder').focus()}}
- }
- return {fire,clue,stop(){
-  $('subtitle').style.visibility=''
-  clearTimeout(advance)
-  clearTimeout(flight)
-  arena.replaceChildren()
- }}
-function retry(message,id){
- feedback(false);$('subtitle').textContent=message
- if(id){$(id).focus();$(id).select()}
-}
-function clue(){
- const q=Math.floor(total/count)
- $('subtitle').textContent=mode===0?`Which number times ${count} makes ${total}?`:`The largest multiple of ${count} that fits is ${count*q}. What is left from ${total}?`
-}
-function fire(rock,n){
- if(done)return
- if(n*count!==total){
-  rock.disabled=true
-  retry(`${n} × ${count} = ${n*count}. Aim for a ${n*count>total?'smaller':'larger'} number.`)
- }else{win(rock)}
-}
-function win(target=arena.querySelector('.lock,.core')){
- if(done)return
- done=true
- $('subtitle').style.visibility='hidden'
- feedback(true,mode*5+round)
- laserBurst(arena,target)
- flight=setTimeout(()=>showRoute(arena,mode*5+round+1),950)
- $('arena').classList.add('success')
- $('arena').querySelectorAll('input,button').forEach(el=>el.disabled=true)
- $('arena').querySelectorAll('i')[round].classList.add('lit')
- $('arena').querySelector('.task').textContent=round===4?'Mission complete!': ['Direct hit!','Bolt released!','Reactor online!'][mode]
- $('formula').textContent=`${total} ÷ ${count} = ${q}${r?' R '+r:''}`
-
- if(round===4&&mode<2){
-  $('actions').replaceChildren()
-  advance=setTimeout(()=>start(1,mode+1,0),3600)
- }else if(round===4){
+ const {planet,armed,problem}=journey
+ let timer,finished=false
+ updateFlight(planet)
+ tripMap(planet)
+ if(planet===10){
+  arena.innerHTML='<div class="task">Earth reached!</div>'
   $('actions').innerHTML=button('Play again','newTrip()','primary')
- }else{
-  $('actions').replaceChildren()
-  advance=setTimeout(()=>start(1,mode,round+1),3300)
+  return {stop(){}}
  }
-}
+
+ const [weapon,color]=weapons[planet]
+ const {prompt,answer}=problem
+ const asteroid='<svg viewBox="0 0 80 80" aria-hidden="true"><path fill="#35285a" stroke="#987dca" stroke-width="3" d="M7 25h8V15h13V8h24v7h14v11h8v28h-9v12H52v7H26v-8H14v-9H7Z"/><path fill="#70558e" d="M16 25h12V15h24v8H35v10H16ZM51 51h14v12H51ZM16 49h10v12H16Z"/></svg>'
+ const options=armed?choices(answer).map(n=>button(asteroid+'<strong>'+n+'</strong>',`fire(this,${n})`,'rock')).join(''):''
+ arena.innerHTML=`
+  <div class="phase">${armed?weapon:'Unlock the weapon'}</div>
+  <div class="task">${prompt}</div>
+  ${armed?`<div class="rocks">${options}</div>`:
+   `<form id="console"><div class="lock" aria-hidden="true">▣</div>${field('answer',problem.remainder?'Remainder':'Access code')}<button class="primary" type="submit">Unlock</button></form>`}
+  <div class="missionFeedback" aria-live="polite"></div>`
+ $('actions').innerHTML=button('Hint','clue()','secondary')
+ const note=arena.querySelector('.missionFeedback')
+
+ function correct(target){
+  if(finished)return
+  finished=true
+  arena.querySelectorAll('button,input').forEach(el=>el.disabled=true)
+  $('actions').replaceChildren()
+  if(!armed){
+   feedback('unlock')
+   arena.querySelector('.lock').classList.add('unlocked')
+   note.textContent='Weapon unlocked'
+   journey.armed=true
+  }else{
+   feedback('hit')
+   laserBurst(arena,target,color)
+   note.textContent='Course cleared'
+   journey.planet++
+   journey.armed=false
+   tripMap(journey.planet)
+  }
+  journey.problem=journey.planet<10?tripProblem(journey.planet,journey.armed):null
+  timer=setTimeout(refresh,armed?1000:650)
+ }
+
+ if(!armed)$('console').onsubmit=event=>{
+  event.preventDefault()
+  if(Number($('answer').value)===answer)correct()
+  else{
+   feedback('miss')
+   note.textContent='Try again'
+   $('answer').select()
+  }
+ }
+
+ return {
+  fire(target,number){
+   if(finished)return
+   if(number===answer)correct(target)
+   else{
+    target.disabled=true
+    feedback('miss')
+    note.textContent='Try again'
+   }
+  },
+  clue(){
+   note.textContent=problem.hint
+  },
+  stop(){clearTimeout(timer);arena.replaceChildren()}
+ }
 }
