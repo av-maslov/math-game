@@ -70,3 +70,90 @@ footer{border-width:1px 0 0;height:clamp(84px,12vh,118px)}
  section{width:100%}
  .stage,.equation:not(.quiz),.under{margin-inline:auto}
 }
+/* Keep the math in the brightest part of the slide. */
+body:before{opacity:.54}
+.brand{font-size:clamp(14px,1.4vw,23px);letter-spacing:.02em}
+h1{font-size:clamp(30px,3.6vw,60px)}
+section{width:min(61vw,850px);--panel:min(100%,660px)}
+p{max-width:680px}
+.equation:not(.quiz),.under{width:var(--panel)}
+.equation:not(.quiz){font-size:clamp(24px,3.4vw,52px);gap:.24em}
+.equation span:last-child{color:var(--gold)}
+.bay{aspect-ratio:1;grid-template-rows:repeat(3,minmax(0,1fr));gap:2%;padding:1.5%}
+.gem{width:75%}
+.tree,.money,.proof,.sharing,.switch,.inverse{width:var(--panel);text-align:center}
+.tree{margin-top:22px;font:clamp(18px,2.4vw,36px) Orbit}
+.level{display:flex;padding-top:6px}
+.level span{flex:1;position:relative}
+.level i{position:absolute;right:0;transform:translateX(50%);font-style:normal;color:var(--cyan)}
+.level:not(:first-child) span:before{content:'';display:block;border:solid #6087ae;border-width:0 2px 2px;border-radius:0 0 10px 10px;width:57%;height:10px;margin:0 auto 5px}
+.level:last-child{color:var(--gold)}
+.lesson1 .equation,.inverse .equation{margin-top:12px}
+.lesson2{--panel:min(100%,590px)}
+.matrix{width:min(100%,clamp(340px,52vh,540px));display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:14px auto 0}
+.lesson2 #relation,.lesson2 .under{width:100%}
+.lesson2 .equation{width:100%;font-size:clamp(23px,3.1vw,40px);margin-top:12px}
+.matrix>*{display:grid;place-items:center;font:clamp(14px,2.1vh,22px) Orbit;color:var(--cyan)}
+.matrix button{padding:0;min-height:0;min-width:0;aspect-ratio:1;border-radius:6px;background:#112439;color:#e6eeff}
+.matrix button.square{color:#bbacff;background:#342958}
+.matrix button.path{background:#224766}
+.matrix button.chosen,.matrix .axis{color:#14213a;background:var(--gold);border-radius:6px}
+.matrix button.mirror{background:var(--cyan);color:#092032}
+.matrix button:hover{box-shadow:inset 0 0 0 2px var(--cyan)}
+.money,.switch,.sharing{display:flex;justify-content:center;gap:clamp(12px,2vw,32px);margin-top:26px}
+.money>div{display:grid;place-items:center;gap:10px;color:var(--cyan);font:26px Orbit}
+.money strong{background:#153e38;border:2px solid #78d9ae;border-radius:10px;box-shadow:inset 0 0 0 5px #112c2e;width:clamp(75px,12vw,148px);padding:14px 0;color:#b1ffcf;font:clamp(23px,3vw,40px) Orbit}
+.inverse{margin-top:26px;font-size:30px;color:var(--cyan)}
+.inverse .equation{width:100%;color:white}
+.switch button{padding:0 20px;border:1px solid var(--line);font:20px Orbit;background:#102038}
+.switch button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.sharing{gap:clamp(5px,1vw,14px);align-items:center;flex-wrap:wrap}
+.sharing div{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;border:1px solid #5786ae;background:#0b1c31;padding:clamp(7px,1.3vw,20px);border-radius:12px}
+.sharing i{background:var(--cyan);width:clamp(9px,1.6vw,24px);aspect-ratio:1;clip-path:polygon(50% 0,95% 30%,80% 80%,50% 100%,20% 80%,5% 30%)}
+.sharing .left{border:1px dashed var(--gold)}
+.left i{background:var(--gold)}
+.proof{margin-top:10px;color:var(--cyan);font:clamp(19px,2vw,34px) Orbit}
+.quiz{font-size:clamp(25px,4.4vw,68px)}
+@media(orientation:landscape) and (min-width:701px){
+ .lesson2{display:grid;grid-template-columns:1fr min(60vh,42vw,570px);gap:6px 4vw;align-items:center;width:100%}
+ .lesson2 .matrix{grid-column:2;grid-row:1/6;width:100%;margin:0}
+ .lesson2 .under,.lesson2 .equation{justify-content:flex-start}
+ .lesson2 p{max-width:450px}
+ .tree,.inverse,.sharing,.money,.switch{margin-top:14px}
+ .level{padding-top:3px}.level:not(:first-child) span:before{height:7px}
+}
+@media(max-width:900px){.brand{width:170px}.brand svg{flex-shrink:0}}
+@media(max-width:700px),(orientation:portrait){
+ section{width:100%;--panel:100%}
+ .lesson2{--panel:100%}
+ body:before{opacity:.28}
+ .equation:not(.quiz){font-size:clamp(20px,6vw,39px);gap:.19em}
+ .quiz{font-size:7vw}.lesson0 .equation{font-size:5.5vw}
+ .stage{margin-top:20px}.round{min-width:35px;width:35px;height:35px;min-height:35px}
+ #steps button{min-width:22px}
+ #next{padding:0 8px;min-width:80px}
+ .under{margin-top:6px}
+}
+@media(max-width:365px){#steps button{min-width:19px}#next{font-size:13px}#back{width:42px;min-width:42px}.brand{width:145px;font-size:12px}.tools{gap:0}}
+.lesson2 .matrix{background:#030913bf;border-radius:10px}
+@media(max-width:700px){
+ main{padding-block:12px}
+ .lesson2 h1{font-size:clamp(20px,6.3vw,30px);margin:8px 0}
+ .lesson2 p{font-size:15px;line-height:1.3}
+ .lesson2 .matrix{margin-top:8px;gap:2px}
+ .lesson2 .equation{margin-top:6px}
+ .lesson2 .under{margin-top:0}
+}
+@media(max-width:700px) and (max-height:700px){
+ header{padding-block:2px}
+ footer{height:60px}
+ main{padding-block:5px}
+ h1{margin:8px 0;font-size:24px}
+ p{font-size:15px;line-height:1.3}
+ .lesson2 .kicker{display:none}
+ .money,.switch,.sharing,.equation{margin-top:12px}
+ .level{padding-top:3px}
+ .level:not(:first-child) span:before{height:6px}
+ .proof{margin-top:5px}
+ .under{margin-top:0}
+}
