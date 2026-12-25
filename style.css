@@ -266,3 +266,40 @@ main{justify-content:center;align-items:center;padding-block:12px}
  #steps button { min-width: 16px; padding-inline: 0 }
  #steps button[aria-current=true]:before { width: 14px }
 }
+
+/* Product controls shade, while an outline tracks the selected factors. */
+.matrix button,
+.matrix button.path,
+.matrix button.square,
+.matrix.demo-squares button:not(.square) {
+ background: hsl(213 61% var(--heat));
+ color: #fff;
+}
+.matrix button.path { box-shadow: inset 0 0 0 1px #88eaff }
+.matrix button.square { box-shadow: inset 0 0 0 2px #b8a9ff }
+.matrix button.chosen { background: var(--gold); color: #14213a }
+.matrix button.mirror { background: var(--cyan); color: #092032 }
+.hundred-stage { overflow: hidden; margin: 0 auto; width: min(100%, 620px); }
+.hundred {
+ display: grid;
+ grid-template-columns: repeat(10, 1fr);
+ font: clamp(13px, 3.5vh, 30px)/1.08 Orbit;
+ color: var(--cyan);
+}
+.hundred span { text-align: center }
+.hundred i { font: inherit; color: #8ba9c5; padding-left: .17em }
+.practice-hint { margin: 5px auto 0; gap: 5px }
+.practice-hint div { padding: 5px; gap: 4px }
+.practice-hint i { width: clamp(7px, 1.1vw, 14px) }
+@media(max-width:365px) {
+ #steps button { min-width: 14px }
+}
+#slide.lesson8 .equation { font-size: clamp(19px, 5vw, 52px) }
+.hundred { grid-template-columns: repeat(10, minmax(0, 1fr)) }
+@media(max-width:700px) {
+ .hundred { font-size: clamp(12px, 4.6vw, 26px) }
+}
+@media(max-width:365px) {
+ #steps button { min-width: 12px }
+ #steps button[aria-current=true]:before { width: 12px }
+}
