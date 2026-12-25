@@ -267,29 +267,55 @@ function shuffle(a){
  return a
 }
 const practiceLength=16
+const practiceKinds=10
+const practiceHistoryKey='starMathLastRound'
+let previousTasks=[]
+try{
+ const saved=JSON.parse(localStorage.getItem(practiceHistoryKey))
+ if(Array.isArray(saved))previousTasks=saved
+}catch{}
+function makeQuestion(kind,a,b,r){
+ const total=a*b
+ const sum=Array(b).fill(a).join(' + ')
+ const product=a+' × '+b+' = '+total
+ const [task,answer,check,hint]=[
+  [sum+' = ?',total,product,[b,a,0]],
+  [a+' × '+b+' = ?',total,sum+' = '+total,[b,a,0]],
+  [a+' × '+b+' = '+b+' × ?',a,product,[a,b,0]],
+  [total+' / '+a+' = ?',b,product,[a,b,0]],
+  [a+' × ? = '+total,b,total+' / '+a+' = '+b,[b,a,0]],
+  [total+' / '+b+' = ?',a,product,[b,a,0]],
+  [(total+r)+' / '+a+' = '+b+' jää ?',r,product,[a,b,r]],
+  [(total+r)+' / '+a+' = ? jää '+r,b,product,[a,b,r]],
+  [total+' / ? = '+a,b,product,[b,a,0]],
+  ['? / '+a+' = '+b,total,product,[a,b,0]]
+ ][kind]
+ const proof=kind===6||kind===7?a+' × '+b+' + '+r+' = '+(total+r):check
+ return {task,answer,check:proof,hint}
+}
 function makeSet(){
- const set=[]
- for(let i=0;i<practiceLength;i++){
-  const kind=i%8
-  const a=3+rand(3),b=2+rand(kind<2?3:7),total=a*b,r=1+rand(a-1)
-  const sum=Array(b).fill(a).join(' + ')
-  const [task,answer,check]=[
-   [sum+' = ?',total,a+' × '+b+' = '+total],
-   [a+' × '+b+' = ?',total,sum+' = '+total],
-   [a+' × '+b+' = '+b+' × ?',a,b+' × '+a+' = '+total],
-   [total+' / '+a+' = ?',b,b+' × '+a+' = '+total],
-   [a+' × ? = '+total,b,total+' / '+a+' = '+b],
-   [total+' / '+b+' = ?',a,a+' × '+b+' = '+total],
-   [(total+r)+' / '+a+' = '+b+' jää ?',r,a+' × '+b+' + '+r+' = '+(total+r)],
-   [(total+r)+' / '+a+' = ? jää '+r,b,b+' × '+a+' + '+r+' = '+(total+r)]
-  ][kind]
-  const wrong=shuffle(kind===6?Array.from({length:a},(_,k)=>k).filter(n=>n!==r):[answer-1,answer+1,answer+2,answer>2?answer-2:answer+3])
-  const hint=[
-   [b,a,0],[b,a,0],[a,b,0],[a,b,0],
-   [b,a,0],[b,a,0],[a,b,r],[a,b,r]
-  ][kind]
-  set.push({task,answer,check,hint,options:shuffle([answer,...wrong.slice(0,2)]),missed:[],done:false})
- }
+ const kinds=Array.from({length:practiceKinds},(_,kind)=>kind)
+ const order=shuffle(shuffle([...kinds]).concat(shuffle([...kinds]).slice(0,practiceLength-practiceKinds)))
+ const used=new Set(previousTasks)
+ const set=order.map(kind=>{
+  const pool=[]
+  for(let a=3;a<=9;a++){
+   for(let b=2;b<=(kind===0?5:9);b++){
+    for(let r=1;r<=(kind===6||kind===7?a-1:1);r++){
+     const candidate=makeQuestion(kind,a,b,r)
+     if(!used.has(candidate.task))pool.push(candidate)
+    }
+   }
+  }
+  const question=pool[rand(pool.length)]
+  used.add(question.task)
+  const {answer,hint}=question
+  const wrong=kind===6?Array.from({length:hint[0]},(_,k)=>k).filter(n=>n!==answer):
+   [answer-1,answer+1,answer+2,answer>2?answer-2:answer+3]
+  return {...question,options:shuffle([answer,...shuffle(wrong).slice(0,2)]),missed:[],done:false}
+ })
+ previousTasks=set.map(question=>question.task)
+ try{localStorage.setItem(practiceHistoryKey,JSON.stringify(previousTasks))}catch{}
  return set
 }
 function showPracticeHint([groups,each,leftover]){
@@ -317,7 +343,7 @@ function renderPractice(){
  }
  const q=questions[round]
  $('slide').innerHTML='<div class="kicker" aria-label="Номер задания">'+String(round+1).padStart(2,'0')+' / '+practiceLength+'</div>'+
-  equation(q.done?q.task.replace('?',q.answer):q.task,'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
+  equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
  $('next').innerHTML=(round===practiceLength-1?'Готово':'Далее')+' <span>→</span>'
  $('feedback').textContent=q.done?q.check:''
