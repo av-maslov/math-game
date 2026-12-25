@@ -81,10 +81,24 @@ function moneySlide(){
 function inverseSlide(){
  return '<div class="inverse">'+equation('5 × 3 = 15')+'<div>↓</div>'+equation('15 / 3 = 5')+equation('15 / 5 = 3')+'</div>'
 }
+function remainderLine(step,quotient,remainder){
+ const limit=(quotient+1)*step
+ const marks=Array.from({length:quotient+2},(_,index)=>index*step)
+ marks.push(17)
+ marks.sort((a,b)=>a-b)
+ const ticks=marks.map(value=>'<span style="left:'+(100*value/limit)+'%"'+
+ (value===17?' class="remainder-end"':'')+'>'+value+'</span>').join('')
+ return '<div class="number-line remainder-line" role="img" aria-label="'+
+ quotient+' прыжка по '+step+' и остаток '+remainder+'">'+
+ '<div class="hops" style="grid-template-columns:repeat('+quotient+', '+(100*step/limit)+'%) '+(100*remainder/limit)+'%">'+
+ '<i></i>'.repeat(quotient)+'<i class="remainder-hop"></i></div>'+
+ '<div class="ticks">'+ticks+'</div></div>'
+}
 function remainderSlide(){
  const q=Math.floor(17/divisor),r=17%divisor
  return '<div class="switch">'+[3,5].map(d=>'<button data-d="'+d+'" aria-pressed="'+(d===divisor)+'">17 / '+d+'</button>').join('')+'</div>'+
  '<div class="sharing">'+repeat(divisor,()=>'<div>'+repeat(q,()=>'<i></i>')+'</div>')+'<div class="left">'+repeat(r,()=>'<i></i>')+'</div></div>'+
+ remainderLine(divisor,q,r)+
  '<div class="reveal-result">'+equation('17 / '+divisor+' = '+q+' jää '+r)+'</div><div class="proof">'+q+' × '+divisor+' + '+r+' = 17</div>'
 }
 function arraySlide(){
@@ -204,7 +218,7 @@ function animateSlide(){
  else if(lesson===7)animateNumberLine(reveal)
  else if(lesson===8)animateHundred()
  else{
-  predict(document.querySelector('.reveal-result'),'17 / '+divisor+' = ?',2350)
+  predict(document.querySelector('.reveal-result'),'17 / '+divisor+' = ?',3100)
   const sharing=document.querySelector('.sharing')
   const bounds=sharing.getBoundingClientRect()
   const dots=[...sharing.querySelectorAll('i')]
@@ -216,7 +230,10 @@ function animateSlide(){
    const delay=index<15?(index%Math.floor(17/divisor)*divisor+Math.floor(index/Math.floor(17/divisor)))*85:15*85
    dot.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],{duration:420,delay:620+delay,fill:'backwards',easing:'ease-in-out'})
   }
-  reveal(document.querySelector('.proof'),2450)
+  document.querySelectorAll('.remainder-line .hops i').forEach((hop,index)=>{
+   reveal(hop,1250+index*290,6)
+  })
+  reveal(document.querySelector('.proof'),3100)
  }
 }
 function renderLesson(){
@@ -256,22 +273,22 @@ function makeSet(){
   const kind=i%8
   const a=3+rand(3),b=2+rand(kind<2?3:7),total=a*b,r=1+rand(a-1)
   const sum=Array(b).fill(a).join(' + ')
-  const [title,task,answer,check]=[
-   ['Сложение',sum+' = ?',total,a+' × '+b+' = '+total],
-   ['Умножение',a+' × '+b+' = ?',total,sum+' = '+total],
-   ['Перестановка',a+' × '+b+' = '+b+' × ?',a,b+' × '+a+' = '+total],
-   ['Поровну',total+' / '+a+' = ?',b,b+' × '+a+' = '+total],
-   ['Найди множитель',a+' × ? = '+total,b,total+' / '+a+' = '+b],
-   ['Деление',total+' / '+b+' = ?',a,a+' × '+b+' = '+total],
-   ['Найди остаток',(total+r)+' / '+a+' = '+b+' jää ?',r,a+' × '+b+' + '+r+' = '+(total+r)],
-   ['Деление с остатком',(total+r)+' / '+a+' = ? jää '+r,b,b+' × '+a+' + '+r+' = '+(total+r)]
+  const [task,answer,check]=[
+   [sum+' = ?',total,a+' × '+b+' = '+total],
+   [a+' × '+b+' = ?',total,sum+' = '+total],
+   [a+' × '+b+' = '+b+' × ?',a,b+' × '+a+' = '+total],
+   [total+' / '+a+' = ?',b,b+' × '+a+' = '+total],
+   [a+' × ? = '+total,b,total+' / '+a+' = '+b],
+   [total+' / '+b+' = ?',a,a+' × '+b+' = '+total],
+   [(total+r)+' / '+a+' = '+b+' jää ?',r,a+' × '+b+' + '+r+' = '+(total+r)],
+   [(total+r)+' / '+a+' = ? jää '+r,b,b+' × '+a+' + '+r+' = '+(total+r)]
   ][kind]
   const wrong=shuffle(kind===6?Array.from({length:a},(_,k)=>k).filter(n=>n!==r):[answer-1,answer+1,answer+2,answer>2?answer-2:answer+3])
   const hint=[
    [b,a,0],[b,a,0],[a,b,0],[a,b,0],
    [b,a,0],[b,a,0],[a,b,r],[a,b,r]
   ][kind]
-  set.push({title,task,answer,check,hint,options:shuffle([answer,...wrong.slice(0,2)]),missed:[],done:false})
+  set.push({task,answer,check,hint,options:shuffle([answer,...wrong.slice(0,2)]),missed:[],done:false})
  }
  return set
 }
@@ -299,7 +316,7 @@ function renderPractice(){
   return
  }
  const q=questions[round]
- $('slide').innerHTML='<div class="kicker">Практика '+String(round+1).padStart(2,'0')+' / '+practiceLength+'</div><h1>'+q.title+'</h1>'+
+ $('slide').innerHTML='<div class="kicker" aria-label="Номер задания">'+String(round+1).padStart(2,'0')+' / '+practiceLength+'</div>'+
   equation(q.done?q.task.replace('?',q.answer):q.task,'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
  $('next').innerHTML=(round===practiceLength-1?'Готово':'Далее')+' <span>→</span>'

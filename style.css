@@ -303,3 +303,25 @@ main{justify-content:center;align-items:center;padding-block:12px}
  #steps button { min-width: 12px }
  #steps button[aria-current=true]:before { width: 12px }
 }
+
+#slide .remainder-line {
+ margin: clamp(10px, 3vh, 28px) auto 0;
+}
+.remainder-line .hops { align-items: end }
+.remainder-line .hops i { height: clamp(17px, 4vh, 40px) }
+.remainder-line .hops .remainder-hop {
+ height: clamp(9px, 2vh, 20px);
+ border-color: var(--gold);
+}
+.remainder-line .remainder-hop:after { border-color: var(--gold) }
+.remainder-line .ticks { height: 31px }
+.remainder-line .ticks span {
+ position: absolute;
+ font-size: clamp(11px, 2.4vw, 18px);
+}
+.remainder-line .remainder-end { color: var(--gold) }
+.remainder-line .ticks span:before { background: var(--cyan) }
+.remainder-line .ticks .remainder-end:before { background: var(--gold) }
+#slide.lesson5 .equation { margin-top: 5px }
+#slide.lesson5 .sharing { margin-top: 10px }
+#slide.lesson5 .sharing div { padding-block: clamp(6px, 1.4vh, 14px) }
