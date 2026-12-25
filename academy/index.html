@@ -349,10 +349,10 @@ main{justify-content:center;align-items:center;padding-block:12px}
  #slide .hundred{font-size:clamp(16px,4.1vh,38px)}
  #slide.lesson2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:center;column-gap:clamp(14px,4vw,56px)}
  #slide.lesson2 h1{grid-column:1/-1}
- #slide.lesson2 .matrix{grid-column:1;grid-row:2/4;width:min(100%,calc(90svh - 170px),680px);margin-inline:auto 0}
- #slide.lesson2 #relation{grid-column:2;grid-row:2}
+ #slide.lesson2 .matrix{grid-column:1;grid-row:1/3;width:min(100%,calc(90svh - 170px),680px);margin-inline:auto 0}
+ #slide.lesson2 #relation{grid-column:2;grid-row:1}
  #slide.lesson2 .equation{font-size:clamp(21px,3.5vw,56px)}
- #slide.lesson2 .under{grid-column:2;grid-row:3}
+ #slide.lesson2 .under{grid-column:2;grid-row:2}
  #slide.lesson5 .sharing i{width:clamp(12px,2vw,28px)}
  #slide.training .quiz{font-size:clamp(35px,8vw,108px);margin:12px 0 18px}
  #slide.training .long-equation{font-size:clamp(28px,5.4vw,75px)}
@@ -391,6 +391,65 @@ main{justify-content:center;align-items:center;padding-block:12px}
 </header>
 <main><section id="slide" aria-label="Задание"></section></main>
 <footer><button id="back" aria-label="Назад">←</button><div id="steps"></div><button id="next"></button></footer>
+<script>function shuffle(a,random=Math.random){
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}
+ return a
+}
+const practiceLength=16
+const practiceKinds=10
+function makeQuestion(kind,a,b,r){
+ const total=a*b
+ const sum=Array(b).fill(a).join(' + ')
+ const product=a+' × '+b+' = '+total
+ const [task,answer,check,hint]=[
+  [sum+' = ?',total,product,[b,a,0]],
+  [a+' × '+b+' = ?',total,sum+' = '+total,[b,a,0]],
+  [a+' × '+b+' = '+b+' × ?',a,product,[a,b,0]],
+  [total+' / '+a+' = ?',b,product,[a,b,0]],
+  [a+' × ? = '+total,b,total+' / '+a+' = '+b,[b,a,0]],
+  [total+' / '+b+' = ?',a,product,[b,a,0]],
+  [(total+r)+' / '+a+' = '+b+' jää ?',r,product,[a,b,r]],
+  [(total+r)+' / '+a+' = ? jää '+r,b,product,[a,b,r]],
+  [total+' / ? = '+a,b,product,[b,a,0]],
+  ['? / '+a+' = '+b,total,product,[a,b,0]]
+ ][kind]
+ const proof=kind===6||kind===7?a+' × '+b+' + '+r+' = '+(total+r):check
+ return {task,answer,check:proof,hint}
+}
+
+function generateRound(previous=[],random=Math.random){
+ const kinds=Array.from({length:practiceKinds},(_,kind)=>kind)
+ const order=shuffle(kinds.concat(shuffle([...kinds],random).slice(0,practiceLength-practiceKinds)),random)
+ const used=new Set(previous)
+ return order.map(kind=>{
+  const pool=[]
+  for(let a=3;a<=9;a++){
+   for(let b=2;b<=(kind===0?5:9);b++){
+    for(let r=1;r<=(kind===6||kind===7?a-1:1);r++){
+     if(!used.has(makeQuestion(kind,a,b,r).task))pool.push([kind,a,b,r])
+    }
+   }
+  }
+  const parameters=pool[Math.floor(random()*pool.length)]
+  used.add(makeQuestion(...parameters).task)
+  return parameters
+ })
+}
+function practiceQuestion(parameters){
+ const [kind,a,b,r]=parameters
+ const question=makeQuestion(kind,a,b,r)
+ const {answer}=question
+ const wrong=kind===6?Array.from({length:a},(_,index)=>index).filter(n=>n!==answer):
+  [answer-1,answer+1,answer+2,answer>2?answer-2:answer+3]
+ return {...question,options:shuffle([answer,...shuffle(wrong).slice(0,2)]),missed:[],done:false}
+}
+function validParameters(item){
+ if(!Array.isArray(item)||item.length!==4||!item.every(Number.isInteger))return false
+ const [kind,a,b,r]=item
+ return kind>=0&&kind<practiceKinds&&a>=3&&a<=9&&b>=2&&b<=(kind===0?5:9)&&r>=1&&r<a
+}
+if(typeof module!=='undefined')module.exports={generateRound,makeQuestion}
+</script>
 <script>const $=id=>document.getElementById(id)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const cue=new Audio('data:audio/mpeg;base64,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')
@@ -633,7 +692,8 @@ function renderLesson(){
  stopDemo()
  setStage()
  const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide,hundredSlide]
- $('slide').innerHTML='<h1>'+titles[lesson]+'</h1>'+draw[lesson]()+
+ $('slide').ariaLabel=titles[lesson]
+ $('slide').innerHTML=draw[lesson]()+
  '<div class="under"><button class="inline" id="replay">'+replay+'Повторить</button></div>'
  if(lesson===0){
   $('less').onclick=()=>{groups--;go(lesson)}
@@ -653,60 +713,21 @@ function renderLesson(){
  if(lesson===titles.length-1)$('next').innerHTML='Практика <span>→</span>'
  animateSlide()
 }
-function go(i){practice=false;lesson=i;renderLesson();play()}
-function rand(n){return Math.floor(Math.random()*n)}
-function shuffle(a){
- for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[j],a[i]]=[a[i],a[j]]}
- return a
-}
-const practiceLength=16
-const practiceKinds=10
+function go(i){pendingPractice=null;practice=false;lesson=i;renderLesson();play()}
 const practiceHistoryKey='starMathLastRound'
 let previousTasks=[]
 try{
  const saved=JSON.parse(localStorage.getItem(practiceHistoryKey))
  if(Array.isArray(saved))previousTasks=saved
 }catch{}
-function makeQuestion(kind,a,b,r){
- const total=a*b
- const sum=Array(b).fill(a).join(' + ')
- const product=a+' × '+b+' = '+total
- const [task,answer,check,hint]=[
-  [sum+' = ?',total,product,[b,a,0]],
-  [a+' × '+b+' = ?',total,sum+' = '+total,[b,a,0]],
-  [a+' × '+b+' = '+b+' × ?',a,product,[a,b,0]],
-  [total+' / '+a+' = ?',b,product,[a,b,0]],
-  [a+' × ? = '+total,b,total+' / '+a+' = '+b,[b,a,0]],
-  [total+' / '+b+' = ?',a,product,[b,a,0]],
-  [(total+r)+' / '+a+' = '+b+' jää ?',r,product,[a,b,r]],
-  [(total+r)+' / '+a+' = ? jää '+r,b,product,[a,b,r]],
-  [total+' / ? = '+a,b,product,[b,a,0]],
-  ['? / '+a+' = '+b,total,product,[a,b,0]]
- ][kind]
- const proof=kind===6||kind===7?a+' × '+b+' + '+r+' = '+(total+r):check
- return {task,answer,check:proof,hint}
-}
-function makeSet(){
- const kinds=Array.from({length:practiceKinds},(_,kind)=>kind)
- const order=shuffle(shuffle([...kinds]).concat(shuffle([...kinds]).slice(0,practiceLength-practiceKinds)))
- const used=new Set(previousTasks)
- const set=order.map(kind=>{
-  const pool=[]
-  for(let a=3;a<=9;a++){
-   for(let b=2;b<=(kind===0?5:9);b++){
-    for(let r=1;r<=(kind===6||kind===7?a-1:1);r++){
-     const candidate=makeQuestion(kind,a,b,r)
-     if(!used.has(candidate.task))pool.push(candidate)
-    }
-   }
-  }
-  const question=pool[rand(pool.length)]
-  used.add(question.task)
-  const {answer,hint}=question
-  const wrong=kind===6?Array.from({length:hint[0]},(_,k)=>k).filter(n=>n!==answer):
-   [answer-1,answer+1,answer+2,answer>2?answer-2:answer+3]
-  return {...question,options:shuffle([answer,...shuffle(wrong).slice(0,2)]),missed:[],done:false}
- })
+function makeSet(daily){
+ let parameters=generateRound(previousTasks)
+ if(daily?.length===practiceLength&&daily.every(validParameters)){
+  const tasks=daily.map(item=>makeQuestion(...item).task)
+  const used=new Set(previousTasks)
+  if(new Set(tasks).size===practiceLength&&tasks.every(task=>!used.has(task)))parameters=daily
+ }
+ const set=parameters.map(practiceQuestion)
  previousTasks=set.map(question=>question.task)
  try{localStorage.setItem(practiceHistoryKey,JSON.stringify(previousTasks))}catch{}
  return set
@@ -728,9 +749,10 @@ function renderPractice(){
  stopDemo()
  practice=true
  setStage()
+ $('slide').ariaLabel='Практика'
  $('steps').innerHTML='<span>★ '+score+' / '+practiceLength+'</span>'
  if(round===practiceLength){
-  $('slide').innerHTML='<h1>Все задания решены!</h1><div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
+  $('slide').innerHTML='<div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
   $('next').textContent='Ещё раз'
   return
  }
@@ -757,7 +779,29 @@ function renderPractice(){
   }
  }
 }
-function newPractice(){questions=makeSet();round=score=0;renderPractice()}
+const dailyUrl='https://raw.githubusercontent.com/av-maslov/math-game/academy-daily/daily.json'
+let pendingPractice=null
+let lastDailyDate=''
+async function loadDaily(date){
+ if(location.hostname!=='av-maslov.github.io')return
+ try{
+  const response=await fetch(dailyUrl,{signal:AbortSignal.timeout(1500)})
+  if(response.ok)return (await response.json())?.[date]
+ }catch{}
+}
+async function newPractice(){
+ if(pendingPractice)return
+ const request={}
+ pendingPractice=request
+ const date=new Date().toISOString().slice(0,10)
+ const daily=lastDailyDate===date?undefined:await loadDaily(date)
+ if(pendingPractice!==request)return
+ pendingPractice=null
+ lastDailyDate=date
+ questions=makeSet(daily)
+ round=score=0
+ renderPractice()
+}
 $('learn').onclick=()=>go(lesson)
 $('practice').onclick=()=>{play();if(questions.length)renderPractice();else newPractice()}
 $('back').onclick=()=>{
