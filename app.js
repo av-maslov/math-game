@@ -25,7 +25,6 @@ $('expand').onclick=async()=>{
 }
 
 const gem='<svg aria-hidden="true" class="gem" viewBox="0 0 38 48"><use href="#gem"/></svg>'
-const replay='<svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>'
 const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком','Поворот прямоугольника','Равные прыжки','Сто двоек']
 let lesson=0,groups=3,divisor=3,row=2,col=8,practice=false,round=0,questions=[],score=0
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
@@ -39,6 +38,7 @@ function equation(text,extra=''){
 function setStage(){
  $('learn').setAttribute('aria-pressed',!practice)
  $('practice').setAttribute('aria-pressed',practice)
+ $('replay').hidden=practice
  $('back').disabled=!practice&&lesson===0
  $('next').disabled=false
  $('next').innerHTML='Далее <span>→</span>'
@@ -241,8 +241,7 @@ function renderLesson(){
  setStage()
  const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide,hundredSlide]
  $('slide').ariaLabel=titles[lesson]
- $('slide').innerHTML=draw[lesson]()+
- '<div class="under"><button class="inline" id="replay">'+replay+'Повторить</button></div>'
+ $('slide').innerHTML=draw[lesson]()
  if(lesson===0){
   $('less').onclick=()=>{groups--;go(lesson)}
   $('more').onclick=()=>{groups++;go(lesson)}
@@ -298,14 +297,15 @@ function renderPractice(){
  practice=true
  setStage()
  $('slide').ariaLabel='Практика'
- $('steps').innerHTML='<span>★ '+score+' / '+practiceLength+'</span>'
+ $('steps').replaceChildren()
  if(round===practiceLength){
   $('slide').innerHTML='<div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
   $('next').textContent='Ещё раз'
   return
  }
  const q=questions[round]
- $('slide').innerHTML='<div class="kicker" aria-label="Номер задания">'+String(round+1).padStart(2,'0')+' / '+practiceLength+'</div>'+
+ $('slide').innerHTML='<div class="practice-stats"><span aria-label="Номер задания">'+String(round+1).padStart(2,'0')+' / '+practiceLength+'</span>'+
+  '<span class="practice-score" aria-label="Верно с первой попытки" role="status">★ '+score+'</span></div>'+
   equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
  $('next').innerHTML=(round===practiceLength-1?'Готово':'Далее')+' <span>→</span>'

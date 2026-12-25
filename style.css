@@ -366,3 +366,44 @@ main{justify-content:center;align-items:center;padding-block:12px}
  #slide.lesson5 .sharing i{width:clamp(10px,2.7vh,17px)}
  #slide.lesson5 .proof{margin-top:4px}
 }
+
+footer { position: relative; padding-bottom: 15px }
+.footer-controls { display: flex; align-items: center; gap: 8px }
+#replay {
+ display: grid;
+ place-items: center;
+ border: 1px solid var(--line);
+ border-radius: 50%;
+ color: var(--cyan);
+ background: #08111ed9;
+}
+#replay svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+#build-info {
+ position: absolute;
+ inset: auto 0 3px;
+ text-align: center;
+ color: #9aabc2;
+ font: 11px/1.2 monospace;
+ pointer-events: none;
+}
+#build-info:empty { display: none }
+.practice-stats {
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ gap: 20px;
+ color: #bacbe0;
+ font: 600 clamp(15px, 2.2vw, 21px)/1.25 system-ui, sans-serif;
+}
+.practice-score { color: var(--gold) }
+@media(max-width:420px) {
+ .footer-controls { gap: 4px }
+ #steps button { min-width: 14px; padding-inline: 0 }
+ #steps button[aria-current=true]:before { width: 13px }
+}
+@media(max-width:365px) {
+ footer { padding-inline: 7px }
+ #back,#replay { min-width: 34px; width: 34px; min-height: 39px; height: 39px }
+ #steps button { min-width: 12px }
+ #next { font-size: 12px; padding-inline: 5px }
+}

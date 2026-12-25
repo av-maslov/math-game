@@ -22,7 +22,12 @@
 <button id="expand" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
 </header>
 <main><section id="slide" aria-label="Задание"></section></main>
-<footer><button id="back" aria-label="Назад">←</button><div id="steps"></div><button id="next"></button></footer>
+<footer>
+<div class="footer-controls"><button id="back" aria-label="Назад">←</button>
+<button id="replay" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button></div>
+<div id="steps"></div><button id="next"></button>
+<small id="build-info"></small>
+</footer>
 <script src="practice.js"></script>
 <script src="app.js"></script>
 </body></html>
