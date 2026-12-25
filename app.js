@@ -240,7 +240,8 @@ function renderLesson(){
  stopDemo()
  setStage()
  const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide,hundredSlide]
- $('slide').innerHTML='<h1>'+titles[lesson]+'</h1>'+draw[lesson]()+
+ $('slide').ariaLabel=titles[lesson]
+ $('slide').innerHTML=draw[lesson]()+
  '<div class="under"><button class="inline" id="replay">'+replay+'Повторить</button></div>'
  if(lesson===0){
   $('less').onclick=()=>{groups--;go(lesson)}
@@ -260,60 +261,21 @@ function renderLesson(){
  if(lesson===titles.length-1)$('next').innerHTML='Практика <span>→</span>'
  animateSlide()
 }
-function go(i){practice=false;lesson=i;renderLesson();play()}
-function rand(n){return Math.floor(Math.random()*n)}
-function shuffle(a){
- for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[j],a[i]]=[a[i],a[j]]}
- return a
-}
-const practiceLength=16
-const practiceKinds=10
+function go(i){pendingPractice=null;practice=false;lesson=i;renderLesson();play()}
 const practiceHistoryKey='starMathLastRound'
 let previousTasks=[]
 try{
  const saved=JSON.parse(localStorage.getItem(practiceHistoryKey))
  if(Array.isArray(saved))previousTasks=saved
 }catch{}
-function makeQuestion(kind,a,b,r){
- const total=a*b
- const sum=Array(b).fill(a).join(' + ')
- const product=a+' × '+b+' = '+total
- const [task,answer,check,hint]=[
-  [sum+' = ?',total,product,[b,a,0]],
-  [a+' × '+b+' = ?',total,sum+' = '+total,[b,a,0]],
-  [a+' × '+b+' = '+b+' × ?',a,product,[a,b,0]],
-  [total+' / '+a+' = ?',b,product,[a,b,0]],
-  [a+' × ? = '+total,b,total+' / '+a+' = '+b,[b,a,0]],
-  [total+' / '+b+' = ?',a,product,[b,a,0]],
-  [(total+r)+' / '+a+' = '+b+' jää ?',r,product,[a,b,r]],
-  [(total+r)+' / '+a+' = ? jää '+r,b,product,[a,b,r]],
-  [total+' / ? = '+a,b,product,[b,a,0]],
-  ['? / '+a+' = '+b,total,product,[a,b,0]]
- ][kind]
- const proof=kind===6||kind===7?a+' × '+b+' + '+r+' = '+(total+r):check
- return {task,answer,check:proof,hint}
-}
-function makeSet(){
- const kinds=Array.from({length:practiceKinds},(_,kind)=>kind)
- const order=shuffle(shuffle([...kinds]).concat(shuffle([...kinds]).slice(0,practiceLength-practiceKinds)))
- const used=new Set(previousTasks)
- const set=order.map(kind=>{
-  const pool=[]
-  for(let a=3;a<=9;a++){
-   for(let b=2;b<=(kind===0?5:9);b++){
-    for(let r=1;r<=(kind===6||kind===7?a-1:1);r++){
-     const candidate=makeQuestion(kind,a,b,r)
-     if(!used.has(candidate.task))pool.push(candidate)
-    }
-   }
-  }
-  const question=pool[rand(pool.length)]
-  used.add(question.task)
-  const {answer,hint}=question
-  const wrong=kind===6?Array.from({length:hint[0]},(_,k)=>k).filter(n=>n!==answer):
-   [answer-1,answer+1,answer+2,answer>2?answer-2:answer+3]
-  return {...question,options:shuffle([answer,...shuffle(wrong).slice(0,2)]),missed:[],done:false}
- })
+function makeSet(daily){
+ let parameters=generateRound(previousTasks)
+ if(daily?.length===practiceLength&&daily.every(validParameters)){
+  const tasks=daily.map(item=>makeQuestion(...item).task)
+  const used=new Set(previousTasks)
+  if(new Set(tasks).size===practiceLength&&tasks.every(task=>!used.has(task)))parameters=daily
+ }
+ const set=parameters.map(practiceQuestion)
  previousTasks=set.map(question=>question.task)
  try{localStorage.setItem(practiceHistoryKey,JSON.stringify(previousTasks))}catch{}
  return set
@@ -335,9 +297,10 @@ function renderPractice(){
  stopDemo()
  practice=true
  setStage()
+ $('slide').ariaLabel='Практика'
  $('steps').innerHTML='<span>★ '+score+' / '+practiceLength+'</span>'
  if(round===practiceLength){
-  $('slide').innerHTML='<h1>Все задания решены!</h1><div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
+  $('slide').innerHTML='<div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
   $('next').textContent='Ещё раз'
   return
  }
@@ -364,7 +327,29 @@ function renderPractice(){
   }
  }
 }
-function newPractice(){questions=makeSet();round=score=0;renderPractice()}
+const dailyUrl='https://raw.githubusercontent.com/av-maslov/math-game/academy-daily/daily.json'
+let pendingPractice=null
+let lastDailyDate=''
+async function loadDaily(date){
+ if(location.hostname!=='av-maslov.github.io')return
+ try{
+  const response=await fetch(dailyUrl,{signal:AbortSignal.timeout(1500)})
+  if(response.ok)return (await response.json())?.[date]
+ }catch{}
+}
+async function newPractice(){
+ if(pendingPractice)return
+ const request={}
+ pendingPractice=request
+ const date=new Date().toISOString().slice(0,10)
+ const daily=lastDailyDate===date?undefined:await loadDaily(date)
+ if(pendingPractice!==request)return
+ pendingPractice=null
+ lastDailyDate=date
+ questions=makeSet(daily)
+ round=score=0
+ renderPractice()
+}
 $('learn').onclick=()=>go(lesson)
 $('practice').onclick=()=>{play();if(questions.length)renderPractice();else newPractice()}
 $('back').onclick=()=>{

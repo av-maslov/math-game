@@ -343,10 +343,10 @@ main{justify-content:center;align-items:center;padding-block:12px}
  #slide .hundred{font-size:clamp(16px,4.1vh,38px)}
  #slide.lesson2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:center;column-gap:clamp(14px,4vw,56px)}
  #slide.lesson2 h1{grid-column:1/-1}
- #slide.lesson2 .matrix{grid-column:1;grid-row:2/4;width:min(100%,calc(90svh - 170px),680px);margin-inline:auto 0}
- #slide.lesson2 #relation{grid-column:2;grid-row:2}
+ #slide.lesson2 .matrix{grid-column:1;grid-row:1/3;width:min(100%,calc(90svh - 170px),680px);margin-inline:auto 0}
+ #slide.lesson2 #relation{grid-column:2;grid-row:1}
  #slide.lesson2 .equation{font-size:clamp(21px,3.5vw,56px)}
- #slide.lesson2 .under{grid-column:2;grid-row:3}
+ #slide.lesson2 .under{grid-column:2;grid-row:2}
  #slide.lesson5 .sharing i{width:clamp(12px,2vw,28px)}
  #slide.training .quiz{font-size:clamp(35px,8vw,108px);margin:12px 0 18px}
  #slide.training .long-equation{font-size:clamp(28px,5.4vw,75px)}
