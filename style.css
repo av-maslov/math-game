@@ -189,3 +189,5 @@ main{justify-content:center;align-items:center;padding-block:12px}
  #slide .under{margin-top:2px}
  #slide .equation:not(.quiz){font-size:clamp(25px,5.7vh,46px)}
 }
+.matrix.demo-squares button:not(.square){background:#112439;color:#8295ad}
+.matrix.demo-squares .axis{background:transparent;color:var(--cyan)}

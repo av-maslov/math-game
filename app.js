@@ -76,7 +76,7 @@ function highlight(x,y,animated=true){
  }
 }
 function moneySlide(){
- return '<div class="amount">15 €</div><div class="money">'+repeat(3,()=>'<div><strong>5 €</strong><span>↓</span>'+person+'</div>')+'</div>'+equation('15 / 3 = 5')
+ return '<div class="amount">15 €</div><div class="money">'+repeat(3,()=>'<div><strong>5 €</strong><span>↓</span>'+person+'</div>')+'</div>'+'<div class="reveal-result">'+equation('15 / 3 = 5')+'</div>'
 }
 function inverseSlide(){
  return '<div class="inverse">'+equation('5 × 3 = 15')+'<div>↓</div>'+equation('15 / 3 = 5')+equation('15 / 5 = 3')+'</div>'
@@ -85,11 +85,62 @@ function remainderSlide(){
  const q=Math.floor(17/divisor),r=17%divisor
  return '<div class="switch">'+[3,5].map(d=>'<button data-d="'+d+'" aria-pressed="'+(d===divisor)+'">17 / '+d+'</button>').join('')+'</div>'+
  '<div class="sharing">'+repeat(divisor,()=>'<div>'+repeat(q,()=>'<i></i>')+'</div>')+'<div class="left">'+repeat(r,()=>'<i></i>')+'</div></div>'+
- equation('17 / '+divisor+' = '+q+' ост. '+r)+'<div class="proof">'+q+' × '+divisor+' + '+r+' = 17</div>'
+ '<div class="reveal-result">'+equation('17 / '+divisor+' = '+q+' ост. '+r)+'</div><div class="proof">'+q+' × '+divisor+' + '+r+' = 17</div>'
+}
+// Pending reveals belong to the current demonstration only.
+const demoTimers=new Set()
+function after(delay,callback){
+ const timer=setTimeout(()=>{
+  demoTimers.delete(timer)
+  callback()
+ },delay)
+ demoTimers.add(timer)
+}
+function stopDemo(){
+ for(const timer of demoTimers)clearTimeout(timer)
+ demoTimers.clear()
+ for(const animation of $('slide').getAnimations({subtree:true}))animation.cancel()
+ document.querySelector('.matrix')?.classList.remove('demo-squares')
+}
+function animateTable(){
+ const matrix=document.querySelector('.matrix')
+ const selected=[row,col]
+ highlight(...selected,false)
+ matrix.classList.add('demo-squares')
+ $('relation').innerHTML=equation('1 × 1 · 2 × 2 · 3 × 3')
+ matrix.querySelectorAll('.square').forEach((cell,index)=>{
+  cell.animate([{backgroundColor:'#ffcf58',color:'#14213a'},{backgroundColor:'#342958',color:'#bbacff'}],
+   {duration:450,delay:index*115})
+ })
+ after(1350,()=>{
+  matrix.classList.remove('demo-squares')
+  highlight(3,5,false)
+  ;[row,col]=selected
+  $('relation').innerHTML=equation('3 + 3 + 3 + 3 + 3 = ?')
+  matrix.querySelectorAll('[data-x="3"]').forEach((cell,index)=>{
+   if(index<5)cell.animate([{backgroundColor:'#ffcf58',color:'#14213a'},{backgroundColor:'#224766',color:'#e6eeff'}],
+    {duration:430,delay:index*220})
+  })
+  after(1240,()=>$('relation').innerHTML=equation('3 + 3 + 3 + 3 + 3 = 15'))
+ })
+ after(3350,()=>{
+  highlight(...selected,false)
+  $('relation').innerHTML=equation(selected[0]+' × '+selected[1]+' = ?')
+  after(950,()=>highlight(...selected))
+ })
+ // Temporary examples must not replace the learner's selection.
+ row=selected[0]
+ col=selected[1]
+}
+function predict(container,question,delay){
+ const result=container.dataset.result??container.innerHTML
+ container.dataset.result=result
+ container.innerHTML=equation(question)
+ after(delay,()=>{container.innerHTML=result})
 }
 function animateSlide(){
  if(reduce.matches)return
- for(const a of $('slide').getAnimations({subtree:true}))a.cancel()
+ stopDemo()
  const reveal=(el,delay,y=-12,x=0)=>el.animate([{transform:'translate('+x+'px,'+y+'px)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay,fill:'backwards',easing:'ease-out'})
  const revealAll=(selector,interval)=>document.querySelectorAll(selector).forEach((el,i)=>reveal(el,i*interval))
  if(lesson===0){
@@ -99,14 +150,16 @@ function animateSlide(){
   revealAll('.level',650)
   reveal(document.querySelector('.equation'),2250)
  }
- else if(lesson===2)highlight(row,col)
+ else if(lesson===2)animateTable()
  else if(lesson===3){
+  predict(document.querySelector('.reveal-result'),'15 / 3 = ?',2240)
   const bills=[...document.querySelectorAll('.money strong')]
   const mid=bills[1].getBoundingClientRect().x
-  bills.forEach((el,i)=>reveal(el,i*430,-40,mid-el.getBoundingClientRect().x))
-  document.querySelectorAll('.money span').forEach((arrow,i)=>reveal(arrow,i*430))
+  bills.forEach((el,i)=>reveal(el,850+i*430,-40,mid-el.getBoundingClientRect().x))
+  document.querySelectorAll('.money span').forEach((arrow,i)=>reveal(arrow,850+i*430))
  }else if(lesson===4)revealAll('.inverse .equation',900)
  else{
+  predict(document.querySelector('.reveal-result'),'17 / '+divisor+' = ?',2350)
   const sharing=document.querySelector('.sharing')
   const bounds=sharing.getBoundingClientRect()
   const dots=[...sharing.querySelectorAll('i')]
@@ -122,6 +175,7 @@ function animateSlide(){
  }
 }
 function renderLesson(){
+ stopDemo()
  setStage()
  const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide]
  $('slide').innerHTML='<h1>'+titles[lesson]+'</h1>'+draw[lesson]()+
@@ -134,7 +188,7 @@ function renderLesson(){
   highlight(row,col,false)
   document.querySelector('.matrix').onclick=e=>{
    const {x,y}=e.target.dataset
-   if(x){highlight(+x,+y);play()}
+   if(x){stopDemo();highlight(+x,+y);play()}
   }
  }
  for(const btn of document.querySelectorAll('[data-d]'))btn.onclick=()=>{divisor=+btn.dataset.d;go(lesson)}
@@ -171,6 +225,7 @@ function makeSet(){
  return set
 }
 function renderPractice(){
+ stopDemo()
  practice=true
  setStage()
  $('steps').innerHTML='<span>★ '+score+' / 8</span>'
