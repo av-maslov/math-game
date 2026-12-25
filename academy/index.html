@@ -272,6 +272,43 @@ main{justify-content:center;align-items:center;padding-block:12px}
  #steps button { min-width: 16px; padding-inline: 0 }
  #steps button[aria-current=true]:before { width: 14px }
 }
+
+/* Product controls shade, while an outline tracks the selected factors. */
+.matrix button,
+.matrix button.path,
+.matrix button.square,
+.matrix.demo-squares button:not(.square) {
+ background: hsl(213 61% var(--heat));
+ color: #fff;
+}
+.matrix button.path { box-shadow: inset 0 0 0 1px #88eaff }
+.matrix button.square { box-shadow: inset 0 0 0 2px #b8a9ff }
+.matrix button.chosen { background: var(--gold); color: #14213a }
+.matrix button.mirror { background: var(--cyan); color: #092032 }
+.hundred-stage { overflow: hidden; margin: 0 auto; width: min(100%, 620px); }
+.hundred {
+ display: grid;
+ grid-template-columns: repeat(10, 1fr);
+ font: clamp(13px, 3.5vh, 30px)/1.08 Orbit;
+ color: var(--cyan);
+}
+.hundred span { text-align: center }
+.hundred i { font: inherit; color: #8ba9c5; padding-left: .17em }
+.practice-hint { margin: 5px auto 0; gap: 5px }
+.practice-hint div { padding: 5px; gap: 4px }
+.practice-hint i { width: clamp(7px, 1.1vw, 14px) }
+@media(max-width:365px) {
+ #steps button { min-width: 14px }
+}
+#slide.lesson8 .equation { font-size: clamp(19px, 5vw, 52px) }
+.hundred { grid-template-columns: repeat(10, minmax(0, 1fr)) }
+@media(max-width:700px) {
+ .hundred { font-size: clamp(12px, 4.6vw, 26px) }
+}
+@media(max-width:365px) {
+ #steps button { min-width: 12px }
+ #steps button[aria-current=true]:before { width: 12px }
+}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -319,7 +356,7 @@ $('expand').onclick=async()=>{
 
 const gem='<svg aria-hidden="true" class="gem" viewBox="0 0 38 48"><use href="#gem"/></svg>'
 const replay='<svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>'
-const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком','Поворот прямоугольника','Равные прыжки']
+const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком','Поворот прямоугольника','Равные прыжки','Сто двоек']
 let lesson=0,groups=3,divisor=3,row=2,col=8,practice=false,round=0,questions=[],score=0
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 const label=n=>String(n).padStart(2,'0')
@@ -349,7 +386,7 @@ function pairSlide(){
 function tableSlide(){
  const axis=n=>'<span>'+n+'</span>'
  return '<div class="matrix"><span>×</span>'+repeat(9,i=>axis(i+1))+repeat(9,i=>axis(i+1)+repeat(9,j=>
- '<button data-x="'+(i+1)+'" data-y="'+(j+1)+'" aria-label="'+(i+1)+' × '+(j+1)+' = '+(i+1)*(j+1)+'">'+(i+1)*(j+1)+'</button>'))+'</div><div id="relation"></div>'
+ '<button style="--heat:'+Math.round(22+((i+1)*(j+1)-1)*26/80)+'%" data-x="'+(i+1)+'" data-y="'+(j+1)+'" aria-label="'+(i+1)+' × '+(j+1)+' = '+(i+1)*(j+1)+'">'+(i+1)*(j+1)+'</button>'))+'</div><div id="relation"></div>'
 }
 function highlight(x,y,animated=true){
  row=x;col=y
@@ -378,7 +415,7 @@ function remainderSlide(){
  const q=Math.floor(17/divisor),r=17%divisor
  return '<div class="switch">'+[3,5].map(d=>'<button data-d="'+d+'" aria-pressed="'+(d===divisor)+'">17 / '+d+'</button>').join('')+'</div>'+
  '<div class="sharing">'+repeat(divisor,()=>'<div>'+repeat(q,()=>'<i></i>')+'</div>')+'<div class="left">'+repeat(r,()=>'<i></i>')+'</div></div>'+
- '<div class="reveal-result">'+equation('17 / '+divisor+' = '+q+' ост. '+r)+'</div><div class="proof">'+q+' × '+divisor+' + '+r+' = 17</div>'
+ '<div class="reveal-result">'+equation('17 / '+divisor+' = '+q+' jää '+r)+'</div><div class="proof">'+q+' × '+divisor+' + '+r+' = 17</div>'
 }
 function arraySlide(){
  return '<div class="array-stage" role="img" aria-label="24 кристалла. Четыре ряда по шесть. После поворота — шесть рядов по четыре.">'+
@@ -410,6 +447,17 @@ function animateArray(reveal){
 function animateNumberLine(reveal){
  document.querySelectorAll('.hops i').forEach((hop,index)=>reveal(hop,450+index*350,8))
  predict(document.querySelector('.reveal-result'),'24 / 6 = ?',1920)
+}
+function hundredSlide(){
+ const terms=repeat(100,index=>'<span>2'+(index===99?'':'<i>+</i>')+'</span>')
+ return '<div class="hundred-stage"><div class="hundred" role="img" aria-label="Сто двоек, сложенных вместе">'+terms+'</div></div>'+
+ '<div class="reveal-result">'+equation('2 × 100 = 200')+'</div>'
+}
+function animateHundred(){
+ const terms=document.querySelector('.hundred')
+ terms.animate([{transform:'scale(1.58)'},{transform:'scale(1.58)',offset:.24},{transform:'scale(1)'}],
+  {duration:2400,easing:'ease-in-out',fill:'backwards'})
+ predict(document.querySelector('.reveal-result'),'2 + 2 + … + 2 = ?',2700)
 }
 // Pending reveals belong to the current demonstration only.
 const demoTimers=new Set()
@@ -484,6 +532,7 @@ function animateSlide(){
  }else if(lesson===4)revealAll('.inverse .equation',900)
  else if(lesson===6)animateArray(reveal)
  else if(lesson===7)animateNumberLine(reveal)
+ else if(lesson===8)animateHundred()
  else{
   predict(document.querySelector('.reveal-result'),'17 / '+divisor+' = ?',2350)
   const sharing=document.querySelector('.sharing')
@@ -503,7 +552,7 @@ function animateSlide(){
 function renderLesson(){
  stopDemo()
  setStage()
- const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide]
+ const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide,hundredSlide]
  $('slide').innerHTML='<h1>'+titles[lesson]+'</h1>'+draw[lesson]()+
  '<div class="under"><button class="inline" id="replay">'+replay+'Повторить</button></div>'
  if(lesson===0){
@@ -530,10 +579,12 @@ function shuffle(a){
  for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[j],a[i]]=[a[i],a[j]]}
  return a
 }
+const practiceLength=16
 function makeSet(){
  const set=[]
- for(let i=0;i<8;i++){
-  const a=3+rand(3),b=2+rand(i<2?3:7),total=a*b,r=1+rand(a-1)
+ for(let i=0;i<practiceLength;i++){
+  const kind=i%8
+  const a=3+rand(3),b=2+rand(kind<2?3:7),total=a*b,r=1+rand(a-1)
   const sum=Array(b).fill(a).join(' + ')
   const [title,task,answer,check]=[
    ['Сложение',sum+' = ?',total,a+' × '+b+' = '+total],
@@ -542,30 +593,48 @@ function makeSet(){
    ['Поровну',total+' / '+a+' = ?',b,b+' × '+a+' = '+total],
    ['Найди множитель',a+' × ? = '+total,b,total+' / '+a+' = '+b],
    ['Деление',total+' / '+b+' = ?',a,a+' × '+b+' = '+total],
-   ['Найди остаток',(total+r)+' / '+a+' = '+b+' ост. ?',r,a+' × '+b+' + '+r+' = '+(total+r)],
-   ['Деление с остатком',(total+r)+' / '+a+' = ? ост. '+r,b,b+' × '+a+' + '+r+' = '+(total+r)]
-  ][i]
-  const wrong=shuffle(i===6?Array.from({length:a},(_,k)=>k).filter(n=>n!==r):[answer-1,answer+1,answer+2,answer>2?answer-2:answer+3])
-  set.push({title,task,answer,check,options:shuffle([answer,...wrong.slice(0,2)]),missed:[],done:false})
+   ['Найди остаток',(total+r)+' / '+a+' = '+b+' jää ?',r,a+' × '+b+' + '+r+' = '+(total+r)],
+   ['Деление с остатком',(total+r)+' / '+a+' = ? jää '+r,b,b+' × '+a+' + '+r+' = '+(total+r)]
+  ][kind]
+  const wrong=shuffle(kind===6?Array.from({length:a},(_,k)=>k).filter(n=>n!==r):[answer-1,answer+1,answer+2,answer>2?answer-2:answer+3])
+  const hint=[
+   [b,a,0],[b,a,0],[a,b,0],[a,b,0],
+   [b,a,0],[b,a,0],[a,b,r],[a,b,r]
+  ][kind]
+  set.push({title,task,answer,check,hint,options:shuffle([answer,...wrong.slice(0,2)]),missed:[],done:false})
  }
  return set
+}
+function showPracticeHint([groups,each,leftover]){
+ const crystals='<i></i>'.repeat(each)
+ const markup='<div class="sharing practice-hint" role="img" aria-label="Кристаллы в равных группах'+
+ (leftover?' и отдельные кристаллы в остатке':'')+'">'+
+ repeat(groups,()=>'<div>'+crystals+'</div>')+
+ (leftover?'<div class="left">'+'<i></i>'.repeat(leftover)+'</div>':'')+'</div>'
+ $('feedback').innerHTML=markup
+ if(reduce.matches)return
+ document.querySelectorAll('.practice-hint i').forEach((crystal,index)=>{
+  crystal.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],
+   {delay:index*24,duration:200,fill:'backwards'})
+ })
 }
 function renderPractice(){
  stopDemo()
  practice=true
  setStage()
- $('steps').innerHTML='<span>★ '+score+' / 8</span>'
- if(round===8){
-  $('slide').innerHTML='<h1>Все задания решены!</h1><div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / 8</div>'
+ $('steps').innerHTML='<span>★ '+score+' / '+practiceLength+'</span>'
+ if(round===practiceLength){
+  $('slide').innerHTML='<h1>Все задания решены!</h1><div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
   $('next').textContent='Ещё раз'
   return
  }
  const q=questions[round]
- $('slide').innerHTML='<div class="kicker">Практика 0'+(round+1)+' / 08</div><h1>'+q.title+'</h1>'+
+ $('slide').innerHTML='<div class="kicker">Практика '+String(round+1).padStart(2,'0')+' / '+practiceLength+'</div><h1>'+q.title+'</h1>'+
   equation(q.done?q.task.replace('?',q.answer):q.task,'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
- $('next').innerHTML=(round===7?'Готово':'Далее')+' <span>→</span>'
- $('feedback').textContent=q.done?'Верно!  '+q.check:q.missed.length===2?q.check:q.missed.length?'Попробуй ещё раз':''
+ $('next').innerHTML=(round===practiceLength-1?'Готово':'Далее')+' <span>→</span>'
+ $('feedback').textContent=q.done?q.check:''
+ if(!q.done&&q.missed.length)showPracticeHint(q.hint)
  for(const btn of document.querySelectorAll('.answers button')){
   const n=Number(btn.textContent)
   btn.disabled=q.done||q.missed.includes(n)
@@ -593,8 +662,8 @@ $('back').onclick=()=>{
 $('next').onclick=()=>{
  if(!practice&&lesson<titles.length-1)return go(lesson+1)
  play()
- if(!practice&&questions.length&&round<8)renderPractice()
- else if(!practice||round===8)newPractice()
+ if(!practice&&questions.length&&round<practiceLength)renderPractice()
+ else if(!practice||round===practiceLength)newPractice()
  else{round++;renderPractice()}
 }
 document.addEventListener('keydown',e=>{
