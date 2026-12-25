@@ -331,6 +331,47 @@ main{justify-content:center;align-items:center;padding-block:12px}
 #slide.lesson5 .equation { margin-top: 5px }
 #slide.lesson5 .sharing { margin-top: 10px }
 #slide.lesson5 .sharing div { padding-block: clamp(6px, 1.4vh, 14px) }
+
+#slide.training .long-equation{font-size:clamp(19px,5.4vw,53px)}
+@media (orientation:landscape) and (min-width:701px) {
+ :root{--pad:clamp(16px,3vw,56px)}
+ header,footer{height:clamp(58px,10vh,80px)}
+ main{padding-block:10px}
+ #slide{width:100%;--panel:min(100%,980px)}
+ #slide h1{font-size:clamp(18px,2vw,27px);margin-bottom:8px}
+ #slide .stage{width:min(100%,960px);margin-top:10px}
+ #slide .bay{max-width:min(20vw,28vh)}
+ #slide .gem{max-height:8vh}
+ #slide .equation:not(.quiz){font-size:clamp(28px,8vh,72px);margin-top:12px}
+ #slide .tree{font-size:clamp(27px,6.5vh,62px)}
+ #slide .number-line{width:min(90%,850px)}
+ #slide .hundred-stage{width:min(90%,850px)}
+ #slide .hundred{font-size:clamp(16px,4.1vh,38px)}
+ #slide.lesson2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:center;column-gap:clamp(14px,4vw,56px)}
+ #slide.lesson2 h1{grid-column:1/-1}
+ #slide.lesson2 .matrix{grid-column:1;grid-row:2/4;width:min(100%,calc(90svh - 170px),680px);margin-inline:auto 0}
+ #slide.lesson2 #relation{grid-column:2;grid-row:2}
+ #slide.lesson2 .equation{font-size:clamp(21px,3.5vw,56px)}
+ #slide.lesson2 .under{grid-column:2;grid-row:3}
+ #slide.lesson5 .sharing i{width:clamp(12px,2vw,28px)}
+ #slide.training .quiz{font-size:clamp(35px,8vw,108px);margin:12px 0 18px}
+ #slide.training .long-equation{font-size:clamp(28px,5.4vw,75px)}
+ #slide.training .answers{margin:0 0 14px;gap:clamp(15px,3vw,38px)}
+ #slide.training .answers button{width:clamp(110px,18vw,235px);height:clamp(64px,15vh,124px);font-size:clamp(32px,6vw,72px)}
+ #slide.training .practice-hint div{padding:clamp(5px,1vw,12px);gap:clamp(4px,.6vw,10px)}
+ #slide.training .practice-hint i{width:clamp(10px,1.5vw,24px)}
+}
+
+@media (orientation:landscape) and (min-width:701px) and (max-height:520px) {
+ #slide .tree{font-size:clamp(24px,5.8vh,32px)}
+ #slide .array-stage{--cell:min(11vw,6.9vh,57px)}
+ #slide .hundred{font-size:clamp(15px,3.8vh,22px)}
+ #slide.lesson5 .equation{margin-top:3px;font-size:clamp(24px,6.4vh,35px)}
+ #slide .remainder-line{margin-top:8px}
+ #slide .remainder-line .ticks{height:25px}
+ #slide.lesson5 .sharing i{width:clamp(10px,2.7vh,17px)}
+ #slide.lesson5 .proof{margin-top:4px}
+}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -619,29 +660,55 @@ function shuffle(a){
  return a
 }
 const practiceLength=16
+const practiceKinds=10
+const practiceHistoryKey='starMathLastRound'
+let previousTasks=[]
+try{
+ const saved=JSON.parse(localStorage.getItem(practiceHistoryKey))
+ if(Array.isArray(saved))previousTasks=saved
+}catch{}
+function makeQuestion(kind,a,b,r){
+ const total=a*b
+ const sum=Array(b).fill(a).join(' + ')
+ const product=a+' × '+b+' = '+total
+ const [task,answer,check,hint]=[
+  [sum+' = ?',total,product,[b,a,0]],
+  [a+' × '+b+' = ?',total,sum+' = '+total,[b,a,0]],
+  [a+' × '+b+' = '+b+' × ?',a,product,[a,b,0]],
+  [total+' / '+a+' = ?',b,product,[a,b,0]],
+  [a+' × ? = '+total,b,total+' / '+a+' = '+b,[b,a,0]],
+  [total+' / '+b+' = ?',a,product,[b,a,0]],
+  [(total+r)+' / '+a+' = '+b+' jää ?',r,product,[a,b,r]],
+  [(total+r)+' / '+a+' = ? jää '+r,b,product,[a,b,r]],
+  [total+' / ? = '+a,b,product,[b,a,0]],
+  ['? / '+a+' = '+b,total,product,[a,b,0]]
+ ][kind]
+ const proof=kind===6||kind===7?a+' × '+b+' + '+r+' = '+(total+r):check
+ return {task,answer,check:proof,hint}
+}
 function makeSet(){
- const set=[]
- for(let i=0;i<practiceLength;i++){
-  const kind=i%8
-  const a=3+rand(3),b=2+rand(kind<2?3:7),total=a*b,r=1+rand(a-1)
-  const sum=Array(b).fill(a).join(' + ')
-  const [task,answer,check]=[
-   [sum+' = ?',total,a+' × '+b+' = '+total],
-   [a+' × '+b+' = ?',total,sum+' = '+total],
-   [a+' × '+b+' = '+b+' × ?',a,b+' × '+a+' = '+total],
-   [total+' / '+a+' = ?',b,b+' × '+a+' = '+total],
-   [a+' × ? = '+total,b,total+' / '+a+' = '+b],
-   [total+' / '+b+' = ?',a,a+' × '+b+' = '+total],
-   [(total+r)+' / '+a+' = '+b+' jää ?',r,a+' × '+b+' + '+r+' = '+(total+r)],
-   [(total+r)+' / '+a+' = ? jää '+r,b,b+' × '+a+' + '+r+' = '+(total+r)]
-  ][kind]
-  const wrong=shuffle(kind===6?Array.from({length:a},(_,k)=>k).filter(n=>n!==r):[answer-1,answer+1,answer+2,answer>2?answer-2:answer+3])
-  const hint=[
-   [b,a,0],[b,a,0],[a,b,0],[a,b,0],
-   [b,a,0],[b,a,0],[a,b,r],[a,b,r]
-  ][kind]
-  set.push({task,answer,check,hint,options:shuffle([answer,...wrong.slice(0,2)]),missed:[],done:false})
- }
+ const kinds=Array.from({length:practiceKinds},(_,kind)=>kind)
+ const order=shuffle(shuffle([...kinds]).concat(shuffle([...kinds]).slice(0,practiceLength-practiceKinds)))
+ const used=new Set(previousTasks)
+ const set=order.map(kind=>{
+  const pool=[]
+  for(let a=3;a<=9;a++){
+   for(let b=2;b<=(kind===0?5:9);b++){
+    for(let r=1;r<=(kind===6||kind===7?a-1:1);r++){
+     const candidate=makeQuestion(kind,a,b,r)
+     if(!used.has(candidate.task))pool.push(candidate)
+    }
+   }
+  }
+  const question=pool[rand(pool.length)]
+  used.add(question.task)
+  const {answer,hint}=question
+  const wrong=kind===6?Array.from({length:hint[0]},(_,k)=>k).filter(n=>n!==answer):
+   [answer-1,answer+1,answer+2,answer>2?answer-2:answer+3]
+  return {...question,options:shuffle([answer,...shuffle(wrong).slice(0,2)]),missed:[],done:false}
+ })
+ previousTasks=set.map(question=>question.task)
+ try{localStorage.setItem(practiceHistoryKey,JSON.stringify(previousTasks))}catch{}
  return set
 }
 function showPracticeHint([groups,each,leftover]){
@@ -669,7 +736,7 @@ function renderPractice(){
  }
  const q=questions[round]
  $('slide').innerHTML='<div class="kicker" aria-label="Номер задания">'+String(round+1).padStart(2,'0')+' / '+practiceLength+'</div>'+
-  equation(q.done?q.task.replace('?',q.answer):q.task,'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
+  equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
  $('next').innerHTML=(round===practiceLength-1?'Готово':'Далее')+' <span>→</span>'
  $('feedback').textContent=q.done?q.check:''
