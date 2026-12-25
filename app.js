@@ -51,7 +51,7 @@ function groupSlide(){
  equation(Array(groups).fill(5).join(' + ')+' = 5 × '+groups+' = '+5*groups)
 }
 function pairSlide(){
- return '<div class="tree">'+[8,4,2,1].map((n,i)=>'<div class="level">'+repeat(n,j=>'<span>'+(24/n)+(j<n-1?'<i>+</i>':'')+'</span>')+'</div>').join('')+'</div>'+equation('3 × 8 = 24')
+ return '<div class="tree">'+[8,4,2,1].map(n=>'<div class="level">'+repeat(n,j=>'<span>'+(24/n)+(j<n-1?'<i>+</i>':'')+'</span>')+'</div>').join('')+'</div>'+equation('3 × 8 = 24')
 }
 function tableSlide(){
  const axis=n=>'<span>'+n+'</span>'
@@ -76,7 +76,7 @@ function highlight(x,y,animated=true){
  }
 }
 function moneySlide(){
- return '<div class="money">'+repeat(3,()=>'<div><strong>5 €</strong><span>↓</span>'+person+'</div>')+'</div>'+equation('15 / 3 = 5')
+ return '<div class="amount">15 €</div><div class="money">'+repeat(3,()=>'<div><strong>5 €</strong><span>↓</span>'+person+'</div>')+'</div>'+equation('15 / 3 = 5')
 }
 function inverseSlide(){
  return '<div class="inverse">'+equation('5 × 3 = 15')+'<div>↓</div>'+equation('15 / 3 = 5')+equation('15 / 5 = 3')+'</div>'
@@ -95,33 +95,36 @@ function animateSlide(){
  if(lesson===0){
   revealAll('.bay',420)
   document.querySelectorAll('.equation span').forEach((el,i)=>reveal(el,Math.min(i,groups)*420))
- }else if(lesson===1)revealAll('.level',820)
+ }else if(lesson===1){
+  revealAll('.level',650)
+  reveal(document.querySelector('.equation'),2250)
+ }
  else if(lesson===2)highlight(row,col)
  else if(lesson===3){
   const bills=[...document.querySelectorAll('.money strong')]
   const mid=bills[1].getBoundingClientRect().x
   bills.forEach((el,i)=>reveal(el,i*430,-40,mid-el.getBoundingClientRect().x))
-  revealAll('.money span',430)
+  document.querySelectorAll('.money span').forEach((arrow,i)=>reveal(arrow,i*430))
  }else if(lesson===4)revealAll('.inverse .equation',900)
  else{
-  document.querySelectorAll('.sharing>div').forEach((box,i)=>{
-   ;[...box.children].forEach((dot,j)=>reveal(dot,(i===divisor?15+j:j*divisor+i)*105,-26))
-  })
-  reveal(document.querySelector('.proof'),1850)
+  const sharing=document.querySelector('.sharing')
+  const bounds=sharing.getBoundingClientRect()
+  const dots=[...sharing.querySelectorAll('i')]
+  const spacing=Math.min(27,bounds.width/12)
+  for(const [index,dot] of dots.entries()){
+   const box=dot.getBoundingClientRect()
+   const x=bounds.left+bounds.width/2+(index%6-2.5)*spacing-box.x-box.width/2
+   const y=bounds.top+bounds.height/2+(Math.floor(index/6)-1)*spacing-box.y-box.height/2
+   const delay=index<15?(index%Math.floor(17/divisor)*divisor+Math.floor(index/Math.floor(17/divisor)))*85:15*85
+   dot.animate([{transform:'translate('+x+'px,'+y+'px)'},{transform:'none'}],{duration:420,delay:620+delay,fill:'backwards',easing:'ease-in-out'})
+  }
+  reveal(document.querySelector('.proof'),2450)
  }
 }
 function renderLesson(){
  setStage()
- const desc=[
-  'В каждой группе по 5 кристаллов. Меняй число групп кнопками − и +.',
-  '3 × 8 значит, что тройку складывают 8 раз. Объедини тройки в пары.',
-  'Нажми на число. Поменяй множители местами — ответ тот же!',
-  'Разделим 15 евро поровну между тремя друзьями. Сколько получит каждый?',
-  'Умножение даёт общее число. Деление помогает найти любой из множителей.',
-  'Подели 17 кристаллов поровну. Что останется после раздачи?'
- ]
  const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide]
- $('slide').innerHTML='<div class="kicker">Урок '+label(lesson+1)+' / 06</div><h1>'+titles[lesson]+'</h1><p>'+desc[lesson]+'</p>'+draw[lesson]()+
+ $('slide').innerHTML='<h1>'+titles[lesson]+'</h1>'+draw[lesson]()+
  '<div class="under"><button class="inline" id="replay">'+replay+'Повторить</button></div>'
  if(lesson===0){
   $('less').onclick=()=>{groups--;go(lesson)}
@@ -152,18 +155,18 @@ function makeSet(){
  for(let i=0;i<8;i++){
   const a=3+rand(3),b=2+rand(i<2?3:7),total=a*b,r=1+rand(a-1)
   const sum=Array(b).fill(a).join(' + ')
-  const [title,desc,task,answer,check]=[
-   ['Сложение','Сколько кристаллов всего?',sum+' = ?',total,a+' × '+b+' = '+total],
-   ['Умножение','Сложи число '+a+' с самим собой. Всего слагаемых — '+b+'.',a+' × '+b+' = ?',total,sum+' = '+total],
-   ['Перестановка','Какое число пропущено?',a+' × '+b+' = '+b+' × ?',a,b+' × '+a+' = '+total],
-   ['Поровну','Раздели '+total+' евро между друзьями поровну.',total+' / '+a+' = ?',b,b+' × '+a+' = '+total],
-   ['Найди множитель','Используй деление.',a+' × ? = '+total,b,total+' / '+a+' = '+b],
-   ['Деление','Проверь ответ умножением.',total+' / '+b+' = ?',a,a+' × '+b+' = '+total],
-   ['Найди остаток','Сколько кристаллов останется?',(total+r)+' / '+a+' = '+b+' ост. ?',r,a+' × '+b+' + '+r+' = '+(total+r)],
-   ['Деление с остатком','Сколько достанется каждому?',(total+r)+' / '+a+' = ? ост. '+r,b,b+' × '+a+' + '+r+' = '+(total+r)]
+  const [title,task,answer,check]=[
+   ['Сложение',sum+' = ?',total,a+' × '+b+' = '+total],
+   ['Умножение',a+' × '+b+' = ?',total,sum+' = '+total],
+   ['Перестановка',a+' × '+b+' = '+b+' × ?',a,b+' × '+a+' = '+total],
+   ['Поровну',total+' / '+a+' = ?',b,b+' × '+a+' = '+total],
+   ['Найди множитель',a+' × ? = '+total,b,total+' / '+a+' = '+b],
+   ['Деление',total+' / '+b+' = ?',a,a+' × '+b+' = '+total],
+   ['Найди остаток',(total+r)+' / '+a+' = '+b+' ост. ?',r,a+' × '+b+' + '+r+' = '+(total+r)],
+   ['Деление с остатком',(total+r)+' / '+a+' = ? ост. '+r,b,b+' × '+a+' + '+r+' = '+(total+r)]
   ][i]
   const wrong=shuffle(i===6?Array.from({length:a},(_,k)=>k).filter(n=>n!==r):[answer-1,answer+1,answer+2,answer>2?answer-2:answer+3])
-  set.push({title,desc,task,answer,check,options:shuffle([answer,...wrong.slice(0,2)]),missed:[],done:false})
+  set.push({title,task,answer,check,options:shuffle([answer,...wrong.slice(0,2)]),missed:[],done:false})
  }
  return set
 }
@@ -172,16 +175,16 @@ function renderPractice(){
  setStage()
  $('steps').innerHTML='<span>★ '+score+' / 8</span>'
  if(round===8){
-  $('slide').innerHTML='<div class="kicker">Практика завершена</div><h1>Все задания решены!</h1><p>С первой попытки решено '+score+' из 8.</p>'
+  $('slide').innerHTML='<h1>Все задания решены!</h1><div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / 8</div>'
   $('next').textContent='Ещё раз'
   return
  }
  const q=questions[round]
- $('slide').innerHTML='<div class="kicker">Практика 0'+(round+1)+' / 08</div><h1>'+q.title+'</h1><p>'+q.desc+'</p>'+
+ $('slide').innerHTML='<div class="kicker">Практика 0'+(round+1)+' / 08</div><h1>'+q.title+'</h1>'+
   equation(q.done?q.task.replace('?',q.answer):q.task,'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
  $('next').innerHTML=(round===7?'Готово':'Далее')+' <span>→</span>'
- $('feedback').textContent=q.done?'Верно!  '+q.check:q.missed.length===2?q.check:q.missed.length?'Попробуй ещё раз. '+(q.task.includes('/')?'Проверь умножением.':'Вспомни равные группы.'):''
+ $('feedback').textContent=q.done?'Верно!  '+q.check:q.missed.length===2?q.check:q.missed.length?'Попробуй ещё раз':''
  for(const btn of document.querySelectorAll('.answers button')){
   const n=Number(btn.textContent)
   btn.disabled=q.done||q.missed.includes(n)
