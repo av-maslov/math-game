@@ -191,3 +191,78 @@ main{justify-content:center;align-items:center;padding-block:12px}
 }
 .matrix.demo-squares button:not(.square){background:#112439;color:#8295ad}
 .matrix.demo-squares .axis{background:transparent;color:var(--cyan)}
+
+.array-stage {
+ --cell: min(11vw, 7.5vh, 57px);
+ display: grid;
+ place-items: center;
+ height: calc(var(--cell) * 6);
+ margin-inline: auto;
+}
+.crystal-array {
+ display: grid;
+ grid-template-columns: repeat(6, var(--cell));
+ grid-auto-rows: var(--cell);
+ place-items: center;
+ outline: 1px solid #4083a7;
+ border-radius: 8px;
+ background: #091b2c;
+}
+.crystal-array .gem {
+ width: 63%;
+ height: 79%;
+}
+.number-line {
+ width: min(90%, 620px);
+ margin: clamp(32px, 8vh, 84px) auto 0;
+}
+.hops {
+ display: grid;
+ grid-template-columns: repeat(4,1fr);
+}
+.hops i {
+ position: relative;
+ height: clamp(22px, 6vw, 70px);
+ border: solid var(--cyan);
+ border-width: 2px 2px 0;
+ border-radius: 50% 50% 0 0;
+}
+.hops i:after {
+ content: '';
+ position: absolute;
+ bottom: 2px;
+ right: -5px;
+ width: 7px;
+ height: 7px;
+ border: solid var(--cyan);
+ border-width: 0 2px 2px 0;
+ transform: rotate(45deg);
+}
+.ticks {
+ position: relative;
+ display: flex;
+ justify-content: space-between;
+ border-top: 2px solid #54748b;
+}
+.ticks span {
+ position: relative;
+ width: 0;
+ display: grid;
+ justify-content: center;
+ padding-top: 10px;
+ font: clamp(14px, 2.8vw, 28px) Orbit;
+}
+.ticks span:before {
+ content: '';
+ position: absolute;
+ left: -2px;
+ top: -4px;
+ width: 4px;
+ height: 7px;
+ background: var(--gold);
+}
+
+@media(max-width:365px) {
+ #steps button { min-width: 16px; padding-inline: 0 }
+ #steps button[aria-current=true]:before { width: 14px }
+}

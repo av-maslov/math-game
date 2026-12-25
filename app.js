@@ -26,7 +26,7 @@ $('expand').onclick=async()=>{
 
 const gem='<svg aria-hidden="true" class="gem" viewBox="0 0 38 48"><use href="#gem"/></svg>'
 const replay='<svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>'
-const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком']
+const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком','Поворот прямоугольника','Равные прыжки']
 let lesson=0,groups=3,divisor=3,row=2,col=8,practice=false,round=0,questions=[],score=0
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 const label=n=>String(n).padStart(2,'0')
@@ -86,6 +86,37 @@ function remainderSlide(){
  return '<div class="switch">'+[3,5].map(d=>'<button data-d="'+d+'" aria-pressed="'+(d===divisor)+'">17 / '+d+'</button>').join('')+'</div>'+
  '<div class="sharing">'+repeat(divisor,()=>'<div>'+repeat(q,()=>'<i></i>')+'</div>')+'<div class="left">'+repeat(r,()=>'<i></i>')+'</div></div>'+
  '<div class="reveal-result">'+equation('17 / '+divisor+' = '+q+' ост. '+r)+'</div><div class="proof">'+q+' × '+divisor+' + '+r+' = 17</div>'
+}
+function arraySlide(){
+ return '<div class="array-stage" role="img" aria-label="24 кристалла. Четыре ряда по шесть. После поворота — шесть рядов по четыре.">'+
+ '<div class="crystal-array">'+gem.repeat(24)+'</div></div>'+
+ '<div class="reveal-result">'+equation('6 × 4 = 4 × 6 = 24')+'</div>'
+}
+function numberLineSlide(){
+ const ticks=repeat(5,index=>'<span>'+index*6+'</span>')
+ const hops=repeat(4,()=>'<i></i>')
+ return '<div class="number-line" role="img" aria-label="От 0 до 24 — четыре прыжка по 6">'+
+ '<div class="hops">'+hops+'</div><div class="ticks">'+ticks+'</div></div>'+
+ '<div class="reveal-result">'+equation('24 / 6 = 4')+'</div>'
+}
+function animateArray(reveal){
+ const array=document.querySelector('.crystal-array')
+ const result=document.querySelector('.reveal-result')
+ const finalEquation=result.dataset.result??result.innerHTML
+ predict(document.querySelector('.reveal-result'),'6 × 4 = ?',950)
+ after(950,()=>{
+  result.innerHTML=equation('6 × 4 = 24')
+  array.animate([{transform:'rotate(0)'},{transform:'rotate(90deg)'}],
+   {duration:740,easing:'ease-in-out',fill:'forwards'})
+ })
+ after(1750,()=>{
+  result.innerHTML=finalEquation
+  reveal(result,0,0)
+ })
+}
+function animateNumberLine(reveal){
+ document.querySelectorAll('.hops i').forEach((hop,index)=>reveal(hop,450+index*350,8))
+ predict(document.querySelector('.reveal-result'),'24 / 6 = ?',1920)
 }
 // Pending reveals belong to the current demonstration only.
 const demoTimers=new Set()
@@ -158,6 +189,8 @@ function animateSlide(){
   bills.forEach((el,i)=>reveal(el,850+i*430,-40,mid-el.getBoundingClientRect().x))
   document.querySelectorAll('.money span').forEach((arrow,i)=>reveal(arrow,850+i*430))
  }else if(lesson===4)revealAll('.inverse .equation',900)
+ else if(lesson===6)animateArray(reveal)
+ else if(lesson===7)animateNumberLine(reveal)
  else{
   predict(document.querySelector('.reveal-result'),'17 / '+divisor+' = ?',2350)
   const sharing=document.querySelector('.sharing')
@@ -177,7 +210,7 @@ function animateSlide(){
 function renderLesson(){
  stopDemo()
  setStage()
- const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide]
+ const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide]
  $('slide').innerHTML='<h1>'+titles[lesson]+'</h1>'+draw[lesson]()+
  '<div class="under"><button class="inline" id="replay">'+replay+'Повторить</button></div>'
  if(lesson===0){
@@ -195,7 +228,7 @@ function renderLesson(){
  $('replay').onclick=()=>{play();animateSlide()}
  $('steps').innerHTML=titles.map((title,i)=>'<button aria-label="'+title+'" aria-current="'+(lesson===i)+'" class="'+(i<lesson?'past':'')+'"></button>').join('')
  ;[...$('steps').children].forEach((el,i)=>el.onclick=()=>go(i))
- if(lesson===5)$('next').innerHTML='Практика <span>→</span>'
+ if(lesson===titles.length-1)$('next').innerHTML='Практика <span>→</span>'
  animateSlide()
 }
 function go(i){practice=false;lesson=i;renderLesson();play()}
@@ -265,7 +298,7 @@ $('back').onclick=()=>{
  round--;renderPractice();play()
 }
 $('next').onclick=()=>{
- if(!practice&&lesson<5)return go(lesson+1)
+ if(!practice&&lesson<titles.length-1)return go(lesson+1)
  play()
  if(!practice&&questions.length&&round<8)renderPractice()
  else if(!practice||round===8)newPractice()
