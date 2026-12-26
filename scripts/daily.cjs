@@ -23,7 +23,8 @@ for (let offset = 0; offset <= 1; offset++) {
   day.setUTCDate(day.getUTCDate() + offset);
   const date = day.toISOString().slice(0, 10);
   const occupied = previous.map(parameters => makeQuestion(...parameters).task);
-  editions[date] = published[date] ?? generateRound(occupied, randomForDate(date));
+  const generated = generateRound(occupied, randomForDate(date));
+  editions[date] = published[date]?.length === generated.length ? published[date] : generated;
   previous = editions[date];
 }
 fs.writeFileSync(path, JSON.stringify(editions) + '\n');
