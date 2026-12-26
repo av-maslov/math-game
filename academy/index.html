@@ -413,6 +413,74 @@ footer { position: relative; padding-bottom: 15px }
  #steps button { min-width: 12px }
  #next { font-size: 12px; padding-inline: 5px }
 }
+
+#history {
+ border: 1px solid var(--line);
+ border-radius: 50%;
+ color: var(--cyan);
+ background: #08111ed9;
+ font-size: 22px;
+}
+#history[aria-pressed=true] { color: var(--gold) }
+.score-plot {
+ display: flex;
+ justify-content: center;
+ gap: clamp(3px, 1.3vw, 18px);
+ margin: 18px auto 0;
+ width: min(100%, 680px);
+}
+.score-column { flex: 1; max-width: 56px; min-width: 0; text-align: center }
+.score-track { position: relative; height: clamp(88px, 24vh, 200px); border-bottom: 1px solid var(--line) }
+.score-track span {
+ position: absolute; inset: auto 12% 0;
+ height: max(2px, calc(100% * var(--score)));
+ background: #367993; border-radius: 4px 4px 0 0;
+}
+.score-track b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); color: var(--gold) }
+.score-column time { display: block; font-size: clamp(9px, 1.5vw, 14px); margin-top: 6px }
+.place-hint,.place-row,.place-row>div { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px }
+.place-hint { gap:clamp(7px,2vw,18px); color:var(--gold) }
+.place-row { padding:7px; border:1px solid var(--line); border-radius:8px; flex-wrap:nowrap }
+.place-row>div { max-width:92px; min-width:12px }
+.place-row i,.place-row .ten { display:block; width:8px; height:8px; border-radius:2px; background:var(--cyan) }
+.place-row .ten { height:36px; background:repeating-linear-gradient(to bottom,#88eaff 0 2px,#226280 2px 3.6px) }
+.place-row .removed { opacity:.24 }
+
+.decimal-frame { min-height: clamp(152px, 39vh, 300px) }
+.decimal-model, .ten-bundles, .decimal-ones { display:flex; align-items:center; justify-content:center; gap:clamp(4px,1vw,12px) }
+.decimal-model { min-height: clamp(83px,22vh,165px); flex-wrap:wrap }
+.bundle { display:grid; grid-template-columns:repeat(2,1fr); gap:3px; padding:5px; border:1px solid #6eaec9; border-radius:6px; background:#132a41 }
+.bundle i,.decimal-ones i { display:block; width:clamp(7px,2vw,23px); aspect-ratio:1; border-radius:33%; background:var(--cyan) }
+.decimal-ones i { background:var(--gold) }
+.decimal-ones { flex-wrap:wrap; max-width:min(55vw,380px) }
+.ten-examples { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,3vw,40px) }
+.ten-bundles { min-height:65px; gap:3px }
+.ten-bundles .bundle { padding:3px; gap:2px }
+.ten-bundles .bundle i { width:clamp(4px,1.2vw,12px) }
+#slide .ten-example .equation { font-size:clamp(18px,3.4vw,48px); width:100%; margin-top:8px }
+.shift-digit,.new-zero { display:inline-block }
+.split-model { display:flex; align-items:stretch; justify-content:center; gap:clamp(5px,1vw,14px) }
+.split-part { color:var(--cyan); font:clamp(15px,2vw,28px) Orbit }
+.split-part:nth-child(2) { color:var(--gold) }
+.split-grid { --split-cell:min(5.4vw,3.1vh,22px); display:grid; gap:2px; margin:5px 0 }
+.split-tens { grid-template-columns:repeat(10,var(--split-cell)) }
+.split-ones { grid-template-columns:repeat(2,var(--split-cell)) }
+.split-grid i { display:block; aspect-ratio:1; border-radius:2px; background:currentColor; opacity:.76 }
+#slide.lesson11 .equation:not(.quiz) { font-size:clamp(18px,4.3vw,59px) }
+.challenge-progress { display:flex; gap:5px; width:min(62%,340px); margin:9px auto 0 }
+.challenge-progress i { height:4px; flex:1; border-radius:4px; background:linear-gradient(to right,var(--gold) calc(var(--progress)*100%),#20354c 0) }
+@media(max-width:600px) {
+ .ten-examples { grid-template-columns:1fr; gap:14px }
+ .ten-bundles { min-height:auto }
+ .ten-bundles .bundle i { width:8px }
+ #slide .ten-example .equation { font-size:clamp(22px,5.5vw,32px); margin-top:4px }
+ #steps button { min-width:12px; padding-inline:0 }
+ #steps button[aria-current=true]:before { width:11px }
+}
+@media(max-width:365px) {
+ #steps button { min-width:10px }
+ #steps button[aria-current=true]:before { width:9px }
+}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -433,17 +501,24 @@ footer { position: relative; padding-bottom: 15px }
 <main><section id="slide" aria-label="Задание"></section></main>
 <footer>
 <div class="footer-controls"><button id="back" aria-label="Назад">←</button>
-<button id="replay" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button></div>
+<button id="replay" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+<button id="history" aria-label="Результаты по дням" title="Результаты по дням" hidden>▥</button></div>
 <div id="steps"></div><button id="next"></button>
-<small id="build-info">v1.1.0 · 2026-12-25 15:03 UTC</small>
+<small id="build-info">v1.3.0 · 2026-12-26 19:46 UTC</small>
 </footer>
 <script>function shuffle(a,random=Math.random){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}
  return a
 }
-const practiceLength=16
-const practiceKinds=10
+const practiceLength=30
+const practiceKinds=12
 function makeQuestion(kind,a,b,r){
+ if(kind>=10){
+  const adding=kind===10
+  const answer=adding?a+b:a-b
+  const task=a+(adding?' + ':' − ')+b+' = ?'
+  return {task,answer,check:'',hint:{a,b,adding}}
+ }
  const total=a*b
  const sum=Array(b).fill(a).join(' + ')
  const product=a+' × '+b+' = '+total
@@ -464,13 +539,23 @@ function makeQuestion(kind,a,b,r){
 }
 
 function generateRound(previous=[],random=Math.random){
- const kinds=Array.from({length:practiceKinds},(_,kind)=>kind)
- const order=shuffle(kinds.concat(shuffle([...kinds],random).slice(0,practiceLength-practiceKinds)),random)
+ const levels=[
+  [0,0,1,1,3,3,5,5,10,11],
+  [0,1,2,3,4,5,8,9,10,11],
+  [2,4,6,6,7,7,8,9,10,11]
+ ]
  const used=new Set(previous)
- return order.map(kind=>{
+ return levels.flatMap((kinds,level)=>shuffle(kinds,random).map(kind=>{
   const pool=[]
-  for(let a=3;a<=9;a++){
-   for(let b=2;b<=(kind===0?5:9);b++){
+  const limit=level===0?5:9
+  const minFactor=level===2?5:2
+  const minOperand=level===0?12:level===1?23:44
+  const maxOperand=level===0?55:level===1?74:99
+  const maxB=kind>=10?maxOperand:kind===0?5:limit
+  for(let a=kind>=10?minOperand:Math.max(3,minFactor);a<=(kind>=10?maxOperand:limit);a++){
+   for(let b=kind>=10?(level===2?27:12):minFactor;b<=maxB;b++){
+    const base=[kind,a,b,1]
+    if(!validParameters(base))continue
     for(let r=1;r<=(kind===6||kind===7?a-1:1);r++){
      if(!used.has(makeQuestion(kind,a,b,r).task))pool.push([kind,a,b,r])
     }
@@ -479,7 +564,7 @@ function generateRound(previous=[],random=Math.random){
   const parameters=pool[Math.floor(random()*pool.length)]
   used.add(makeQuestion(...parameters).task)
   return parameters
- })
+ }))
 }
 function practiceQuestion(parameters){
  const [kind,a,b,r]=parameters
@@ -487,11 +572,27 @@ function practiceQuestion(parameters){
  const {answer}=question
  const wrong=kind===6?Array.from({length:a},(_,index)=>index).filter(n=>n!==answer):
   [answer-1,answer+1,answer+2,answer>2?answer-2:answer+3]
- return {...question,options:shuffle([answer,...shuffle(wrong).slice(0,2)]),missed:[],done:false}
+ return {...question,parameters,options:shuffle([answer,...shuffle(wrong).slice(0,2)]),missed:[],done:false}
+}
+function relatedQuestion([kind,a,b,r],used){
+ const pool=[]
+ const radius=kind>=10?9:2
+ for(let x=a-radius;x<=a+radius;x++){
+  for(let y=b-radius;y<=b+radius;y++){
+   const remainder=kind===6||kind===7?Math.min(r,x-1):1
+   const parameters=[kind,x,y,remainder]
+   if(validParameters(parameters)&&!used.has(makeQuestion(...parameters).task))pool.push(parameters)
+  }
+ }
+ if(pool.length)return practiceQuestion(pool[Math.floor(Math.random()*pool.length)])
 }
 function validParameters(item){
  if(!Array.isArray(item)||item.length!==4||!item.every(Number.isInteger))return false
  const [kind,a,b,r]=item
+ if(kind===10||kind===11){
+  if(a<12||b<12||a>99||b>99||r!==1)return false
+  return kind===10?a+b<100&&a%10+b%10>=10:a>b&&a%10<b%10
+ }
  return kind>=0&&kind<practiceKinds&&a>=3&&a<=9&&b>=2&&b<=(kind===0?5:9)&&r>=1&&r<a
 }
 if(typeof module!=='undefined')module.exports={generateRound,makeQuestion}
@@ -523,7 +624,7 @@ $('expand').onclick=async()=>{
 }
 
 const gem='<svg aria-hidden="true" class="gem" viewBox="0 0 38 48"><use href="#gem"/></svg>'
-const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком','Поворот прямоугольника','Равные прыжки','Сто двоек']
+const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком','Поворот прямоугольника','Равные прыжки','Сто двоек','Десятки и единицы','Умножение на десять','Умножение по частям']
 let lesson=0,groups=3,divisor=3,row=2,col=8,practice=false,round=0,questions=[],score=0
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 const label=n=>String(n).padStart(2,'0')
@@ -537,6 +638,7 @@ function setStage(){
  $('learn').setAttribute('aria-pressed',!practice)
  $('practice').setAttribute('aria-pressed',practice)
  $('replay').hidden=practice
+ $('history').hidden=!practice
  $('back').disabled=!practice&&lesson===0
  $('next').disabled=false
  $('next').innerHTML='Далее <span>→</span>'
@@ -641,6 +743,66 @@ function animateHundred(){
   {duration:2400,easing:'ease-in-out',fill:'backwards'})
  predict(document.querySelector('.reveal-result'),'2 + 2 + … + 2 = ?',2700)
 }
+function bundle(){
+ return '<span class="bundle">'+repeat(10,()=>'<i></i>')+'</span>'
+}
+function placeNumber(value){
+ const tens=Math.floor(value/10),ones=value%10
+ return '<div class="decimal-model" aria-label="'+value+'">'+
+ repeat(tens,bundle)+'<div class="decimal-ones">'+repeat(ones,()=>'<i></i>')+'</div></div>'+
+ equation(value<=10?String(value):value+' = '+(tens===1?'10':tens+' × 10')+(ones?' + '+ones:''))
+}
+function decimalSlide(){
+ return '<div class="decimal-frame">'+placeNumber(21)+'</div>'
+}
+function animateDecimals(reveal){
+ const frame=document.querySelector('.decimal-frame')
+ const frames=Array.from({length:22},(_,value)=>value)
+ const delays=[0,350,620,870,1100,1320,1540,1760,1980,2220,3000,3730,4220,4490,4760,5030,5300,5570,5840,6110,6850,7600]
+ frames.forEach((value,index)=>{
+  const draw=()=>{
+   frame.innerHTML=placeNumber(value)
+   if(value===10||value===20)reveal(frame.querySelector('.bundle:last-of-type'),0,0)
+  }
+  if(index===0)draw()
+  else after(delays[index],draw)
+ })
+}
+function timesTenExample(value,answer=value*10){
+ return '<div class="ten-bundles">'+repeat(value,bundle)+'</div>'+equation(value+' × 10 = '+answer)
+}
+function timesTenSlide(){
+ return '<div class="ten-examples">'+[2,3,5].map(value=>'<div class="ten-example">'+timesTenExample(value)+'</div>').join('')+'</div>'
+}
+function animateTimesTen(reveal){
+ document.querySelectorAll('.ten-example').forEach((example,index)=>{
+  const value=[2,3,5][index]
+  example.innerHTML=timesTenExample(value,'?')
+  reveal(example,index*1200,6)
+  after(index*1200+700,()=>{
+   example.innerHTML=timesTenExample(value)
+   const number=example.querySelector('.equation span:last-child')
+   number.innerHTML='<span class="shift-digit">'+value+'</span><span class="new-zero">0</span>'
+   number.querySelector('.shift-digit').animate([{transform:'translateX(.45em)'},{transform:'none'}],
+    {duration:280,easing:'ease-out'})
+   reveal(number.querySelector('.new-zero'),230,0)
+  })
+ })
+}
+function splitSlide(){
+ return '<div class="split-model" role="img" aria-label="Двенадцать рядов по десять и по два">'+
+ '<div class="split-part"><span>12 × 10</span><div class="split-grid split-tens">'+repeat(120,()=>'<i></i>')+'</div><b>120</b></div>'+
+ '<div class="split-part"><span>12 × 2</span><div class="split-grid split-ones">'+repeat(24,()=>'<i></i>')+'</div><b>24</b></div></div>'+
+ '<div class="reveal-result">'+equation('12 × 12 = 120 + 24 = 144')+'</div>'
+}
+function animateSplit(reveal){
+ const parts=document.querySelectorAll('.split-part')
+ reveal(parts[0],700,0)
+ reveal(parts[1],1430,0)
+ reveal(parts[0].querySelector('b'),1280,0)
+ reveal(parts[1].querySelector('b'),2020,0)
+ predict(document.querySelector('.reveal-result'),'12 × 12 = ?',2640)
+}
 // Pending reveals belong to the current demonstration only.
 const demoTimers=new Set()
 function after(delay,callback){
@@ -715,6 +877,9 @@ function animateSlide(){
  else if(lesson===6)animateArray(reveal)
  else if(lesson===7)animateNumberLine(reveal)
  else if(lesson===8)animateHundred()
+ else if(lesson===9)animateDecimals(reveal)
+ else if(lesson===10)animateTimesTen(reveal)
+ else if(lesson===11)animateSplit(reveal)
  else{
   predict(document.querySelector('.reveal-result'),'17 / '+divisor+' = ?',3100)
   const sharing=document.querySelector('.sharing')
@@ -737,7 +902,7 @@ function animateSlide(){
 function renderLesson(){
  stopDemo()
  setStage()
- const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide,hundredSlide]
+ const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide,hundredSlide,decimalSlide,timesTenSlide,splitSlide]
  $('slide').ariaLabel=titles[lesson]
  $('slide').innerHTML=draw[lesson]()
  if(lesson===0){
@@ -759,6 +924,8 @@ function renderLesson(){
  animateSlide()
 }
 function go(i){pendingPractice=null;practice=false;lesson=i;renderLesson();play()}
+let adaptiveUsed=new Set()
+let adaptiveCount=0
 const practiceHistoryKey='starMathLastRound'
 let previousTasks=[]
 try{
@@ -767,17 +934,93 @@ try{
 }catch{}
 function makeSet(daily){
  let parameters=generateRound(previousTasks)
- if(daily?.length===practiceLength&&daily.every(validParameters)){
+ if(Array.isArray(daily)&&daily.length===practiceLength&&daily.every(validParameters)){
   const tasks=daily.map(item=>makeQuestion(...item).task)
   const used=new Set(previousTasks)
   if(new Set(tasks).size===practiceLength&&tasks.every(task=>!used.has(task)))parameters=daily
  }
+ adaptiveCount=0
  const set=parameters.map(practiceQuestion)
+ adaptiveUsed=new Set([...previousTasks,...set.map(question=>question.task)])
  previousTasks=set.map(question=>question.task)
  try{localStorage.setItem(practiceHistoryKey,JSON.stringify(previousTasks))}catch{}
  return set
 }
-function showPracticeHint([groups,each,leftover]){
+function revisitMiss(question){
+ const kind=question.parameters[0]
+ const tierEnd=(Math.floor(round/10)+1)*10
+ const upcoming=questions.slice(round+1,Math.min(tierEnd,round+6))
+ if(upcoming.some(item=>item.parameters[0]===kind)||adaptiveCount>=6)return
+ const later=questions.findIndex((item,index)=>index>round+5&&index<tierEnd&&!item.done&&item.parameters[0]===kind)
+ const target=upcoming.findIndex((item,offset)=>
+  offset>=2&&!item.done&&questions.slice(round+offset+2).some(other=>other.parameters[0]===item.parameters[0]))
+ if(target<0)return
+ const slot=round+target+1
+ if(later>=0){
+  ;[questions[slot],questions[later]]=[questions[later],questions[slot]]
+  return
+ }
+ const variant=relatedQuestion(question.parameters,adaptiveUsed)
+ if(!variant)return
+ questions[slot]=variant
+ adaptiveUsed.add(variant.task)
+ adaptiveCount++
+ previousTasks=questions.map(item=>item.task)
+ try{localStorage.setItem(practiceHistoryKey,JSON.stringify(previousTasks))}catch{}
+}
+const dailyScoresKey='starMathDailyScores'
+let practiceDate=''
+let showingHistory=false
+let dailyScores={}
+try{
+ const saved=JSON.parse(localStorage.getItem(dailyScoresKey))
+ if(saved&&typeof saved==='object')dailyScores=saved
+}catch{}
+function saveScore(){
+ dailyScores[practiceDate]=Math.max(dailyScores[practiceDate]||0,score)
+ try{localStorage.setItem(dailyScoresKey,JSON.stringify(dailyScores))}catch{}
+}
+function scorePlot(){
+ const entries=Object.entries(dailyScores).filter(([date,value])=>
+  /^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isInteger(value)&&value>=0&&value<=practiceLength)
+  .sort(([a],[b])=>a.localeCompare(b)).slice(-10)
+ if(!entries.length)return '<div class="equation quiz" aria-label="Нет завершённых раундов">★ —</div>'
+ return '<div class="score-plot" role="list" aria-label="Результаты по дням">'+entries.map(([date,value])=>
+  '<div class="score-column" role="listitem" aria-label="'+date+' · '+value+' / '+practiceLength+'">'+
+  '<div class="score-track"><span style="--score:'+value/practiceLength+'"><b>'+value+'</b></span></div>'+
+  '<time datetime="'+date+'">'+date.slice(8)+'.'+date.slice(5,7)+'</time></div>').join('')+'</div>'
+}
+function openHistory(){
+ if(showingHistory){renderPractice();return}
+ stopDemo()
+ showingHistory=true
+ $('history').setAttribute('aria-pressed','true')
+ $('slide').ariaLabel='Результаты по дням'
+ $('slide').innerHTML=scorePlot()
+ $('back').disabled=false
+ $('next').textContent='Практика'
+ $('next').disabled=false
+}
+function placeValueHint({a,b,adding}){
+ const tens=Math.floor(a/10)
+ const ones=a%10
+ const secondTens=Math.floor(b/10)
+ const secondOnes=b%10
+ const blocks=(bars,dots,removedBars=0,removedDots=0)=>
+  '<div class="place-row"><div>'+repeat(bars,i=>'<span class="ten'+(i<removedBars?' removed':'')+'"></span>')+
+  '</div><div>'+repeat(dots,i=>'<i'+(i<removedDots?' class="removed"':'')+'></i>')+'</div></div>'
+ const result=adding?a+b:a-b
+ const model=adding?blocks(tens,ones)+'<span aria-hidden="true">+</span>'+blocks(secondTens,secondOnes):
+  blocks(tens-1,ones+10,secondTens,secondOnes)
+ $('feedback').innerHTML='<div class="place-hint" role="img" aria-label="'+
+  (adding?'Объединение единиц в десяток':'Размен десятка и вычитание')+'">'+model+
+  '<span aria-hidden="true">→</span>'+blocks(Math.floor(result/10),result%10)+'</div>'
+ if(!reduce.matches)document.querySelector('.place-hint .place-row:last-child').animate(
+  [{opacity:0,transform:'translateX(-8px)'},{opacity:1,transform:'none'}],{delay:550,duration:400,fill:'backwards'})
+}
+function showPracticeHint(hint){
+ if(!Array.isArray(hint)){placeValueHint(hint);return}
+ const [groups,each,leftover]=hint
  const crystals='<i></i>'.repeat(each)
  const markup='<div class="sharing practice-hint" role="img" aria-label="Кристаллы в равных группах'+
  (leftover?' и отдельные кристаллы в остатке':'')+'">'+
@@ -792,18 +1035,22 @@ function showPracticeHint([groups,each,leftover]){
 }
 function renderPractice(){
  stopDemo()
+ showingHistory=false
+ $('history').setAttribute('aria-pressed','false')
  practice=true
  setStage()
  $('slide').ariaLabel='Практика'
  $('steps').replaceChildren()
  if(round===practiceLength){
   $('slide').innerHTML='<div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
+  $('slide').insertAdjacentHTML('beforeend',scorePlot())
   $('next').textContent='Ещё раз'
   return
  }
  const q=questions[round]
  $('slide').innerHTML='<div class="practice-stats"><span aria-label="Номер задания">'+String(round+1).padStart(2,'0')+' / '+practiceLength+'</span>'+
   '<span class="practice-score" aria-label="Верно с первой попытки" role="status">★ '+score+'</span></div>'+
+  '<div class="challenge-progress" aria-hidden="true">'+repeat(3,index=>'<i style="--progress:'+Math.max(0,Math.min(1,(round+Number(q.done)-index*10)/10))+'"></i>')+'</div>'+
   equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
  $('next').innerHTML=(round===practiceLength-1?'Готово':'Далее')+' <span>→</span>'
@@ -819,12 +1066,20 @@ function renderPractice(){
     if(!q.missed.length)score++
     q.done=true
     play(true)
-   }else q.missed.push(n)
+   }else{
+    if(!q.missed.length)revisitMiss(q)
+    q.missed.push(n)
+   }
    renderPractice()
-   if(q.done)$('next').focus({preventScroll:true})
+   if(q.done){
+    if(round===practiceLength-1)saveScore()
+    $('next').focus({preventScroll:true})
+    after(reduce.matches?450:850,advancePractice)
+   }
   }
  }
 }
+function advancePractice(){round++;renderPractice()}
 const dailyUrl='https://raw.githubusercontent.com/av-maslov/math-game/academy-daily/daily.json'
 let pendingPractice=null
 let lastDailyDate=''
@@ -844,30 +1099,34 @@ async function newPractice(){
  if(pendingPractice!==request)return
  pendingPractice=null
  lastDailyDate=date
+ practiceDate=date
  questions=makeSet(daily)
  round=score=0
  renderPractice()
 }
+$('history').onclick=openHistory
 $('learn').onclick=()=>go(lesson)
 $('practice').onclick=()=>{play();if(questions.length)renderPractice();else newPractice()}
 $('back').onclick=()=>{
+ if(showingHistory&&practice)return renderPractice()
  if(!practice)return go(lesson-1)
  if(!round)return go(lesson)
  round--;renderPractice();play()
 }
 $('next').onclick=()=>{
+ if(showingHistory&&practice)return renderPractice()
  if(!practice&&lesson<titles.length-1)return go(lesson+1)
  play()
  if(!practice&&questions.length&&round<practiceLength)renderPractice()
  else if(!practice||round===practiceLength)newPractice()
- else{round++;renderPractice()}
+ else advancePractice()
 }
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
  if(e.key==='ArrowRight')$('next').click()
  if(e.key==='ArrowLeft')$('back').click()
 })
-renderLesson()
+newPractice()
 </script>
 </body></html>
 
