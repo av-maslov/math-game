@@ -393,15 +393,7 @@ footer { position: relative; padding-bottom: 15px }
  pointer-events: none;
 }
 #build-info:empty { display: none }
-.practice-stats {
- display: flex;
- justify-content: center;
- align-items: center;
- gap: 20px;
- color: #bacbe0;
- font: 600 clamp(15px, 2.2vw, 21px)/1.25 system-ui, sans-serif;
-}
-.practice-score { color: var(--gold) }
+
 @media(max-width:420px) {
  .footer-controls { gap: 4px }
  #steps button { min-width: 14px; padding-inline: 0 }
@@ -467,8 +459,6 @@ footer { position: relative; padding-bottom: 15px }
 .split-ones { grid-template-columns:repeat(2,var(--split-cell)) }
 .split-grid i { display:block; aspect-ratio:1; border-radius:2px; background:currentColor; opacity:.76 }
 #slide.lesson11 .equation:not(.quiz) { font-size:clamp(18px,4.3vw,59px) }
-.challenge-progress { display:flex; gap:5px; width:min(62%,340px); margin:9px auto 0 }
-.challenge-progress i { height:4px; flex:1; border-radius:4px; background:linear-gradient(to right,var(--gold) calc(var(--progress)*100%),#20354c 0) }
 @media(max-width:600px) {
  .ten-examples { grid-template-columns:1fr; gap:14px }
  .ten-bundles { min-height:auto }
@@ -481,6 +471,69 @@ footer { position: relative; padding-bottom: 15px }
  #steps button { min-width:10px }
  #steps button[aria-current=true]:before { width:9px }
 }
+
+.toolbar{position:relative;justify-content:space-between;flex-wrap:nowrap;height:clamp(58px,10vh,76px)}
+.icon-control,#next {
+ display:grid;
+ place-items:center;
+ min-width:46px;
+ width:46px;
+ min-height:46px;
+ height:46px;
+ padding:0;
+ background:#08111ed9;
+ color:var(--cyan);
+ border:1px solid var(--line);
+ border-radius:12px;
+}
+.icon-control svg,#mode-menu svg {
+ width:23px;
+ fill:none;
+ stroke:currentColor;
+ stroke-width:1.7;
+ stroke-linecap:round;
+ stroke-linejoin:round;
+}
+#position {
+ position:absolute;
+ left:50%;
+ transform:translateX(-50%);
+ color:#d9eaff;
+ font:600 clamp(15px,2.4vw,22px)/1.2 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+}
+#mode-menu {
+ position:fixed;
+ inset:clamp(51px,9vh,70px) auto auto var(--pad);
+ margin:0;
+ padding:6px;
+ transform:none;
+ width:min(210px,calc(100vw - 36px));
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:#0a1524;
+ color:#d9eaff;
+ box-shadow:0 10px 30px #0009;
+}
+#mode-menu:not(:popover-open){display:none}
+#mode-menu:popover-open{display:grid;gap:2px}
+#mode-menu button {
+ display:flex;
+ align-items:center;
+ gap:9px;
+ width:100%;
+ min-height:44px;
+ text-align:start;
+}
+#mode-menu button[aria-pressed=true] { background:#14263b }
+#mode-menu button[aria-pressed=true]:after{content:none}
+#next {font-size:29px;justify-content:center}
+#next:hover:enabled{background:#14263b}
+#feedback:empty{display:none}
+#slide.training .answers button{border-radius:9px}
+@media(max-width:365px){
+ #next{min-width:42px;width:42px;height:42px;min-height:42px;padding:0;font-size:25px}
+}
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -492,19 +545,25 @@ footer { position: relative; padding-bottom: 15px }
 <path fill="#b7ffff" d="M4 13 18 2 10 17ZM11 18 24 18 14 27ZM19 46 25 34 31 34Z"/>
 <path fill="#425dec" d="M20 45 23 34 16 34Z"/><path d="M19 2 11 18 15 33 19 46M3 14 11 18H27L35 14" stroke="white" opacity=".8" fill="none"/>
 </symbol></defs></svg>
-<header>
-<div class="brand"><svg viewBox="0 0 64 48" width="52" fill="currentColor" aria-hidden="true"><path d="M32 1 49 42 32 34 15 42ZM2 14 23 20 20 26 7 22ZM9 26 19 29 16 35 13 34ZM62 14 41 20 44 26 57 22ZM55 26 45 29 48 35 51 34ZM28 38 32 47 36 38 32 40Z"/><path d="M32 15 37 31 32 28 27 31Z" fill="#060a14"/></svg>ЗВЁЗДНАЯ МАТЕМАТИКА</div>
-<nav aria-label="Разделы"><button id="learn">Уроки</button><button id="practice">Практика</button></nav>
-<div class="tools"><button id="audio" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
-<button id="expand" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+<header class="toolbar">
+<button class="icon-control" id="menu-toggle" popovertarget="mode-menu" aria-label="Меню" title="Меню">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav id="mode-menu" popover aria-label="Разделы">
+<button id="history">Прогресс</button>
+<button id="learn">Уроки</button>
+<button id="practice">Практика</button>
+<button id="audio" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path id="muted" d="m16 9 6 6m0-6-6 6"/></svg><span>Звук</span></button>
+</nav>
+<span id="position" aria-live="polite"></span>
+<button class="icon-control" id="expand" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 </header>
 <main><section id="slide" aria-label="Задание"></section></main>
 <footer>
-<div class="footer-controls"><button id="back" aria-label="Назад">←</button>
-<button id="replay" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
-<button id="history" aria-label="Результаты по дням" title="Результаты по дням" hidden>▥</button></div>
-<div id="steps"></div><button id="next"></button>
-<small id="build-info">v1.3.1 · 2026-12-26 19:54 UTC</small>
+<div class="footer-controls"><button id="back" aria-label="Назад" disabled>←</button>
+<button id="replay" hidden aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+</div>
+<div id="steps"></div><button id="next" aria-label="Далее" title="Далее" disabled>→</button>
+<small id="build-info">v1.4.0 · 2026-12-26 22:19 UTC</small>
 </footer>
 <script>function shuffle(a,random=Math.random){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}
@@ -623,6 +682,13 @@ $('expand').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}
 }
 
+document.addEventListener('fullscreenchange',()=>{
+ const active=Boolean(document.fullscreenElement)
+ const label=active?'Выйти из полноэкранного режима':'На весь экран'
+ $('expand').title=label
+ $('expand').ariaLabel=label
+})
+
 const gem='<svg aria-hidden="true" class="gem" viewBox="0 0 38 48"><use href="#gem"/></svg>'
 const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком','Поворот прямоугольника','Равные прыжки','Сто двоек','Десятки и единицы','Умножение на десять','Умножение по частям']
 let lesson=0,groups=3,divisor=3,row=2,col=8,practice=false,round=0,questions=[],score=0
@@ -634,14 +700,27 @@ function equation(text,extra=''){
   return '<'+tag+'>'+x+'</'+tag+'>'
  }).join('')+'</div>'
 }
+function setNext(label){
+ $('next').ariaLabel=label
+ $('next').title=label
+}
+function setPosition(index,total,label){
+ const text=String(index).padStart(2,'0')+' / '+total
+ $('position').textContent=text
+ $('position').ariaLabel=label+' '+text
+ $('position').hidden=false
+}
+function closeMenu(){
+ if($('mode-menu').matches(':popover-open'))$('mode-menu').hidePopover()
+}
 function setStage(){
  $('learn').setAttribute('aria-pressed',!practice)
  $('practice').setAttribute('aria-pressed',practice)
  $('replay').hidden=practice
- $('history').hidden=!practice
  $('back').disabled=!practice&&lesson===0
  $('next').disabled=false
- $('next').innerHTML='Далее <span>→</span>'
+ $('steps').hidden=practice
+ setNext('Далее')
  $('slide').className=practice?'training':'lesson'+lesson
 }
 const person='<svg width="38" height="42" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="20" cy="10" r="8"/><path d="M5 41v-6a15 14 0 0 1 30 0v6Z"/></svg>'
@@ -901,8 +980,11 @@ function animateSlide(){
 }
 function renderLesson(){
  stopDemo()
+ showingHistory=false
+ $('history').setAttribute('aria-pressed','false')
  setStage()
  const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide,hundredSlide,decimalSlide,timesTenSlide,splitSlide]
+ setPosition(lesson+1,titles.length,'Урок')
  $('slide').ariaLabel=titles[lesson]
  $('slide').innerHTML=draw[lesson]()
  if(lesson===0){
@@ -920,7 +1002,7 @@ function renderLesson(){
  $('replay').onclick=()=>{play();animateSlide()}
  $('steps').innerHTML=titles.map((title,i)=>'<button aria-label="'+title+'" aria-current="'+(lesson===i)+'" class="'+(i<lesson?'past':'')+'"></button>').join('')
  ;[...$('steps').children].forEach((el,i)=>el.onclick=()=>go(i))
- if(lesson===titles.length-1)$('next').innerHTML='Практика <span>→</span>'
+ if(lesson===titles.length-1)setNext('Практика')
  animateSlide()
 }
 function go(i){pendingPractice=null;practice=false;lesson=i;renderLesson();play()}
@@ -990,15 +1072,23 @@ function scorePlot(){
   '<div class="score-track"><span style="--score:'+value/practiceLength+'"><b>'+value+'</b></span></div>'+
   '<time datetime="'+date+'">'+date.slice(8)+'.'+date.slice(5,7)+'</time></div>').join('')+'</div>'
 }
+function returnFromHistory(){
+ if(practice&&questions.length)renderPractice()
+ else renderLesson()
+}
 function openHistory(){
- if(showingHistory){renderPractice();return}
+ if(showingHistory){returnFromHistory();return}
+ pendingPractice=null
  stopDemo()
  showingHistory=true
  $('history').setAttribute('aria-pressed','true')
+ $('learn').setAttribute('aria-pressed','false')
+ $('practice').setAttribute('aria-pressed','false')
+ for(const id of ['replay','position','steps'])$(id).hidden=true
  $('slide').ariaLabel='Результаты по дням'
  $('slide').innerHTML=scorePlot()
  $('back').disabled=false
- $('next').textContent='Практика'
+ setNext('Вернуться')
  $('next').disabled=false
 }
 function placeValueHint({a,b,adding}){
@@ -1044,16 +1134,16 @@ function renderPractice(){
  if(round===practiceLength){
   $('slide').innerHTML='<div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
   $('slide').insertAdjacentHTML('beforeend',scorePlot())
-  $('next').textContent='Ещё раз'
+  $('position').hidden=true
+  setNext('Ещё раз')
   return
  }
  const q=questions[round]
- $('slide').innerHTML='<div class="practice-stats"><span aria-label="Номер задания">'+String(round+1).padStart(2,'0')+' / '+practiceLength+'</span>'+
-  '<span class="practice-score" aria-label="Верно с первой попытки" role="status">★ '+score+'</span></div>'+
-  '<div class="challenge-progress" aria-hidden="true">'+repeat(3,index=>'<i style="--progress:'+Math.max(0,Math.min(1,(round+Number(q.done)-index*10)/10))+'"></i>')+'</div>'+
+ setPosition(round+1,practiceLength,'Задание')
+ $('slide').innerHTML=
   equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
- $('next').innerHTML=(round===practiceLength-1?'Готово':'Далее')+' <span>→</span>'
+ setNext(round===practiceLength-1?'Готово':'Далее')
  $('feedback').textContent=q.done?q.check:''
  if(!q.done&&q.missed.length)showPracticeHint(q.hint)
  for(const btn of document.querySelectorAll('.answers button')){
@@ -1104,17 +1194,20 @@ async function newPractice(){
  round=score=0
  renderPractice()
 }
+$('mode-menu').addEventListener('click',event=>{
+ if(event.target.closest('button'))closeMenu()
+})
 $('history').onclick=openHistory
 $('learn').onclick=()=>go(lesson)
 $('practice').onclick=()=>{play();if(questions.length)renderPractice();else newPractice()}
 $('back').onclick=()=>{
- if(showingHistory&&practice)return renderPractice()
+ if(showingHistory)return returnFromHistory()
  if(!practice)return go(lesson-1)
  if(!round)return go(lesson)
  round--;renderPractice();play()
 }
 $('next').onclick=()=>{
- if(showingHistory&&practice)return renderPractice()
+ if(showingHistory)return returnFromHistory()
  if(!practice&&lesson<titles.length-1)return go(lesson+1)
  play()
  if(!practice&&questions.length&&round<practiceLength)renderPractice()
@@ -1122,7 +1215,7 @@ $('next').onclick=()=>{
  else advancePractice()
 }
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('mode-menu').matches(':popover-open'))return
  if(e.key==='ArrowRight')$('next').click()
  if(e.key==='ArrowLeft')$('back').click()
 })
