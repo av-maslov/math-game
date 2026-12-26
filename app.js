@@ -463,6 +463,20 @@ function showPracticeHint(hint){
    {delay:index*24,duration:200,fill:'backwards'})
  })
 }
+// Measure the unscaled content so a hint can change size without moving its anchors.
+function fitPracticeFrame(){
+ const frame=document.querySelector('.practice-frame')
+ if(!frame)return
+ const equation=frame.querySelector('.equation')
+ const response=frame.querySelector('.practice-response')
+ const widthScale=Math.min(1,(frame.clientWidth-8)/equation.offsetWidth)
+ const responseRoom=frame.clientHeight-response.offsetTop-5
+ const heightScale=Math.max(.55,Math.min(1,responseRoom/response.offsetHeight))
+ frame.style.setProperty('--equation-scale',Math.min(widthScale,heightScale))
+ frame.style.setProperty('--response-scale',heightScale)
+}
+window.addEventListener('resize',fitPracticeFrame)
+document.fonts?.ready.then(fitPracticeFrame)
 function renderPractice(){
  stopDemo()
  showingHistory=false
@@ -483,11 +497,14 @@ function renderPractice(){
  setPosition(round+1,practiceLength,'Задание')
  $('live-score').textContent='★ '+score
  $('live-score').ariaLabel='Верно с первой попытки: '+score
- $('slide').innerHTML=
-  equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
+ $('slide').innerHTML='<div class="practice-frame">'+
+  equation(q.done?q.task.replace('?',q.answer):q.task,'quiz')+
+  '<div class="practice-response"><div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+
+  '</div><div id="feedback" role="status"></div></div></div>'
  if(q.done)after(reduce.matches?450:850,advancePractice)
  $('feedback').textContent=q.done?q.check:''
  if(!q.done&&q.missed.length)showPracticeHint(q.hint)
+ fitPracticeFrame()
  for(const btn of document.querySelectorAll('.answers button')){
   const n=Number(btn.textContent)
   btn.disabled=q.done||q.missed.includes(n)

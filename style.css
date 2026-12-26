@@ -548,3 +548,32 @@ footer:has(#next[hidden]) { height:26px; padding:0 }
  #slide.training .answers { gap:clamp(7px,3vw,13px) }
  #slide.training .answers button { min-width:0 }
 }
+
+/* Fixed centers keep the prompt and choices steady while feedback appears. */
+body:has(.practice-frame) {
+ height:100svh;
+ grid-template-rows:auto minmax(0,1fr) auto;
+}
+main:has(.practice-frame) { align-items:stretch; padding-block:0 }
+.practice-frame { position:relative; height:100%; overflow:clip }
+#slide .practice-frame .equation {
+ position:absolute;
+ top:39%;
+ left:50%;
+ width:max-content;
+ margin:0;
+ gap:.24em;
+ font-size:clamp(37px,min(11vw,17svh),136px);
+ transform:translate(-50%,-50%) scale(var(--equation-scale,1));
+}
+.practice-response {
+ position:absolute;
+ top:56%;
+ left:50%;
+ width:min(100%,1000px);
+ transform:translateX(-50%) scale(var(--response-scale,1));
+ transform-origin:top center;
+}
+#slide .practice-response .answers { margin:0 0 10px }
+.practice-response #feedback { min-height:0 }
+.practice-response .practice-hint { margin-top:0 }

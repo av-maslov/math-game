@@ -3,7 +3,7 @@ from pathlib import Path
 from base64 import b64encode
 from datetime import datetime, timezone
 
-VERSION = "1.4.1"
+VERSION = "1.4.2"
 stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 html = Path("index.html").read_text()
 html = html.replace('<small id="build-info"></small>',
