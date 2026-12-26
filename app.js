@@ -366,7 +366,7 @@ function revisitMiss(question){
  questions[slot]=variant
  adaptiveUsed.add(variant.task)
  adaptiveCount++
- previousTasks=questions.map(item=>item.task)
+ previousTasks.push(variant.task)
  try{localStorage.setItem(practiceHistoryKey,JSON.stringify(previousTasks))}catch{}
 }
 const dailyScoresKey='starMathDailyScores'
