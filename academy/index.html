@@ -554,6 +554,35 @@ footer:has(#next[hidden]) { height:26px; padding:0 }
  #slide.training .answers { gap:clamp(7px,3vw,13px) }
  #slide.training .answers button { min-width:0 }
 }
+
+/* Fixed centers keep the prompt and choices steady while feedback appears. */
+body:has(.practice-frame) {
+ height:100svh;
+ grid-template-rows:auto minmax(0,1fr) auto;
+}
+main:has(.practice-frame) { align-items:stretch; padding-block:0 }
+.practice-frame { position:relative; height:100%; overflow:clip }
+#slide .practice-frame .equation {
+ position:absolute;
+ top:39%;
+ left:50%;
+ width:max-content;
+ margin:0;
+ gap:.24em;
+ font-size:clamp(37px,min(11vw,17svh),136px);
+ transform:translate(-50%,-50%) scale(var(--equation-scale,1));
+}
+.practice-response {
+ position:absolute;
+ top:56%;
+ left:50%;
+ width:min(100%,1000px);
+ transform:translateX(-50%) scale(var(--response-scale,1));
+ transform-origin:top center;
+}
+#slide .practice-response .answers { margin:0 0 10px }
+.practice-response #feedback { min-height:0 }
+.practice-response .practice-hint { margin-top:0 }
 </style>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -585,7 +614,7 @@ footer:has(#next[hidden]) { height:26px; padding:0 }
 <button id="replay" hidden aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
 </div>
 <div id="steps"></div><button id="next" hidden aria-label="Далее" title="Далее" disabled>→</button>
-<small id="build-info">v1.4.1 · 2026-12-26 22:26 UTC</small>
+<small id="build-info">v1.4.2 · 2026-12-26 22:35 UTC</small>
 </footer>
 <script>function shuffle(a,random=Math.random){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}
@@ -1143,6 +1172,20 @@ function showPracticeHint(hint){
    {delay:index*24,duration:200,fill:'backwards'})
  })
 }
+// Measure the unscaled content so a hint can change size without moving its anchors.
+function fitPracticeFrame(){
+ const frame=document.querySelector('.practice-frame')
+ if(!frame)return
+ const equation=frame.querySelector('.equation')
+ const response=frame.querySelector('.practice-response')
+ const widthScale=Math.min(1,(frame.clientWidth-8)/equation.offsetWidth)
+ const responseRoom=frame.clientHeight-response.offsetTop-5
+ const heightScale=Math.max(.55,Math.min(1,responseRoom/response.offsetHeight))
+ frame.style.setProperty('--equation-scale',Math.min(widthScale,heightScale))
+ frame.style.setProperty('--response-scale',heightScale)
+}
+window.addEventListener('resize',fitPracticeFrame)
+document.fonts?.ready.then(fitPracticeFrame)
 function renderPractice(){
  stopDemo()
  showingHistory=false
@@ -1163,11 +1206,14 @@ function renderPractice(){
  setPosition(round+1,practiceLength,'Задание')
  $('live-score').textContent='★ '+score
  $('live-score').ariaLabel='Верно с первой попытки: '+score
- $('slide').innerHTML=
-  equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
+ $('slide').innerHTML='<div class="practice-frame">'+
+  equation(q.done?q.task.replace('?',q.answer):q.task,'quiz')+
+  '<div class="practice-response"><div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+
+  '</div><div id="feedback" role="status"></div></div></div>'
  if(q.done)after(reduce.matches?450:850,advancePractice)
  $('feedback').textContent=q.done?q.check:''
  if(!q.done&&q.missed.length)showPracticeHint(q.hint)
+ fitPracticeFrame()
  for(const btn of document.querySelectorAll('.answers button')){
   const n=Number(btn.textContent)
   btn.disabled=q.done||q.missed.includes(n)
