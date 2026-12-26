@@ -24,6 +24,13 @@ $('expand').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}
 }
 
+document.addEventListener('fullscreenchange',()=>{
+ const active=Boolean(document.fullscreenElement)
+ const label=active?'Выйти из полноэкранного режима':'На весь экран'
+ $('expand').title=label
+ $('expand').ariaLabel=label
+})
+
 const gem='<svg aria-hidden="true" class="gem" viewBox="0 0 38 48"><use href="#gem"/></svg>'
 const titles=['Равные группы','Складываем парами','Таблица умножения','Делим поровну','Обратное действие','Деление с остатком','Поворот прямоугольника','Равные прыжки','Сто двоек','Десятки и единицы','Умножение на десять','Умножение по частям']
 let lesson=0,groups=3,divisor=3,row=2,col=8,practice=false,round=0,questions=[],score=0
@@ -35,14 +42,27 @@ function equation(text,extra=''){
   return '<'+tag+'>'+x+'</'+tag+'>'
  }).join('')+'</div>'
 }
+function setNext(label){
+ $('next').ariaLabel=label
+ $('next').title=label
+}
+function setPosition(index,total,label){
+ const text=String(index).padStart(2,'0')+' / '+total
+ $('position').textContent=text
+ $('position').ariaLabel=label+' '+text
+ $('position').hidden=false
+}
+function closeMenu(){
+ if($('mode-menu').matches(':popover-open'))$('mode-menu').hidePopover()
+}
 function setStage(){
  $('learn').setAttribute('aria-pressed',!practice)
  $('practice').setAttribute('aria-pressed',practice)
  $('replay').hidden=practice
- $('history').hidden=!practice
  $('back').disabled=!practice&&lesson===0
  $('next').disabled=false
- $('next').innerHTML='Далее <span>→</span>'
+ $('steps').hidden=practice
+ setNext('Далее')
  $('slide').className=practice?'training':'lesson'+lesson
 }
 const person='<svg width="38" height="42" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="20" cy="10" r="8"/><path d="M5 41v-6a15 14 0 0 1 30 0v6Z"/></svg>'
@@ -302,8 +322,11 @@ function animateSlide(){
 }
 function renderLesson(){
  stopDemo()
+ showingHistory=false
+ $('history').setAttribute('aria-pressed','false')
  setStage()
  const draw=[groupSlide,pairSlide,tableSlide,moneySlide,inverseSlide,remainderSlide,arraySlide,numberLineSlide,hundredSlide,decimalSlide,timesTenSlide,splitSlide]
+ setPosition(lesson+1,titles.length,'Урок')
  $('slide').ariaLabel=titles[lesson]
  $('slide').innerHTML=draw[lesson]()
  if(lesson===0){
@@ -321,7 +344,7 @@ function renderLesson(){
  $('replay').onclick=()=>{play();animateSlide()}
  $('steps').innerHTML=titles.map((title,i)=>'<button aria-label="'+title+'" aria-current="'+(lesson===i)+'" class="'+(i<lesson?'past':'')+'"></button>').join('')
  ;[...$('steps').children].forEach((el,i)=>el.onclick=()=>go(i))
- if(lesson===titles.length-1)$('next').innerHTML='Практика <span>→</span>'
+ if(lesson===titles.length-1)setNext('Практика')
  animateSlide()
 }
 function go(i){pendingPractice=null;practice=false;lesson=i;renderLesson();play()}
@@ -391,15 +414,23 @@ function scorePlot(){
   '<div class="score-track"><span style="--score:'+value/practiceLength+'"><b>'+value+'</b></span></div>'+
   '<time datetime="'+date+'">'+date.slice(8)+'.'+date.slice(5,7)+'</time></div>').join('')+'</div>'
 }
+function returnFromHistory(){
+ if(practice&&questions.length)renderPractice()
+ else renderLesson()
+}
 function openHistory(){
- if(showingHistory){renderPractice();return}
+ if(showingHistory){returnFromHistory();return}
+ pendingPractice=null
  stopDemo()
  showingHistory=true
  $('history').setAttribute('aria-pressed','true')
+ $('learn').setAttribute('aria-pressed','false')
+ $('practice').setAttribute('aria-pressed','false')
+ for(const id of ['replay','position','steps'])$(id).hidden=true
  $('slide').ariaLabel='Результаты по дням'
  $('slide').innerHTML=scorePlot()
  $('back').disabled=false
- $('next').textContent='Практика'
+ setNext('Вернуться')
  $('next').disabled=false
 }
 function placeValueHint({a,b,adding}){
@@ -445,16 +476,16 @@ function renderPractice(){
  if(round===practiceLength){
   $('slide').innerHTML='<div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
   $('slide').insertAdjacentHTML('beforeend',scorePlot())
-  $('next').textContent='Ещё раз'
+  $('position').hidden=true
+  setNext('Ещё раз')
   return
  }
  const q=questions[round]
- $('slide').innerHTML='<div class="practice-stats"><span aria-label="Номер задания">'+String(round+1).padStart(2,'0')+' / '+practiceLength+'</span>'+
-  '<span class="practice-score" aria-label="Верно с первой попытки" role="status">★ '+score+'</span></div>'+
-  '<div class="challenge-progress" aria-hidden="true">'+repeat(3,index=>'<i style="--progress:'+Math.max(0,Math.min(1,(round+Number(q.done)-index*10)/10))+'"></i>')+'</div>'+
+ setPosition(round+1,practiceLength,'Задание')
+ $('slide').innerHTML=
   equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
  $('next').disabled=!q.done
- $('next').innerHTML=(round===practiceLength-1?'Готово':'Далее')+' <span>→</span>'
+ setNext(round===practiceLength-1?'Готово':'Далее')
  $('feedback').textContent=q.done?q.check:''
  if(!q.done&&q.missed.length)showPracticeHint(q.hint)
  for(const btn of document.querySelectorAll('.answers button')){
@@ -505,17 +536,20 @@ async function newPractice(){
  round=score=0
  renderPractice()
 }
+$('mode-menu').addEventListener('click',event=>{
+ if(event.target.closest('button'))closeMenu()
+})
 $('history').onclick=openHistory
 $('learn').onclick=()=>go(lesson)
 $('practice').onclick=()=>{play();if(questions.length)renderPractice();else newPractice()}
 $('back').onclick=()=>{
- if(showingHistory&&practice)return renderPractice()
+ if(showingHistory)return returnFromHistory()
  if(!practice)return go(lesson-1)
  if(!round)return go(lesson)
  round--;renderPractice();play()
 }
 $('next').onclick=()=>{
- if(showingHistory&&practice)return renderPractice()
+ if(showingHistory)return returnFromHistory()
  if(!practice&&lesson<titles.length-1)return go(lesson+1)
  play()
  if(!practice&&questions.length&&round<practiceLength)renderPractice()
@@ -523,7 +557,7 @@ $('next').onclick=()=>{
  else advancePractice()
 }
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('mode-menu').matches(':popover-open'))return
  if(e.key==='ArrowRight')$('next').click()
  if(e.key==='ArrowLeft')$('back').click()
 })

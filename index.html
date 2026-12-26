@@ -15,18 +15,24 @@
 <path fill="#b7ffff" d="M4 13 18 2 10 17ZM11 18 24 18 14 27ZM19 46 25 34 31 34Z"/>
 <path fill="#425dec" d="M20 45 23 34 16 34Z"/><path d="M19 2 11 18 15 33 19 46M3 14 11 18H27L35 14" stroke="white" opacity=".8" fill="none"/>
 </symbol></defs></svg>
-<header>
-<div class="brand"><svg viewBox="0 0 64 48" width="52" fill="currentColor" aria-hidden="true"><path d="M32 1 49 42 32 34 15 42ZM2 14 23 20 20 26 7 22ZM9 26 19 29 16 35 13 34ZM62 14 41 20 44 26 57 22ZM55 26 45 29 48 35 51 34ZM28 38 32 47 36 38 32 40Z"/><path d="M32 15 37 31 32 28 27 31Z" fill="#060a14"/></svg>ЗВЁЗДНАЯ МАТЕМАТИКА</div>
-<nav aria-label="Разделы"><button id="learn">Уроки</button><button id="practice">Практика</button></nav>
-<div class="tools"><button id="audio" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path id="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
-<button id="expand" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+<header class="toolbar">
+<button class="icon-control" id="menu-toggle" popovertarget="mode-menu" aria-label="Меню" title="Меню">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<nav id="mode-menu" popover aria-label="Разделы">
+<button id="history">Прогресс</button>
+<button id="learn">Уроки</button>
+<button id="practice">Практика</button>
+<button id="audio" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path id="muted" d="m16 9 6 6m0-6-6 6"/></svg><span>Звук</span></button>
+</nav>
+<span id="position" aria-live="polite"></span>
+<button class="icon-control" id="expand" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 </header>
 <main><section id="slide" aria-label="Задание"></section></main>
 <footer>
-<div class="footer-controls"><button id="back" aria-label="Назад">←</button>
-<button id="replay" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
-<button id="history" aria-label="Результаты по дням" title="Результаты по дням" hidden>▥</button></div>
-<div id="steps"></div><button id="next"></button>
+<div class="footer-controls"><button id="back" aria-label="Назад" disabled>←</button>
+<button id="replay" hidden aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+</div>
+<div id="steps"></div><button id="next" aria-label="Далее" title="Далее" disabled>→</button>
 <small id="build-info"></small>
 </footer>
 <script src="practice.js"></script>
