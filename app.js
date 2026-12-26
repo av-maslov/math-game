@@ -58,7 +58,8 @@ function closeMenu(){
 function setStage(){
  $('learn').setAttribute('aria-pressed',!practice)
  $('practice').setAttribute('aria-pressed',practice)
- $('replay').hidden=practice
+ for(const id of ['replay','back','next'])$(id).hidden=practice
+ $('live-score').hidden=!practice
  $('back').disabled=!practice&&lesson===0
  $('next').disabled=false
  $('steps').hidden=practice
@@ -426,12 +427,9 @@ function openHistory(){
  $('history').setAttribute('aria-pressed','true')
  $('learn').setAttribute('aria-pressed','false')
  $('practice').setAttribute('aria-pressed','false')
- for(const id of ['replay','position','steps'])$(id).hidden=true
+ for(const id of ['replay','position','steps','back','next','live-score'])$(id).hidden=true
  $('slide').ariaLabel='Результаты по дням'
  $('slide').innerHTML=scorePlot()
- $('back').disabled=false
- setNext('Вернуться')
- $('next').disabled=false
 }
 function placeValueHint({a,b,adding}){
  const tens=Math.floor(a/10)
@@ -475,17 +473,19 @@ function renderPractice(){
  $('steps').replaceChildren()
  if(round===practiceLength){
   $('slide').innerHTML='<div class="equation quiz" aria-label="Верно с первой попытки">★ '+score+' / '+practiceLength+'</div>'
-  $('slide').insertAdjacentHTML('beforeend',scorePlot())
+  $('slide').insertAdjacentHTML('beforeend','<button class="again" id="again">Ещё раз</button>')
+  $('again').onclick=()=>{play();newPractice()}
   $('position').hidden=true
-  setNext('Ещё раз')
+  $('live-score').hidden=true
   return
  }
  const q=questions[round]
  setPosition(round+1,practiceLength,'Задание')
+ $('live-score').textContent='★ '+score
+ $('live-score').ariaLabel='Верно с первой попытки: '+score
  $('slide').innerHTML=
   equation(q.done?q.task.replace('?',q.answer):q.task,q.task.split(' ').length>=9?'quiz long-equation':'quiz')+'<div class="answers">'+q.options.map(n=>'<button>'+n+'</button>').join('')+'</div><div id="feedback" role="status"></div>'
- $('next').disabled=!q.done
- setNext(round===practiceLength-1?'Готово':'Далее')
+ if(q.done)after(reduce.matches?450:850,advancePractice)
  $('feedback').textContent=q.done?q.check:''
  if(!q.done&&q.missed.length)showPracticeHint(q.hint)
  for(const btn of document.querySelectorAll('.answers button')){
@@ -497,21 +497,24 @@ function renderPractice(){
    if(n===q.answer){
     if(!q.missed.length)score++
     q.done=true
+    if(round===practiceLength-1)saveScore()
     play(true)
    }else{
     if(!q.missed.length)revisitMiss(q)
     q.missed.push(n)
    }
    renderPractice()
-   if(q.done){
-    if(round===practiceLength-1)saveScore()
-    $('next').focus({preventScroll:true})
-    after(reduce.matches?450:850,advancePractice)
-   }
+   if(!q.done)document.querySelector('.answers button:not(:disabled)')?.focus({preventScroll:true})
   }
  }
 }
-function advancePractice(){round++;renderPractice()}
+function advancePractice(){
+ round++
+ renderPractice()
+ if(!$('mode-menu').matches(':popover-open')){
+  document.querySelector('.answers button, #again')?.focus({preventScroll:true})
+ }
+}
 const dailyUrl='https://raw.githubusercontent.com/av-maslov/math-game/academy-daily/daily.json'
 let pendingPractice=null
 let lastDailyDate=''
@@ -543,21 +546,17 @@ $('history').onclick=openHistory
 $('learn').onclick=()=>go(lesson)
 $('practice').onclick=()=>{play();if(questions.length)renderPractice();else newPractice()}
 $('back').onclick=()=>{
- if(showingHistory)return returnFromHistory()
- if(!practice)return go(lesson-1)
- if(!round)return go(lesson)
- round--;renderPractice();play()
+ if(!practice&&!showingHistory&&lesson>0)go(lesson-1)
 }
 $('next').onclick=()=>{
- if(showingHistory)return returnFromHistory()
- if(!practice&&lesson<titles.length-1)return go(lesson+1)
+ if(practice||showingHistory)return
+ if(lesson<titles.length-1)return go(lesson+1)
  play()
- if(!practice&&questions.length&&round<practiceLength)renderPractice()
- else if(!practice||round===practiceLength)newPractice()
- else advancePractice()
+ if(questions.length&&round<practiceLength)renderPractice()
+ else newPractice()
 }
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('mode-menu').matches(':popover-open'))return
+ if(practice||showingHistory||e.repeat||e.altKey||e.ctrlKey||e.metaKey||$('mode-menu').matches(':popover-open'))return
  if(e.key==='ArrowRight')$('next').click()
  if(e.key==='ArrowLeft')$('back').click()
 })

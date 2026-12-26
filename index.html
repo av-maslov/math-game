@@ -25,14 +25,16 @@
 <button id="audio" aria-label="Звук" title="Звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path id="muted" d="m16 9 6 6m0-6-6 6"/></svg><span>Звук</span></button>
 </nav>
 <span id="position" aria-live="polite"></span>
+<div class="toolbar-end"><span id="live-score" role="status" hidden></span>
 <button class="icon-control" id="expand" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</div>
 </header>
 <main><section id="slide" aria-label="Задание"></section></main>
 <footer>
-<div class="footer-controls"><button id="back" aria-label="Назад" disabled>←</button>
+<div class="footer-controls"><button id="back" hidden aria-label="Назад" disabled>←</button>
 <button id="replay" hidden aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
 </div>
-<div id="steps"></div><button id="next" aria-label="Далее" title="Далее" disabled>→</button>
+<div id="steps"></div><button id="next" hidden aria-label="Далее" title="Далее" disabled>→</button>
 <small id="build-info"></small>
 </footer>
 <script src="practice.js"></script>

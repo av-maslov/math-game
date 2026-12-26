@@ -528,3 +528,23 @@ footer { position: relative; padding-bottom: 15px }
 @media(max-width:365px){
  #next{min-width:42px;width:42px;height:42px;min-height:42px;padding:0;font-size:25px}
 }
+
+.toolbar-end { display:flex; align-items:center; gap:clamp(8px,2vw,26px); margin-inline-start:auto }
+#live-score {
+ color:var(--gold);
+ font:600 clamp(15px,2vw,22px)/1.2 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+footer:has(#next[hidden]) { height:26px; padding:0 }
+.again {
+ margin-top:16px;
+ padding:0 20px;
+ border:1px solid var(--line);
+ background:#08111ed9;
+ color:var(--cyan);
+}
+@media(max-width:420px) {
+ #slide.training .answers { gap:clamp(7px,3vw,13px) }
+ #slide.training .answers button { min-width:0 }
+}
