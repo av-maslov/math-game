@@ -504,7 +504,7 @@ footer { position: relative; padding-bottom: 15px }
 <button id="replay" aria-label="Повторить" title="Повторить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
 <button id="history" aria-label="Результаты по дням" title="Результаты по дням" hidden>▥</button></div>
 <div id="steps"></div><button id="next"></button>
-<small id="build-info">v1.3.0 · 2026-12-26 19:46 UTC</small>
+<small id="build-info">v1.3.1 · 2026-12-26 19:54 UTC</small>
 </footer>
 <script>function shuffle(a,random=Math.random){
  for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[j],a[i]]=[a[i],a[j]]}
@@ -965,7 +965,7 @@ function revisitMiss(question){
  questions[slot]=variant
  adaptiveUsed.add(variant.task)
  adaptiveCount++
- previousTasks=questions.map(item=>item.task)
+ previousTasks.push(variant.task)
  try{localStorage.setItem(practiceHistoryKey,JSON.stringify(previousTasks))}catch{}
 }
 const dailyScoresKey='starMathDailyScores'
